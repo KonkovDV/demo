@@ -82,13 +82,16 @@ python3 tools/build.py --check ~/clones
 
 ## Публикация
 
-GitHub Pages: Settings → Pages → Deploy from a branch → `main`, папка
-`/docs`. Файл `docs/.nojekyll` отключает обработку Jekyll, страница 404
-ссылается на ресурсы по абсолютным путям `/demo/`.
+Сайт публикует GitHub Actions (`.github/workflows/site.yml`). На каждый push
+и pull request сайт собирается заново, и проверка падает, если есть битая
+ссылка или `docs/` разошёлся с исходниками. После успешной проверки в `main`
+содержимое `docs/` уходит на GitHub Pages.
 
-На каждый push и pull request GitHub Actions собирает сайт заново
-(`.github/workflows/check.yml`). Проверка падает, если есть битая ссылка или
-`docs/` разошёлся с исходниками.
+Настройка репозитория: Settings → Pages → Source → GitHub Actions.
+
+Страница 404 ссылается на ресурсы по абсолютным путям `/demo/`. Если сайт
+переедет в другой репозиторий, поменяйте `SITE_REPO` в `tools/content.py` и
+пересоберите сайт.
 
 ## Шрифт
 
