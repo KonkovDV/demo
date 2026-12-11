@@ -4,7 +4,8 @@
     python3 tools/build.py --check <клоны>  # и сверить ссылки на файлы репозиториев
 
 Тексты лежат в content.py, projects_a.py, projects_b.py и deep.py, метрики
-репозиториев — в data/repos.json (их пересчитывает tools/metrics.py).
+репозиториев — в data/repos.json (их пересчитывает tools/metrics.py),
+иллюстрации из макета Figma — в art/ (их встраивает tools/ill.py).
 Результат — статический сайт в docs/, его публикует GitHub Pages.
 """
 import json
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 
 import deep  # noqa: E402
+import ill  # noqa: E402
 from content import (AS_OF, AS_OF_ISO, BASE_PATH, BRAND, CONTACT, FORK_GROUPS,  # noqa: E402
                      FORK_NOTE, OWNER, SITE_REPO, SITE_URL, TEAM, VERTICALS, gh)
 from projects_a import PROJECTS_A  # noqa: E402
@@ -103,12 +105,20 @@ def img_size(path):
 
 
 # ---------------------------------------------------------------- каркас страницы
+# Обложки для ссылок: картинка в docs/assets и её описание.
+OG_MAIN = ('og.png', f'{BRAND}: проверяемый ИИ для стройки, банков и промышленности')
+OG_PAGES = {
+    'aerobim': ('og-aerobim.png', 'AeroBIM: модель IFC и лист КЖ-12 расходятся в защитном слое, 30 и 40 мм'),
+    'openrebar': ('og-openrebar.png', 'OpenRebar: изометрия плиты с раскладкой 26 стержней'),
+}
+
 HEADER_LINKS = [('effects', 'Эффект'), ('construction', 'Стройка'), ('portfolio', 'Портфель'),
                 ('pilots', 'Пилоты'), ('team', 'Команда'), ('contact', 'Контакты')]
 
 
-def page(*, path, title, desc, body, depth, head_extra=''):
+def page(*, path, title, desc, body, depth, head_extra='', og=None):
     pre = '../' * depth
+    og_img, og_alt = og or OG_MAIN
     home = f'{pre}index.html' if depth else ''
     url = SITE_URL + path
     nav = ' '.join(f'<a href="{home}#{a}">{t}</a>' for a, t in HEADER_LINKS)
@@ -131,13 +141,15 @@ def page(*, path, title, desc, body, depth, head_extra=''):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{esc(url)}">
-<meta property="og:image" content="{SITE_URL}assets/og.png">
+<meta property="og:image" content="{SITE_URL}assets/{og_img}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fcefe7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1512" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{pre}assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{pre}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{pre}assets/fonts.css">
 <link rel="stylesheet" href="{pre}assets/site.css">
 <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>{head_extra}
@@ -310,7 +322,8 @@ def build_index():
         p = BY_SLUG[slug]
         f = p['figures'][0]
         prods.append(
-            f'<article class="prod"><h3><a href="projects/{slug}.html">{ty(p["name"])}</a></h3>'
+            f'<article class="prod"><div class="prod-art ill">{ill.svg(slug + "-tile")}</div>'
+            f'<h3><a href="projects/{slug}.html">{ty(p["name"])}</a></h3>'
             f'<p class="prod-t">{ty(p["title"])}</p>{deep.ul(points, "checks")}'
             f'<p class="prod-f"><b>{ty(f[0])}</b> {ty(f[1])}</p>'
             f'<p class="prod-more"><a href="projects/{slug}.html">{ty("Подробно: " + more.lower())}</a></p></article>')
@@ -410,6 +423,7 @@ def build_index():
     mail = CONTACT['email']
     body = f'''
 <section class="hero"><div class="wrap">
+<p class="eyebrow">Инвесторам и заказчикам</p>
 <h1>{ty('Проверяемый ИИ для стройки, банков и промышленности')}</h1>
 <p class="lead">{ty(f'Команда «{BRAND}» за 2026 год собрала {N_DEV}. Каждая снимает с заказчика ручную проверку: сверку проектного комплекта перед экспертизой, проверку полномочий представителя в банке, план производства или ремонтов. Итог ставят правила и человек, а каждое число на этом сайте ведёт к файлу в репозитории.')}</p>
 <ul class="actions"><li><a href="#construction">{ty('Стройка: AeroBIM и OpenRebar')}</a></li><li><a href="#pilots">Условия пилотов</a></li><li><a href="mailto:{mail}">Написать команде</a></li></ul>
@@ -606,6 +620,7 @@ def build_project(i, p):
         body = f'''
 <div class="wrap">
 {head}
+{deep.hero(p['deep'])}
 {deep.toc(items)}
 </div>
 {effect_band(p)}
@@ -648,7 +663,7 @@ def build_project(i, p):
 {pn}
 '''
     return page(path=f'projects/{p["slug"]}.html', title=f'{p["name"]} — портфель «{BRAND}»',
-                desc=p['card'], body=body, depth=1)
+                desc=p['card'], body=body, depth=1, og=OG_PAGES.get(p['slug']))
 
 
 def build_forks():

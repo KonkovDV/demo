@@ -1,7 +1,8 @@
 * text=auto eol=lf
 
-# Сайт в docs/ собирается из tools/ и data/
+# Сайт в docs/ собирается из tools/ и data/, иллюстрации в art/ выгружены из Figma
 docs/** linguist-generated=true
+art/*.svg linguist-generated=true
 
 *.png binary
 *.webp binary
