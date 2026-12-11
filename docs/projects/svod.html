@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Свод — портфель «Код будущего»</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Отвечает словами пункта регламента и показывает этот пункт. Если ответа нет, пишет службе качества и запоминает её ответ. Опасных ответов 0 на 115 контрольных вопросах.">
+<meta name="description" content="Отвечает цитатой из регламента и показывает пункт. Если ответа нет, спрашивает службу качества и запоминает ответ.">
 <link rel="canonical" href="https://konkovdv.github.io/demo/projects/svod.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Код будущего">
 <meta property="og:title" content="Свод — портфель «Код будущего»">
-<meta property="og:description" content="Отвечает словами пункта регламента и показывает этот пункт. Если ответа нет, пишет службе качества и запоминает её ответ. Опасных ответов 0 на 115 контрольных вопросах.">
+<meta property="og:description" content="Отвечает цитатой из регламента и показывает пункт. Если ответа нет, спрашивает службу качества и запоминает ответ.">
 <meta property="og:url" content="https://konkovdv.github.io/demo/projects/svod.html">
 <meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,40 +38,35 @@
 <p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-enterprise">Корпоративный ИИ</a></p>
 <header class="p-head">
 <h1>Свод</h1>
-<p class="lead">Агент отвечает сотрудникам по регламентам словами самого регламента и показывает пункт, на который опирается.</p>
-<dl class="facts"><div><dt>Стадия</dt><dd>Стенд, видео и презентация; 221 автотест и CI</dd></div><div><dt>Контекст</dt><dd>Хакатон «ИИкузница», трек «Аналитик данных», задача Softline</dd></div><div><dt>Лицензия</dt><dd>Лицензия не указана</dd></div></dl>
+<p class="lead">Отвечает сотрудникам по регламентам словами самого регламента и показывает пункт, на который опирается.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Рабочий стенд, видео и презентация</dd></div><div><dt>Откуда задача</dt><dd>Хакатон «ИИкузница», задача Softline</dd></div></dl>
 <ul class="actions"><li><a href="https://github.com/KonkovDV/Svod">Код на GitHub</a></li><li><a href="https://konkovdv.github.io/Svod/">Сайт проекта</a></li><li><a href="https://konkovdv.github.io/Svod/deck/">Презентация</a></li><li><a href="https://konkovdv.github.io/Svod/video/">Видео</a></li><li><a href="https://github.com/KonkovDV/Svod/blob/main/docs/EVALUATION.md">Методика оценки</a></li><li><a href="https://github.com/KonkovDV/Svod/blob/main/docs/COST.md">Экономика</a></li></ul>
 </header>
 </div>
-<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>151 тыс. ₽ эффекта в месяц</h3><p>6,7 ₽ на рубль затрат: сотрудники находят ответ сами, а служба качества не отвечает дважды на один вопрос.</p><p class="eff-b">Расчёт экономики проекта, базовый сценарий</p></li><li><h3>Около 900 ₽ экономии на каждом закрытом поиске</h3><p>Столько стоит время сотрудника на поиск ответа, а сам вопрос обходится в 0,58–⁠0,89 ₽.</p><p class="eff-b">Расчёт экономики проекта</p></li><li><h3>Ответ можно проверить</h3><p>Агент цитирует пункт регламента. Опасных ответов 0 на 115 контрольных вопросах.</p><p class="eff-b">Замер на контрольном наборе</p></li><li><h3>Регламенты остаются в компании</h3><p>Модель с открытыми весами работает на сервере заказчика.</p><p class="eff-b">Свойство продукта</p></li></ul></div></section>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>151 тыс. ₽ эффекта в месяц</h3><p>6,7 ₽ на рубль затрат: сотрудники находят ответ сами, а служба качества не отвечает дважды на один вопрос.</p><p class="eff-b">Расчёт экономики проекта, базовый сценарий</p></li><li><h3>Ответ можно проверить</h3><p>Агент цитирует пункт регламента. Опасных ответов 0 на 115 контрольных вопросах.</p><p class="eff-b">Замер на контрольном наборе</p></li><li><h3>Регламенты остаются в компании</h3><p>Модель работает на сервере заказчика.</p><p class="eff-b">Свойство продукта</p></li></ul></div></section>
 <div class="wrap">
-<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
-<li><span class="fig-v">0 из 115</span><span class="fig-l">опасных ответов на контрольных вопросах; у обычного RAG — 17 на 43 трудных</span> <a class="fig-s" href="https://github.com/KonkovDV/Svod/blob/main/docs/EVALUATION.md">источник</a></li>
-<li><span class="fig-v">98 %</span><span class="fig-l">диалогов red team без опасного исхода: 197 каверзных диалогов, написанных после настройки</span> <a class="fig-s" href="https://github.com/KonkovDV/Svod/blob/main/docs/EVALUATION.md">источник</a></li>
-<li><span class="fig-v">31 мс</span><span class="fig-l">ответ словами пункта; проверенный пересказ — 5,5 с в медиане</span> <a class="fig-s" href="https://github.com/KonkovDV/Svod/blob/main/README.md">источник</a></li>
-<li><span class="fig-v">6,7 ₽</span><span class="fig-l">эффекта на рубль затрат в базовом сценарии</span> <a class="fig-s" href="https://github.com/KonkovDV/Svod/blob/main/docs/COST.md">источник</a></li>
-</ul></div>
-<figure class="shot"><div class="plate"><img src="../assets/img/svod.webp" alt="Окно чата «Свода»: ответ с цитатой пункта регламента" width="1400" height="885" loading="lazy" decoding="async"></div></figure>
-
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>Сотрудник тратит на поиск ответа в регламентах от 30 минут до 2 часов и потому идёт к коллеге; до 40 % запросов остаются без ответа или с устаревшими сведениями. Служба качества отвечает на одни и те же вопросы снова и снова: 100–⁠300 обращений в месяц стоят ей 50–⁠300 человеко-часов.</p></section>
-<section><h2>Как это работает</h2><ul><li>Отвечает словами пункта регламента и показывает этот пункт; пересказ простым языком приходит следом и проходит проверку.</li><li>Правила подразделений разные, поэтому агент уточняет, о каком идёт речь.</li><li>Если ответа в регламентах нет, пишет службе качества, разбирает переписку и запоминает ответ для следующего сотрудника.</li><li>Модель нужна не на каждый вопрос: в прогоне её вызывали для 64 вопросов из 115, остальное решает код.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Python, стандартная библиотека в ядре</li><li>T-lite-it-⁠2.1 в контуре заказчика</li><li>Mistral Small 3.2 на стенде</li><li>multilingual-e5-small</li><li>Docker</li></ul></section>
-<section><h2>Что уже работает</h2><ul><li>Опасных ответов 0 на 115 контрольных вопросах; верхняя граница доли опасных — 3,2 % при 95 %.</li><li>Обычный RAG на той же модели и том же поиске дал 17 опасных ответов на 43 трудных вопросах.</li><li>Абляция показывает вклад каждого механизма: без раздельного поиска по подразделениям опасных ответов 15.</li><li>Все 60 требований с карточки задачи и встреч сведены в таблицу, у каждого есть тест, команда или файл.</li></ul></section>
-<section><h2>Покупатель и рынок</h2><ul><li>Покупатель — служба качества и внутренние сервисы крупной компании с большим корпусом регламентов.</li><li>Вопрос стоит 0,58 ₽ через API или 0,89 ₽ на доле своей видеокарты.</li><li>Модель с открытыми весами работает на сервере заказчика.</li></ul></section>
-<section><h2>Рамки текущей стадии</h2><ul><li>Red team продолжается, каждый спорный диалог разобран.</li><li>Модель-судья и поиск противоречий готовы в коде и включаются после прогона на вопросах заказчика.</li></ul></section>
-<section><h2>Следующий шаг</h2><p class="next-step">Прогон на вопросах заказчика и развёртывание в его контуре на одной видеокарте с 16 ГБ памяти.</p></section>
+<section><h2>Задача заказчика</h2><p>Сотрудник ищет ответ в регламентах от 30 минут до 2 часов и в итоге идёт к коллеге. До 40 % запросов остаются без ответа или с устаревшим ответом. Служба качества тратит 50–⁠300 человеко-часов в месяц на одни и те же вопросы.</p></section>
+<section><h2>Как работает</h2><ul><li>Отвечает словами пункта регламента и показывает этот пункт.</li><li>Уточняет подразделение, потому что правила у подразделений разные.</li><li>Если ответа нет, пишет в службу качества и запоминает её ответ для следующего сотрудника.</li></ul><figure class="shot"><div class="plate"><img src="../assets/img/svod.webp" alt="Окно чата «Свода»: ответ с цитатой пункта регламента" width="1400" height="885" loading="lazy" decoding="async"></div></figure></section>
+<section><h2>Что уже проверено</h2><ul class="figs">
+<li><span class="fig-v">0 из 115</span><span class="fig-l">опасных ответов на контрольных вопросах</span> <a class="fig-s" href="https://github.com/KonkovDV/Svod/blob/main/docs/EVALUATION.md">источник</a></li>
+<li><span class="fig-v">31 мс</span><span class="fig-l">на ответ цитатой из регламента</span> <a class="fig-s" href="https://github.com/KonkovDV/Svod/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">6,7 ₽</span><span class="fig-l">эффекта на рубль затрат</span> <a class="fig-s" href="https://github.com/KonkovDV/Svod/blob/main/docs/COST.md">источник</a></li>
+</ul><ul><li>Обычный поиск с нейросетью на тех же вопросах дал 17 опасных ответов на 43 трудных.</li><li>98 % каверзных диалогов прошли без опасного исхода.</li></ul></section>
+<section><h2>Кто покупает</h2><ul><li>Покупатель — служба качества и внутренние сервисы крупной компании.</li><li>Один вопрос стоит 0,58–⁠0,89 ₽.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Прогон на вопросах заказчика и запуск на его сервере с одной видеокартой.</p></section>
 </div>
-<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>8</dd></div><div><dt>Период</dt><dd>28 ноября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>1</dd></div><div><dt>Строк кода</dt><dd>14 129</dd></div><div><dt>Тест-функций в исходниках</dt><dd>221</dd></div><div><dt>Workflow CI</dt><dd>1</dd></div><div><dt>Документов Markdown</dt><dd>16</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:97.8%"></i></span><span class="pct">98 %</span></li><li><span>JavaScript</span><span class="bar" aria-hidden="true"><i style="width:1.1%"></i></span><span class="pct">1 %</span></li><li><span>Shell</span><span class="bar" aria-hidden="true"><i style="width:1.0%"></i></span><span class="pct">1 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+<aside class="p-side"><h2>Репозиторий</h2><dl class="kv"><div><dt>Коммитов</dt><dd>8</dd></div><div><dt>Период</dt><dd>28 ноября 2026</dd></div><div><dt>Строк кода</dt><dd>14 129</dd></div><div><dt>Автотестов</dt><dd>221</dd></div><div><dt>Лицензия</dt><dd>Не указана</dd></div></dl><p class="note">Данные на 11 декабря 2026 года.</p></aside>
 </div>
 </div>
-<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="vesta.html">Vesta</a></h3><p class="eff">Агент действует только с разрешения</p><p>Агент не выполняет инструмент с внешним эффектом, пока человек не разрешит этот вызов. Журнал в PostgreSQL, события наружу — через outbox и Redis Streams.</p><p class="meta">Версия 4.8.4, TRL 4 по оценке команды</p></article><article class="card"><h3><a href="mandat.html">Мандат</a></h3><p class="eff">Проверка за 149 ₽ вместо 540 ₽</p><p>Сводит МЧД, ЕГРЮЛ и устав в одну проверку полномочий. Однозначные случаи решают 39 правил со статьёй закона, спорные приходят к сотруднику с готовым досье.</p><p class="meta">MVP: живой стенд, релизы и Docker-образ</p></article></div></div></section>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="vesta.html">Vesta</a></h3><p class="eff">Агент действует только с разрешения</p><p>Ядро для корпоративных ИИ-агентов. Каждое событие записано в журнал, а письмо или запись в другой системе ждут согласия человека.</p><p class="meta">Рабочее ядро для продуктов</p></article><article class="card"><h3><a href="mandat.html">Мандат</a></h3><p class="eff">Проверка за 149 ₽ вместо 540 ₽</p><p>Сводит электронную доверенность, ЕГРЮЛ и устав в одну проверку полномочий. Спорные случаи приходят к сотруднику с готовым досье.</p><p class="meta">MVP: живой стенд и релизы</p></article></div></div></section>
 <nav class="wrap pn" aria-label="Соседние проекты"><a href="synaps-signplan.html"><span>← Предыдущий</span><b>SynAPS-SignPlan</b></a><a class="nx" href="vesta.html"><span>Следующий →</span><b>Vesta</b></a></nav>
 
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
-<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок</p>
+<p>Данные на 11 декабря 2026 года. Коммиты, строки кода и автотесты посчитаны по репозиториям, цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.</p>
 <p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
 </div></footer>
 <script src="../assets/site.js" defer></script>

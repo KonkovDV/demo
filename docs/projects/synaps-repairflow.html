@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>SynAPS RepairFlow — портфель «Код будущего»</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Сходящиеся техкарты, переналадки, бригады с допусками, общая оснастка и обменный фонд. План запечатан отпечатками, решения диспетчера ведутся в журнале с цепочкой хешей.">
+<meta name="description" content="Учитывает ветвящиеся техкарты, переналадки, допуски бригад и общую оснастку. Каждый план проверяет независимый контролёр.">
 <link rel="canonical" href="https://konkovdv.github.io/demo/projects/synaps-repairflow.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Код будущего">
 <meta property="og:title" content="SynAPS RepairFlow — портфель «Код будущего»">
-<meta property="og:description" content="Сходящиеся техкарты, переналадки, бригады с допусками, общая оснастка и обменный фонд. План запечатан отпечатками, решения диспетчера ведутся в журнале с цепочкой хешей.">
+<meta property="og:description" content="Учитывает ветвящиеся техкарты, переналадки, допуски бригад и общую оснастку. Каждый план проверяет независимый контролёр.">
 <meta property="og:url" content="https://konkovdv.github.io/demo/projects/synaps-repairflow.html">
 <meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,39 +38,33 @@
 <p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-planning">Планирование производства и сетей</a></p>
 <header class="p-head">
 <h1>SynAPS RepairFlow</h1>
-<p class="lead">Планирование ремонта узлов и агрегатов: готовый план проверяет независимый контролёр.</p>
-<dl class="facts"><div><dt>Стадия</dt><dd>TRL 4 по оценке команды, лабораторные фикстуры</dd></div><div><dt>Контекст</dt><dd>Ремонт узлов и агрегатов: цеховое календарное планирование</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl>
+<p class="lead">Планирует ремонт узлов и агрегатов, а готовый план проверяет независимый контролёр.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Прототип на лабораторных данных</dd></div><div><dt>Откуда задача</dt><dd>Собственная разработка для ремонтных производств</dd></div></dl>
 <ul class="actions"><li><a href="https://github.com/KonkovDV/SynAPS-RepairFlow">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/SynAPS-RepairFlow/blob/main/docs/pilot-protocol.md">Протокол пилота</a></li></ul>
 </header>
 </div>
-<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>В цех не уходит невыполнимый план</h3><p>Независимый контролёр поймал каждую внесённую ошибку: 10 080 проверок без ложных принятий и ложных отказов.</p><p class="eff-b">Замер на кампании внесённых сбоев</p></li><li><h3>Решения диспетчера защищены от правки задним числом</h3><p>План запечатан отпечатками SHA-⁠256, журнал ведётся цепочкой хешей.</p><p class="eff-b">Свойство продукта</p></li><li><h3>Отказ подсказывает выход</h3><p>У каждого отказа есть код и объяснение по-русски, какое ограничение ослабить.</p><p class="eff-b">Свойство продукта</p></li></ul></div></section>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>В цех не уходит невыполнимый план</h3><p>Независимый контролёр поймал каждую внесённую ошибку: 10 080 проверок без ложных принятий и отказов.</p><p class="eff-b">Замер на внесённых сбоях</p></li><li><h3>Решения диспетчера не переписать задним числом</h3><p>План и журнал решений защищены цифровыми отпечатками.</p><p class="eff-b">Свойство продукта</p></li><li><h3>Отказ подсказывает выход</h3><p>У каждого отказа есть объяснение, какое ограничение ослабить.</p><p class="eff-b">Свойство продукта</p></li></ul></div></section>
 <div class="wrap">
-<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
-<li><span class="fig-v">10 080</span><span class="fig-l">проверок в кампании внесённых сбоев: 0 ложных принятий и 0 ложных отказов</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-RepairFlow/blob/main/docs/evidence-manifest.json">источник</a></li>
-<li><span class="fig-v">SHA-⁠256</span><span class="fig-l">печать задачи, настроек и графика: подмена дат видна при проверке</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-RepairFlow/blob/main/README.md">источник</a></li>
-<li><span class="fig-v">3 + ядро</span><span class="fig-l">решателя GREED, EDD и ATC плюс ядро SynAPS</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-RepairFlow/blob/main/README.md">источник</a></li>
-</ul></div>
-<figure class="shot"><div class="plate logo"><img src="../assets/img/synaps-repairflow.webp" alt="Логотип SynAPS RepairFlow" width="676" height="218" loading="lazy" decoding="async"></div></figure>
-
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>После разборки техкарта расходится на ветки и снова сходится на сборке, пост тратит минуты на переналадку, бригада приходит со своим допуском и сменой, оснастка одна на несколько постов. Если пригодность плана подтверждает сам решатель, ошибка в его модели всплывает уже в цехе.</p></section>
-<section><h2>Как это работает</h2><ul><li>Произвольный граф операций: разборка расходится на ветки, сборка ждёт каждую.</li><li>Любой график — из ядра, из эвристики, после сбоя в цехе или из CSV — проходит отдельный контроль.</li><li>Короткий график не считается лучше, если потеряна операция или нарушено жёсткое правило.</li><li>План запечатан криптографическими отпечатками, журнал решений ведётся цепочкой хешей.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Python</li><li>ядро SynAPS</li><li>OR-Tools CP-SAT</li><li>Rust для счёта наложений</li><li>Docker</li></ul></section>
-<section><h2>Что уже работает</h2><ul><li>Кампания внесённых сбоев: 10 080 проверок, ложных принятий 0, ложных отказов 0.</li><li>Таблицу аттестации пишет скрипт из манифеста доказательств и прогона CI.</li></ul></section>
-<section><h2>Покупатель и рынок</h2><ul><li>Покупатель — ремонтный участок предприятия, где ремонтируют узлы и агрегаты техники.</li><li>Учётная система ТОиР остаётся источником заказов и остатков; для выгрузки из 1С:ТОИР есть карта полей.</li></ul></section>
-<section><h2>Рамки текущей стадии</h2><ul><li>Примеры сгенерированы программно; данные участка подключаются на пилоте.</li><li>Последнее слово за мастером или диспетчером: программа готовит план и доказательство.</li></ul></section>
-<section><h2>Следующий шаг</h2><p class="next-step">Пилот на одном участке ремонта по готовому протоколу и шаблону KPI.</p></section>
+<section><h2>Задача заказчика</h2><p>Техкарта ремонта расходится на ветки и снова сходится на сборке. Посты тратят время на переналадку, оснастка одна на несколько постов. Если план проверяет сам планировщик, его ошибка всплывает уже в цехе.</p></section>
+<section><h2>Как работает</h2><ul><li>Учитывает весь путь операций: разборку, ремонт и сборку.</li><li>Любой план — из ядра, составленный вручную или после сбоя — проходит отдельный контроль.</li><li>Короткий план не считается лучшим, если потеряна операция или нарушено правило.</li></ul></section>
+<section><h2>Что уже проверено</h2><ul class="figs">
+<li><span class="fig-v">10 080</span><span class="fig-l">проверок: ложных принятий 0, ложных отказов 0</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-RepairFlow/blob/main/docs/evidence-manifest.json">источник</a></li>
+</ul><ul><li>В кампании внесённых сбоев контролёр поймал все ошибки и не отверг ни одного верного плана.</li></ul></section>
+<section><h2>Кто покупает</h2><ul><li>Покупатель — ремонтные участки предприятий, где ремонтируют узлы и агрегаты техники.</li><li>Учётная система остаётся источником заказов, для 1С:ТОИР готова карта полей.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Пилот на одном участке ремонта по готовому протоколу.</p></section>
 </div>
-<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>197</dd></div><div><dt>Период</dt><dd>19 сентября — 6 ноября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>16</dd></div><div><dt>Строк кода</dt><dd>22 695</dd></div><div><dt>Тест-функций в исходниках</dt><dd>528</dd></div><div><dt>Workflow CI</dt><dd>3</dd></div><div><dt>Документов Markdown</dt><dd>46</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:99.8%"></i></span><span class="pct">100 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+<aside class="p-side"><figure class="shot logo"><div class="plate logo"><img src="../assets/img/synaps-repairflow.webp" alt="Логотип SynAPS RepairFlow" width="676" height="218" loading="lazy" decoding="async"></div></figure><h2>Репозиторий</h2><dl class="kv"><div><dt>Коммитов</dt><dd>197</dd></div><div><dt>Период</dt><dd>19 сентября — 6 ноября 2026</dd></div><div><dt>Строк кода</dt><dd>22 695</dd></div><div><dt>Автотестов</dt><dd>528</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl><p class="note">Данные на 11 декабря 2026 года.</p></aside>
 </div>
 </div>
-<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="synaps.html">SynAPS</a></h3><p class="eff">График можно воспроизвести и защитить</p><p>25 конфигураций решателей, независимый проверщик и замеры до 500 000 операций. На ядре уже работают пять отраслевых продуктов.</p><p class="meta">Ядро с CI на Python, TypeScript и Rust, SBOM и OpenSSF Scorecard</p></article><article class="card"><h3><a href="synaps-gridplan.html">SynAPS-GridPlan</a></h3><p class="eff">План, который держится</p><p>Собирает график ремонтов сетевого оборудования и отдельно подтверждает, что он держится. План с жёстким нарушением не выходит.</p><p class="meta">TRL 4 по оценке команды, лабораторные стенды</p></article></div></div></section>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="synaps.html">SynAPS</a></h3><p class="eff">График можно повторить и защитить</p><p>Ставит 500 000 операций чуть больше чем за минуту и проверяет график отдельным контролёром. На ядре работают пять отраслевых продуктов.</p><p class="meta">Открытое ядро, на нём пять продуктов</p></article><article class="card"><h3><a href="synaps-gridplan.html">SynAPS-GridPlan</a></h3><p class="eff">План, который держится</p><p>Собирает график ремонтов сетевого оборудования с бригадами, окнами отключений и запчастями. План с нарушением не выходит.</p><p class="meta">Прототип на лабораторных данных</p></article></div></div></section>
 <nav class="wrap pn" aria-label="Соседние проекты"><a href="synaps-gridplan.html"><span>← Предыдущий</span><b>SynAPS-GridPlan</b></a><a class="nx" href="synaps-programplan.html"><span>Следующий →</span><b>SynAPS-ProgramPlan</b></a></nav>
 
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
-<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок</p>
+<p>Данные на 11 декабря 2026 года. Коммиты, строки кода и автотесты посчитаны по репозиториям, цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.</p>
 <p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
 </div></footer>
 <script src="../assets/site.js" defer></script>

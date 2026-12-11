@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>SynAPS-GridPlan — портфель «Код будущего»</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Собирает график ремонтов сетевого оборудования и отдельно подтверждает, что он держится. План с жёстким нарушением не выходит.">
+<meta name="description" content="Собирает график ремонтов сетевого оборудования с бригадами, окнами отключений и запчастями. План с нарушением не выходит.">
 <link rel="canonical" href="https://konkovdv.github.io/demo/projects/synaps-gridplan.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Код будущего">
 <meta property="og:title" content="SynAPS-GridPlan — портфель «Код будущего»">
-<meta property="og:description" content="Собирает график ремонтов сетевого оборудования и отдельно подтверждает, что он держится. План с жёстким нарушением не выходит.">
+<meta property="og:description" content="Собирает график ремонтов сетевого оборудования с бригадами, окнами отключений и запчастями. План с нарушением не выходит.">
 <meta property="og:url" content="https://konkovdv.github.io/demo/projects/synaps-gridplan.html">
 <meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,39 +38,34 @@
 <p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-planning">Планирование производства и сетей</a></p>
 <header class="p-head">
 <h1>SynAPS-GridPlan</h1>
-<p class="lead">График ТОиР электросетей с независимой проверкой: бригады, окна отключений, ЗИП и согласованные заявки.</p>
-<dl class="facts"><div><dt>Стадия</dt><dd>TRL 4 по оценке команды, лабораторные стенды</dd></div><div><dt>Контекст</dt><dd>Заявка в «Марафон инноваций. Энергия будущего» МИК и группы «Россети»</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl>
+<p class="lead">Строит график ремонтов электросетей и проверяет, что он выполним: бригады, окна отключений, запчасти.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Прототип на лабораторных данных</dd></div><div><dt>Откуда задача</dt><dd>Заявка в «Марафон инноваций. Энергия будущего» МИК и группы «Россети»</dd></div></dl>
 <ul class="actions"><li><a href="https://github.com/KonkovDV/SynAPS-GridPlan">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/SynAPS-GridPlan/blob/main/benchmark/results/jury_report.md">Отчёт стенда</a></li><li><a href="https://github.com/KonkovDV/SynAPS-GridPlan/blob/main/docs/CLAIMS_REGISTRY.md">Реестр утверждений</a></li><li><a href="https://github.com/KonkovDV/SynAPS-GridPlan/blob/main/docs/22_PILOT_DATA_REQUEST_ROSSETI.md">Запрос данных для пилота</a></li></ul>
 </header>
 </div>
-<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>План, который держится</h3><p>На стенде РЭС «Северный» график GREED даёт 0 жёстких нарушений там, где календарный FIFO даёт 107.</p><p class="eff-b">Замер на синтетическом РЭС</p></li><li><h3>Диспетчер видит конфликт до выезда бригад</h3><p>Проверщик называет нарушение заранее, а согласованные заявки остаются на месте.</p><p class="eff-b">Свойство продукта</p></li><li><h3>Оптимум с доказательством</h3><p>Когда нужен лучший график, CP-SAT доказывает оптимум, а независимый проверщик подтверждает ноль нарушений.</p><p class="eff-b">Замер на стенде</p></li></ul></div></section>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>План, который держится</h3><p>На модельном районе электросетей график без нарушений, а планирование по очереди даёт 107 нарушений.</p><p class="eff-b">Замер на синтетических данных</p></li><li><h3>Конфликт виден до выезда бригады</h3><p>Проверка называет нарушение заранее, а согласованные заявки остаются на месте.</p><p class="eff-b">Свойство продукта</p></li><li><h3>Лучший график с доказательством</h3><p>Когда нужен оптимум, программа его доказывает, а контролёр подтверждает ноль нарушений.</p><p class="eff-b">Замер на стенде</p></li></ul></div></section>
 <div class="wrap">
-<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
-<li class="wide"><span class="fig-v">0 против 107</span><span class="fig-l">жёстких нарушений у GREED и у календарного FIFO на стенде РЭС «Северный»</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-GridPlan/blob/main/benchmark/results/jury_report.md">источник</a></li>
-<li><span class="fig-v">optimal</span><span class="fig-l">CPSAT-⁠30 доказал оптимум, проверщик подтвердил 0 нарушений</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-GridPlan/blob/main/benchmark/results/jury_report.md">источник</a></li>
-<li><span class="fig-v">600</span><span class="fig-l">работ на стресс-стенде: GREED — 0 нарушений, FIFO — 80</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-GridPlan/blob/main/benchmark/results/scale_report.md">источник</a></li>
-</ul></div>
-<figure class="shot"><div class="plate logo"><img src="../assets/img/synaps-gridplan.webp" alt="Логотип SynAPS-GridPlan" width="1024" height="576" loading="lazy" decoding="async"></div></figure>
-
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>Одна заявка сдвинулась: бригада уже в пути, окно вывода занято, на складе последний комплект, а соседний ввод отключать вместе нельзя. Диспетчер сводит допуски, смены, переезды, окна и ЗИП вручную и не может быстро проверить, держится ли весь график.</p></section>
-<section><h2>Как это работает</h2><ul><li>Модель графика ТОиР: допуски и квалификации бригад, смены, переезды, окна вывода, ЗИП и заморозка согласованных строк.</li><li>Слоты ищет ядро SynAPS, правила проверяет отдельный проверщик на Python и Rust, который не вызывает решатель.</li><li>Статус «оптимально» ставится, только если CP-SAT доказал оптимум и проверщик подтвердил ноль нарушений.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Python 3.12</li><li>ядро SynAPS</li><li>CP-SAT</li><li>проверщик на Rust</li><li>JSON-контракты</li></ul></section>
-<section><h2>Что уже работает</h2><ul><li>Синтетический РЭС «Северный»: 55 работ, 7 бригад, 39 активов; FIFO — 107 жёстких нарушений, GREED — 0.</li><li>CPSAT-⁠30 на том же примере: optimal и 0 нарушений.</li><li>Аварийные сутки: 23 работы, FIFO — 27 нарушений, GREED — 0. Стресс на 600 работ: GREED — 0, FIFO — 80.</li></ul></section>
-<section><h2>Покупатель и рынок</h2><ul><li>Покупатель — сетевые компании и подрядчики ремонтной кампании.</li><li>Оценка команды на 12 месяцев: пилот по программе с грантом до 4 млн ₽ и платное продолжение на 4–⁠20 млн ₽.</li><li>Учёт работ, SCADA и расчёт режима сети остаются в своих системах; GridPlan держит график бригад и окон.</li></ul></section>
-<section><h2>Рамки текущей стадии</h2><ul><li>Результаты получены на лабораторных стендах; данные предприятия подключаются на пилоте.</li><li>Потоки мощности и критерий N-⁠1 считает режимная система, GridPlan берёт её ограничения на вход.</li></ul></section>
-<section><h2>Следующий шаг</h2><p class="next-step">Пилот на данных одного РЭС: перечень выгрузок уже подготовлен.</p></section>
+<section><h2>Задача заказчика</h2><p>Одна заявка сдвинулась: бригада уже в пути, окно отключения занято, на складе последний комплект. Диспетчер сводит всё вручную и не может быстро проверить весь график.</p></section>
+<section><h2>Как работает</h2><ul><li>Учитывает допуски бригад, смены, переезды, окна отключений и запчасти.</li><li>Не двигает уже согласованные заявки.</li><li>Независимый контролёр подтверждает, что нарушений нет.</li></ul></section>
+<section><h2>Что уже проверено</h2><ul class="figs">
+<li class="wide"><span class="fig-v">0 против 107</span><span class="fig-l">нарушений у GridPlan и у планирования по очереди</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-GridPlan/blob/main/benchmark/results/jury_report.md">источник</a></li>
+<li><span class="fig-v">600</span><span class="fig-l">работ в нагрузочном тесте: нарушений 0, у очереди — 80</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-GridPlan/blob/main/benchmark/results/scale_report.md">источник</a></li>
+</ul><ul><li>Модельный район: 55 работ и 7 бригад, нарушений 0 против 107 у очереди.</li><li>Аварийные сутки: 0 нарушений против 27.</li></ul></section>
+<section><h2>Кто покупает</h2><ul><li>Покупатель — сетевые компании и подрядчики ремонтной кампании.</li><li>Оценка команды на 12 месяцев: пилот с грантом до 4 млн ₽ и платное продолжение на 4–⁠20 млн ₽.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Пилот на данных одного района электросетей: перечень выгрузок уже подготовлен.</p></section>
 </div>
-<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>236</dd></div><div><dt>Период</dt><dd>4 сентября — 6 ноября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>16</dd></div><div><dt>Строк кода</dt><dd>17 600</dd></div><div><dt>Тест-функций в исходниках</dt><dd>339</dd></div><div><dt>Workflow CI</dt><dd>2</dd></div><div><dt>Документов Markdown</dt><dd>81</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:76.7%"></i></span><span class="pct">77 %</span></li><li><span>Rust</span><span class="bar" aria-hidden="true"><i style="width:23.3%"></i></span><span class="pct">23 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+<aside class="p-side"><figure class="shot logo"><div class="plate logo"><img src="../assets/img/synaps-gridplan.webp" alt="Логотип SynAPS-GridPlan" width="1024" height="576" loading="lazy" decoding="async"></div></figure><h2>Репозиторий</h2><dl class="kv"><div><dt>Коммитов</dt><dd>236</dd></div><div><dt>Период</dt><dd>4 сентября — 6 ноября 2026</dd></div><div><dt>Строк кода</dt><dd>17 600</dd></div><div><dt>Автотестов</dt><dd>339</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl><p class="note">Данные на 11 декабря 2026 года.</p></aside>
 </div>
 </div>
-<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="synaps.html">SynAPS</a></h3><p class="eff">График можно воспроизвести и защитить</p><p>25 конфигураций решателей, независимый проверщик и замеры до 500 000 операций. На ядре уже работают пять отраслевых продуктов.</p><p class="meta">Ядро с CI на Python, TypeScript и Rust, SBOM и OpenSSF Scorecard</p></article><article class="card"><h3><a href="synaps-repairflow.html">SynAPS RepairFlow</a></h3><p class="eff">В цех не уходит невыполнимый план</p><p>Сходящиеся техкарты, переналадки, бригады с допусками, общая оснастка и обменный фонд. План запечатан отпечатками, решения диспетчера ведутся в журнале с цепочкой хешей.</p><p class="meta">TRL 4 по оценке команды, лабораторные фикстуры</p></article></div></div></section>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="synaps.html">SynAPS</a></h3><p class="eff">График можно повторить и защитить</p><p>Ставит 500 000 операций чуть больше чем за минуту и проверяет график отдельным контролёром. На ядре работают пять отраслевых продуктов.</p><p class="meta">Открытое ядро, на нём пять продуктов</p></article><article class="card"><h3><a href="synaps-repairflow.html">SynAPS RepairFlow</a></h3><p class="eff">В цех не уходит невыполнимый план</p><p>Учитывает ветвящиеся техкарты, переналадки, допуски бригад и общую оснастку. Каждый план проверяет независимый контролёр.</p><p class="meta">Прототип на лабораторных данных</p></article></div></div></section>
 <nav class="wrap pn" aria-label="Соседние проекты"><a href="synaps.html"><span>← Предыдущий</span><b>SynAPS</b></a><a class="nx" href="synaps-repairflow.html"><span>Следующий →</span><b>SynAPS RepairFlow</b></a></nav>
 
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
-<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок</p>
+<p>Данные на 11 декабря 2026 года. Коммиты, строки кода и автотесты посчитаны по репозиториям, цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.</p>
 <p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
 </div></footer>
 <script src="../assets/site.js" defer></script>

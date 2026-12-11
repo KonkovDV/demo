@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Lime — портфель «Код будущего»</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Репозиторий-чертёж: горизонты H0–H5 и матрица выделения модулей из ядра MicroPhoenix.">
+<meta name="description" content="План выделения небольшого чат-сервера из большой платформы: шесть этапов и перечень нужных модулей.">
 <link rel="canonical" href="https://konkovdv.github.io/demo/projects/lime.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Код будущего">
 <meta property="og:title" content="Lime — портфель «Код будущего»">
-<meta property="og:description" content="Репозиторий-чертёж: горизонты H0–H5 и матрица выделения модулей из ядра MicroPhoenix.">
+<meta property="og:description" content="План выделения небольшого чат-сервера из большой платформы: шесть этапов и перечень нужных модулей.">
 <meta property="og:url" content="https://konkovdv.github.io/demo/projects/lime.html">
 <meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,38 +38,34 @@
 <p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-enterprise">Корпоративный ИИ</a></p>
 <header class="p-head">
 <h1>Lime</h1>
-<p class="lead">Архитектурный план автономного чат-бэкенда, совместимого с OpenAI API.</p>
-<dl class="facts"><div><dt>Стадия</dt><dd>Архитектурные документы, код начинается с горизонта H0</dd></div><div><dt>Контекст</dt><dd>Открытый репозиторий-чертёж</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl>
-<ul class="actions"><li><a href="https://github.com/KonkovDV/Lime">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/Lime/blob/main/docs/LIME_STANDALONE_AI_CHAT_BACKEND_DESIGN.md">Архитектура</a></li><li><a href="https://github.com/KonkovDV/Lime/blob/main/docs/LIME_MICROPHOENIX_EXTRACTION_MATRIX.md">Матрица выделения</a></li></ul>
+<p class="lead">Архитектурный план лёгкого чат-сервера, совместимого с OpenAI API.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Архитектурный план</dd></div><div><dt>Откуда задача</dt><dd>Собственная разработка с открытым кодом</dd></div></dl>
+<ul class="actions"><li><a href="https://github.com/KonkovDV/Lime">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/Lime/blob/main/docs/LIME_STANDALONE_AI_CHAT_BACKEND_DESIGN.md">Архитектура</a></li><li><a href="https://github.com/KonkovDV/Lime/blob/main/docs/LIME_MICROPHOENIX_EXTRACTION_MATRIX.md">Перечень модулей</a></li></ul>
 </header>
 </div>
-<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что даст проект</h2><ul class="eff-list"><li><h3>Совместимость с OpenAI API</h3><p>Приложения, написанные под OpenAI API, подключатся к своему бэкенду без переписывания.</p><p class="eff-b">Цель горизонта H0</p></li><li><h3>Лёгкий бэкенд вместо всей платформы</h3><p>Матрица выделения заранее отделяет нужные модули от остальной платформы на 291 тыс. строк.</p><p class="eff-b">Архитектурный план</p></li></ul></div></section>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что даст проект</h2><ul class="eff-list"><li><h3>Совместимость с OpenAI API</h3><p>Приложения, написанные под OpenAI API, подключатся к своему серверу без переписывания.</p><p class="eff-b">Цель первого этапа</p></li><li><h3>Лёгкий сервер вместо всей платформы</h3><p>Перечень модулей заранее отделяет нужное от платформы на 291 тыс. строк.</p><p class="eff-b">Архитектурный план</p></li></ul></div></section>
 <div class="wrap">
-<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
-<li><span class="fig-v">H0–⁠H5</span><span class="fig-l">горизонтов: от MVP чат-бэкенда до сближения с полной платформой</span> <a class="fig-s" href="https://github.com/KonkovDV/Lime/blob/main/README.md">источник</a></li>
-<li><span class="fig-v">≈291 тыс.</span><span class="fig-l">строк кода в исходной платформе, обследованной для выделения</span> <a class="fig-s" href="https://github.com/KonkovDV/Lime/blob/main/README.md">источник</a></li>
-</ul></div>
-
-
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>Из большой платформы нужно выделить небольшой чат-бэкенд, совместимый с OpenAI API, и не утащить за собой всё остальное.</p></section>
-<section><h2>Как это работает</h2><ul><li>H0 — MVP чат-бэкенда, совместимого с OpenAI API; H5 — сближение с полной платформой.</li><li>Матрица выделения перечисляет, что берётся из исходной платформы: 67 доменных, 77 инфраструктурных, 35 прикладных и 29 базовых подкаталогов.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Архитектурные документы</li></ul></section>
-<section><h2>Что уже работает</h2><ul><li>План опирается на перепись живого кода исходной платформы.</li><li>CI подключается вместе с кодом, чтобы сигналы проверки отражали реальное состояние.</li></ul></section>
-<section><h2>Покупатель и рынок</h2><ul><li>Шаг линии корпоративного ИИ рядом с ядром Vesta.</li></ul></section>
-<section><h2>Рамки текущей стадии</h2><ul><li>Сейчас в репозитории архитектура; код появляется с горизонтом H0.</li></ul></section>
-<section><h2>Следующий шаг</h2><p class="next-step">Каркас кода горизонта H0 и CI вокруг него.</p></section>
+<section><h2>Задача заказчика</h2><p>Из большой платформы нужно выделить небольшой чат-сервер и не утащить за собой всё остальное.</p></section>
+<section><h2>Как работает</h2><ul><li>Шесть этапов: от первой рабочей версии до сближения с полной платформой.</li><li>Перечень модулей, которые берутся из исходной платформы.</li></ul></section>
+<section><h2>Что уже проверено</h2><ul class="figs">
+<li><span class="fig-v">6</span><span class="fig-l">этапов: от первой рабочей версии до полной платформы</span> <a class="fig-s" href="https://github.com/KonkovDV/Lime/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">≈291 тыс.</span><span class="fig-l">строк кода в исходной платформе</span> <a class="fig-s" href="https://github.com/KonkovDV/Lime/blob/main/README.md">источник</a></li>
+</ul><ul><li>План опирается на перепись живого кода платформы.</li></ul></section>
+<section><h2>Место в портфеле</h2><ul><li>Шаг линии корпоративного ИИ рядом с ядром Vesta.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Каркас кода первого этапа с автоматическими проверками.</p></section>
 </div>
-<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>3</dd></div><div><dt>Период</dt><dd>14 апреля 2026</dd></div><div><dt>Дней с коммитами</dt><dd>1</dd></div><div><dt>Строк кода</dt><dd>0</dd></div><div><dt>Workflow CI</dt><dd>0</dd></div><div><dt>Документов Markdown</dt><dd>8</dd></div></dl><p class="note">В репозитории документы и данные, кода нет.</p><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+<aside class="p-side"><h2>Репозиторий</h2><dl class="kv"><div><dt>Коммитов</dt><dd>3</dd></div><div><dt>Период</dt><dd>14 апреля 2026</dd></div><div><dt>Строк кода</dt><dd>0</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl><p class="note">Данные на 11 декабря 2026 года.</p></aside>
 </div>
 </div>
-<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="vesta.html">Vesta</a></h3><p class="eff">Агент действует только с разрешения</p><p>Агент не выполняет инструмент с внешним эффектом, пока человек не разрешит этот вызов. Журнал в PostgreSQL, события наружу — через outbox и Redis Streams.</p><p class="meta">Версия 4.8.4, TRL 4 по оценке команды</p></article></div></div></section>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="vesta.html">Vesta</a></h3><p class="eff">Агент действует только с разрешения</p><p>Ядро для корпоративных ИИ-агентов. Каждое событие записано в журнал, а письмо или запись в другой системе ждут согласия человека.</p><p class="meta">Рабочее ядро для продуктов</p></article></div></div></section>
 <nav class="wrap pn" aria-label="Соседние проекты"><a href="vesta.html"><span>← Предыдущий</span><b>Vesta</b></a><a class="nx" href="fsp-talent.html"><span>Следующий →</span><b>ФСП Талант</b></a></nav>
 
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
-<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок</p>
+<p>Данные на 11 декабря 2026 года. Коммиты, строки кода и автотесты посчитаны по репозиториям, цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.</p>
 <p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
 </div></footer>
 <script src="../assets/site.js" defer></script>

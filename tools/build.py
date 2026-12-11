@@ -26,7 +26,7 @@ from content import (AS_OF, AS_OF_ISO, BASE_PATH, BRAND, CONTACT, FORK_GROUPS,  
                      FORK_NOTE, OWNER, SITE_REPO, SITE_URL, TEAM, VERTICALS, gh)
 from projects_a import PROJECTS_A  # noqa: E402
 from projects_b import PROJECTS_B  # noqa: E402
-from typo import NB, dfmt, esc, num, plural, ty  # noqa: E402
+from typo import MONTHS_G, NB, dfmt, esc, num, plural, ty  # noqa: E402
 
 DOCS = ROOT / 'docs'
 PROJECTS = PROJECTS_A + PROJECTS_B
@@ -108,7 +108,7 @@ def img_size(path):
 # Обложки для ссылок: картинка в docs/assets и её описание.
 OG_MAIN = ('og.png', f'{BRAND}: проверяемый ИИ для стройки, банков и промышленности')
 OG_PAGES = {
-    'aerobim': ('og-aerobim.png', 'AeroBIM: модель IFC и лист КЖ-12 расходятся в защитном слое, 30 и 40 мм'),
+    'aerobim': ('og-aerobim.png', 'AeroBIM: модель и чертёж КЖ-12 расходятся в защитном слое, 30 и 40 мм'),
     'openrebar': ('og-openrebar.png', 'OpenRebar: изометрия плиты с раскладкой 26 стержней'),
 }
 
@@ -122,11 +122,8 @@ def page(*, path, title, desc, body, depth, head_extra='', og=None):
     home = f'{pre}index.html' if depth else ''
     url = SITE_URL + path
     nav = ' '.join(f'<a href="{home}#{a}">{t}</a>' for a, t in HEADER_LINKS)
-    foot = ty(f'Метрики репозиториев посчитаны по клонам на {AS_OF} года скриптом tools/metrics.py: '
-              'коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, '
-              'тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров '
-              'утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.')
-    foot = foot.replace('tools/metrics.py', '<code>tools/metrics.py</code>')
+    foot = ty(f'Данные на {AS_OF} года. Коммиты, строки кода и автотесты посчитаны по репозиториям, '
+              'цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.')
     return f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -165,7 +162,7 @@ def page(*, path, title, desc, body, depth, head_extra='', og=None):
 {body}
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>{BRAND}</b> · {ty(f'портфель разработок, данные на {AS_OF} года')}</p>
+<p class="foot-brand"><b>{BRAND}</b> · портфель разработок</p>
 <p>{foot}</p>
 <p><a href="{pre}projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/{OWNER}">GitHub {OWNER}</a> · <a href="https://github.com/{OWNER}/{SITE_REPO}">Исходники сайта</a></p>
 </div></footer>
@@ -228,86 +225,108 @@ def timeline_data():
     return {'start': '2026-04-01', 'end': AS_OF_ISO, 'groups': groups}
 
 
-# Эффект для заказчика на главной: число, что оно значит, как продукт его даёт, на чём основано.
+# Главная читается как презентация: тезис и цифры, эффект для заказчика,
+# флагманская связка для стройки, почему это интересно инвестору, где
+# разработки уже показаны, почему результатам можно доверять, весь портфель,
+# условия пилотов, команда и контакты.
+
+# Эффект для заказчика: число, что оно значит, как продукт его даёт, на чём основано.
 GAINS = [
     ('aerobim', '5,8–11,5 млн ₽',
-     'проценты по проектному кредиту за две недели задержки ввода жилого комплекса на 50 000 м²',
-     'AeroBIM находит расхождения между моделью, листами и ведомостями до экспертизы, чтобы комплект '
-     'не уходил на лишний круг согласования.',
+     'проценты по кредиту за две недели задержки ввода жилого комплекса на 50 000 м²',
+     'AeroBIM находит расхождения в проекте до экспертизы, чтобы комплект не ушёл на лишний круг.',
      'иллюстративный расчёт по открытым данным'),
     ('openrebar', 'Один прогон',
-     'от карты армирования до раскладки плиты, ведомости, раскроя и модели IFC4',
-     'Недобор площади виден до выпуска чертежей, а снабжение заранее знает массу закупки.',
-     'свойство продукта, показано на плите из репозитория'),
+     'от карты армирования до раскладки, ведомости и раскроя',
+     'Нехватка арматуры видна до выпуска чертежей, а снабжение заранее знает закупку.',
+     'показано на плите из репозитория'),
     ('mandat', '149 ₽ вместо 540 ₽',
      'за проверку полномочий представителя компании',
-     '«Мандат» сводит МЧД, ЕГРЮЛ и устав в одно решение со статьёй закона. Около 45 млн ₽ эффекта '
-     'в год для банка.',
-     'финансовая модель проекта, базовый сценарий'),
+     '«Мандат» сводит доверенность, ЕГРЮЛ и устав в одно решение. Около 45 млн ₽ эффекта в год для банка.',
+     'финансовая модель проекта'),
     ('provable-credit', '+18,3 %',
-     'прибыли от той же квоты Банка России на кредиты с высоким ПДН',
-     'Движок подбирает сумму каждого кредита под лимит и соблюдает его в каждом прогоне.',
+     'прибыли от того же лимита Банка России на кредиты с высокой долговой нагрузкой',
+     'Программа подбирает сумму каждого кредита и соблюдает лимит в каждом прогоне.',
      'замер на открытых данных, условная экономика'),
     ('svod', '151 тыс. ₽ в месяц',
-     'эффекта от ответов по регламентам, 6,7 ₽ на рубль затрат',
+     'эффекта от ответов по регламентам',
      'Сотрудники находят ответ сами, а служба качества не отвечает дважды на один вопрос.',
-     'расчёт экономики проекта, базовый сценарий'),
+     'расчёт экономики проекта'),
     ('synaps-programplan', 'На 28–54 %',
-     'меньше суммарная просрочка программы ОКР, чем у жадного плана',
-     'Работы с общими специалистами и стендами сводятся в один проверенный план.',
-     'замер на учебных программах до 64 ОКР'),
+     'меньше просрочка программы опытно-конструкторских работ',
+     'Планы нескольких работ с общими стендами и специалистами сводятся в один проверенный план.',
+     'замер на учебных программах'),
     ('invaradar', '×2,33 и ×3,25',
      'больше находок борщевика и золотарника на тот же обход',
-     'Инспектор начинает с верхних 10 % площади по карте риска и выходит на участок с готовым нарядом.',
-     'проверка на блоках вне обучения'),
+     'Инспектор начинает с самых вероятных мест и выходит на участок с готовым нарядом.',
+     'проверка на участках вне обучения'),
     ('kontur', '132 параметра',
      'сверки проектной, рабочей и исполнительной документации',
-     'Инспектор надзора проверяет готовые находки с файлом, страницей и областью на листе, а не тома.',
-     'работает на стенде с учебным комплектом'),
+     'Инспектор надзора проверяет готовые находки с доказательствами, а не тома.',
+     'работает на стенде'),
 ]
 
 SPOTLIGHT = [
     ('aerobim', [
-        'Противоречия между моделью, листами и ведомостями находятся до подачи комплекта.',
-        'Каждая находка приходит с GUID элемента, листом и пунктом требований.',
-        'Решение эксперта пишется в журнал, замечания уходят в среду общих данных файлом BCF.',
-        'Офлайн-сборка работает в контуре застройщика, ядро открыто под MIT.',
-    ], 'Дефект в шве комплекта, пилот за восемь недель, рынок'),
+        'Каждая находка показывает оба значения и место в модели и на чертеже.',
+        'Неполные данные никогда не дают «прошёл».',
+        'Решение эксперта записывается, замечания выгружаются для среды общих данных.',
+        'Работает на сервере застройщика, код открыт.',
+    ], 'Где прячется ошибка, пилот за восемь недель, рынок'),
     ('openrebar', [
-        'Раскладка стержней с анкеровкой и нахлёстами по СП 63 за один прогон.',
-        'Площадь проверяется в каждой ячейке, недобор виден до выпуска КЖ.',
-        'Ведомость, раскрой, масса закупки и модель IFC4.',
-        'Прогон повторяется байт в байт, каждое правило нормы связано с тестом.',
-    ], 'Прогон на плите, раскрой, нормы, дорожная карта'),
+        'Стержни с анкеровкой и нахлёстами по своду правил СП 63.',
+        'Нехватка арматуры видна до выпуска чертежей.',
+        'Снабжение заранее знает массу закупки и отход.',
+        'Повторный прогон даёт те же файлы, каждое правило нормы связано с тестом.',
+    ], 'Прогон на плите, раскрой, дорожная карта'),
+]
+
+# Где разработки уже показаны: площадка или заказчик, что было, разработки.
+TRACTION = [
+    ('Московский инновационный кластер, «Техлаб Москва»', 'задачи кластера и компании A101, демо-показ',
+     ['aerobim', 'openrebar']),
+    ('Мосгосстройнадзор', 'задача № 10 конкурса «Лидеры цифровой трансформации 2026»', ['kontur']),
+    ('ВТБ', 'трек «Финтех без границ», полуфинал', ['mandat']),
+    ('Объединённая двигателестроительная корпорация', 'запрос о сводных планах программ разработок',
+     ['synaps-programplan']),
+    ('Московский инновационный кластер и группа «Россети»', 'заявка в «Марафон инноваций. Энергия будущего»',
+     ['synaps-gridplan']),
+    ('Softline', 'задача хакатона «ИИкузница»', ['svod']),
+    ('Точка Банк', 'заявка на конференцию «НИИ ИИ»', ['provable-credit']),
+    ('Экологическая премия Москвы', 'конкурс 2026 года', ['invaradar']),
+    ('INDUSTRIX 2026', 'конкурс, четыре решения для нефтегаза',
+     ['wellguard-os', 'drillguard-os', 'brinevalue-os', 'open-integrity-twin']),
+    ('Московский транспорт', 'хакатон, резервная навигация трамвая', ['railbreak']),
+    ('ROS Humanoid Hack', 'хакатон, трек манипуляции', ['deftsort']),
+    ('«Моторика»', 'геймджем «Код движения»', ['synergy']),
+    ('«Экспедиция. Data Science»', 'конкурс, задание «Комплексирование»', ['expds-koz3']),
+    ('НИЯУ МИФИ', 'конкурс «Ход мысли» 2026', ['hod-mysli-2026-alphabet']),
+    ('Школа Right Track', 'консалтинг: план роста дохода, проект сдан', ['rightrack']),
 ]
 
 OFFERS = [
     ('aerobim', 'Оплачиваемый пилот на 2 млн ₽: один корпус, одна ревизия, восемь недель. Заказчик получает '
-                'протокол полноты, точности и времени на своём комплекте и проверенный импорт BCF.'),
-    ('openrebar', 'Пилот с проектным бюро на реальных плитах: раскладка, ведомость и раскрой по картам '
-                  'заказчика с проверкой площади в каждой ячейке.'),
-    ('mandat', 'Теневой пилот на одной операции: 4–8 недель подготовки и шесть недель, когда «Мандат» '
-               'проверяет те же пакеты, что и сотрудники, не влияя на решения.'),
-    ('synaps-programplan', 'Пилот на обезличенной программе ОКР по критериям приёмки из плана пилота.'),
-    ('synaps-gridplan', 'Пилот на данных одного РЭС: перечень выгрузок уже подготовлен.'),
-    ('provable-credit', 'Пилот на обезличенной истории заявок банка без интеграции с его системами.'),
-    ('svod', 'Прогон на вопросах заказчика и развёртывание в его контуре на одной видеокарте с 16 ГБ памяти.'),
-    ('invaradar', 'Паспорт сезона для округа или префектуры: 490 тыс. ₽ без НДС в модели проекта, '
-                  'с полевой проверкой очереди осмотров.'),
-    ('kontur', 'Приёмка на комплектах надзорного органа: стенд поднимается одной командой, '
-               'есть офлайн-сборка.'),
+                'замер полноты, точности и времени на своём комплекте.'),
+    ('openrebar', 'Пилот с проектным бюро: раскладка, ведомость и раскрой на реальных плитах заказчика.'),
+    ('mandat', 'Теневой пилот на одной операции: шесть недель «Мандат» проверяет те же документы, '
+               'что и сотрудники, не влияя на решения.'),
+    ('synaps-programplan', 'Пилот на обезличенной программе разработок по заранее согласованным критериям.'),
+    ('synaps-gridplan', 'Пилот на данных одного района электросетей, перечень выгрузок готов.'),
+    ('provable-credit', 'Пилот на обезличенной истории заявок банка без подключения к его системам.'),
+    ('svod', 'Прогон на вопросах заказчика и запуск на его сервере с одной видеокартой.'),
+    ('invaradar', 'Паспорт сезона для округа или префектуры: 490 тыс. ₽ без НДС, с полевой проверкой '
+                  'очереди осмотров.'),
+    ('kontur', 'Приёмка на комплектах надзорного органа, стенд работает без интернета.'),
 ]
 
 
 def build_index():
     hero_figs = [
-        (str(AGG['repos']), f'{plural(AGG["repos"], "разработка", "разработки", "разработок")}: '
-                            f'{AGG["public"]} в открытых репозиториях и одна в закрытом', None),
-        (num(AGG['commits']), 'коммитов в открытых репозиториях', None),
-        (approx_mln(AGG['loc']), 'строк кода без сторонних библиотек и данных', None),
-        (approx_k(AGG['tests']), 'тест-функций в исходниках', None),
-        (str(AGG['days']), f'дней с коммитами с {dfmt(AGG["first"], False)} по {dfmt(AGG["last"], False)}', None),
+        (str(AGG['repos']), f'{plural(AGG["repos"], "разработка", "разработки", "разработок")}, '
+                            f'{AGG["public"]} в открытых репозиториях', None),
         (str(AGG['verticals']), 'отраслей, от стройки до геномики', None),
+        (approx_mln(AGG['loc']), 'строк кода', None),
+        (approx_k(AGG['tests']), 'автотестов', None),
     ]
 
     gains = []
@@ -329,34 +348,58 @@ def build_index():
             f'<p class="prod-more"><a href="projects/{slug}.html">{ty("Подробно: " + more.lower())}</a></p></article>')
 
     m_mandat, m_fsp = REPOS['Mandat'], REPOS['fsp-talent']
+    d_mandat, d_fsp = ndays(m_mandat), ndays(m_fsp)
+    start = date.fromisoformat(min(r['first'] for r in REPOS.values()))
     theses = [
         ('Спрос создают новые обязанности',
-         'Застройщики ведут информационную модель, банки работают под лимитами Банка России на кредиты '
-         'с высокой долговой нагрузкой, представители компаний приходят в банк с машиночитаемыми доверенностями, '
-         'а с 1 марта 2026 года правообладатели земли обязаны бороться с борщевиком. Каждая обязанность — '
-         'проверка, которую сегодня делают руками, и продукт снимает эту работу.',
+         'Застройщики многоквартирных домов обязаны вести информационную модель. Банки работают '
+         'под лимитами Банка России, а представители компаний приходят с электронными доверенностями. '
+         'С марта 2026 года владельцы земли обязаны бороться с борщевиком. За каждой обязанностью стоит '
+         'ручная проверка, и продукт берёт её на себя.',
          ['aerobim', 'provable-credit', 'mandat', 'invaradar']),
-        ('Эффект считается в рублях и днях',
-         'Проверка полномочий за 149 ₽ вместо 540 ₽ в модели «Мандата», 151 тыс. ₽ эффекта в месяц '
-         'у «Свода», +18,3 % прибыли от той же кредитной квоты у Provable Credit. Каждый пилот начинается '
-         'с метрики, которую стороны записывают до старта.',
-         ['mandat', 'svod', 'provable-credit']),
         ('Платформы, а не разовые решения',
-         'Ядро SynAPS уже несёт пять отраслевых продуктов. OpenRebar, AeroBIM и «Контур» складываются '
-         'в линейку проверок для стройки, «Мандат» и Provable Credit — в банковскую, «Свод» и Vesta — '
-         'в корпоративный ИИ.',
+         'На ядре SynAPS уже работают пять отраслевых продуктов. OpenRebar, AeroBIM и «Контур» складываются '
+         'в линейку для стройки. «Мандат» и Provable Credit — в банковскую, «Свод» и Vesta — в корпоративный ИИ.',
          ['synaps', 'aerobim', 'svod']),
         ('Команда быстро доводит идею до стенда',
-         f'«Мандат» прошёл путь от первого коммита до живого стенда, релизов и Docker-образа за '
-         f'{ndays(m_mandat)} {plural(ndays(m_mandat), "день", "дня", "дней")}, «ФСП Талант» — '
-         f'{num(m_fsp["commits"])} коммитов за {ndays(m_fsp)} {plural(ndays(m_fsp), "день", "дня", "дней")}. '
-         f'За 2026 год команда собрала {N_DEV} в {AGG["verticals"]} отраслях.',
+         f'«Мандат» прошёл путь от первого коммита до живого стенда за {d_mandat} '
+         f'{plural(d_mandat, "день", "дня", "дней")}, «ФСП Талант» — за {d_fsp} '
+         f'{plural(d_fsp, "день", "дня", "дней")}. С {MONTHS_G[start.month - 1]} {start.year} года '
+         f'команда собрала {N_DEV}.',
          ['mandat', 'fsp-talent', 'synaps']),
     ]
     th_html = []
     for h, t, links in theses:
         ls = ', '.join(link_project(s) for s in links)
         th_html.append(f'<div><h3>{ty(h)}</h3><p>{ty(t)}</p><p class="small muted">Примеры: {ls}</p></div>')
+
+    tr_rows = []
+    for where, what, slugs in TRACTION:
+        ls = ', '.join(link_project(s) for s in slugs)
+        tr_rows.append(f'<tr><th scope="row">{ty(where)}</th><td data-label="Что было">{ty(what)}</td>'
+                       f'<td data-label="Разработки">{ls}</td></tr>')
+
+    method = [
+        ('Решение остаётся за человеком',
+         'Программа готовит находки и доказательства, а решает эксперт, инспектор или сотрудник банка. '
+         'Спорный случай приходит к нему с готовым досье.',
+         ['kontur', 'aerobim', 'mandat']),
+        ('Результат можно проверить',
+         'Графики SynAPS принимает отдельный контролёр. Повторный прогон OpenRebar и «Эталона» '
+         'даёт те же файлы до байта.',
+         ['synaps', 'openrebar', 'etalon']),
+        ('Данные остаются у заказчика',
+         'Продукты работают на сервере заказчика без интернета, поэтому документы не покидают его контур.',
+         ['kontur', 'svod', 'aerobim']),
+        ('Метрики пилота известны заранее',
+         'Пороги полноты, точности и времени стороны подписывают до первого прогона, '
+         'поэтому результат пилота читается однозначно.',
+         ['aerobim', 'mandat', 'synaps-programplan']),
+    ]
+    meth_html = []
+    for h, t, links in method:
+        ls = ', '.join(link_project(s) for s in links)
+        meth_html.append(f'<li><h3>{ty(h)}</h3><p>{ty(t)}</p><p class="small muted">Где посмотреть: {ls}</p></li>')
 
     port = []
     for vkey, vname, vdesc in VERTICALS:
@@ -367,53 +410,6 @@ def build_index():
         port.append(f'<div class="vert" id="v-{vkey}"><div class="vert-head"><h3>{ty(vname)}</h3>'
                     f'<p>{ty(vdesc)}</p></div><div class="cards">{cards}</div></div>')
 
-    method = [
-        ('Итог ставят правила и человек',
-         'В «Контуре» языковая модель не пишет статус находки, в AeroBIM вердикт одинаков с моделью '
-         'и без неё, в «Мандате» спорный случай уходит сотруднику с готовым досье. Заказчик получает '
-         'решение, которое можно объяснить проверяющему.',
-         ['kontur', 'aerobim', 'mandat']),
-        ('Результат принимает независимый проверщик',
-         'Расписания SynAPS, GridPlan и RepairFlow принимает отдельный проверщик, который не вызывает '
-         'решатель. План уходит в работу, только когда проверщик не нашёл ни одного нарушения.',
-         ['synaps', 'synaps-gridplan', 'synaps-repairflow']),
-        ('У каждого числа есть команда воспроизведения',
-         'Числа README в OpenRebar читаются из прогона, и CI останавливает сборку при расхождении; '
-         'в «Эталоне» VCF совпадает побайтно в 12 сравнениях из 12. Заказчик и инвестор могут повторить '
-         'любой замер сами.',
-         ['openrebar', 'etalon', 'mandat']),
-        ('Данные заказчика остаются у заказчика',
-         'Офлайн-сборка в Docker, локальное распознавание и модели с открытыми весами работают на сервере '
-         'заказчика, поэтому документы не покидают его контур.',
-         ['kontur', 'svod', 'aerobim']),
-        ('Пилот с метриками, записанными до старта',
-         'Пороги полноты, точности и времени стороны подписывают до первого прогона, поэтому результат '
-         'пилота читается однозначно.',
-         ['aerobim', 'mandat', 'synaps-programplan']),
-    ]
-    meth_html = []
-    for h, t, links in method:
-        ls = ', '.join(link_project(s) for s in links)
-        meth_html.append(f'<li><h3>{ty(h)}</h3><p>{ty(t)}</p><p class="small muted">Где посмотреть: {ls}</p></li>')
-
-    rows = []
-    for vkey, vname, _ in VERTICALS:
-        ps = [p for p in PROJECTS if p['vertical'] == vkey]
-        if not ps:
-            continue
-        rows.append(f'<tr class="grp-row"><th colspan="6" scope="colgroup">{ty(vname)}</th></tr>')
-        for p in ps:
-            m = metrics(p)
-            commits = num(m['commits']) if m else '—'
-            per = period(m) if m else 'закрытый репозиторий'
-            rows.append(
-                f'<tr><th scope="row">{link_project(p["slug"])}</th>'
-                f'<td data-label="Стадия">{ty(p["stage"])}</td>'
-                f'<td data-label="Контекст">{ty(p["context"])}</td>'
-                f'<td data-label="Лицензия">{ty(p["license"])}</td>'
-                f'<td class="num" data-label="Коммитов">{commits}</td>'
-                f'<td data-label="Период">{per}</td></tr>')
-
     offer_html = '\n'.join(f'<li><b>{link_project(s)}</b>{ty(t)}</li>' for s, t in OFFERS)
     team_html = '\n'.join(
         f'<div><h3>{ty(t["name"])}</h3><p class="role">{ty(t["role"])}</p><p>{ty(t["text"])}</p></div>'
@@ -421,25 +417,27 @@ def build_index():
 
     tl = json.dumps(timeline_data(), ensure_ascii=False, separators=(',', ':'))
     mail = CONTACT['email']
+    kontur_note = (ty('Для надзорных органов есть «') + link_project('kontur')
+                   + ty('»: он сверяет документацию трёх стадий по 132 параметрам.'))
     body = f'''
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Инвесторам и заказчикам</p>
 <h1>{ty('Проверяемый ИИ для стройки, банков и промышленности')}</h1>
-<p class="lead">{ty(f'Команда «{BRAND}» за 2026 год собрала {N_DEV}. Каждая снимает с заказчика ручную проверку: сверку проектного комплекта перед экспертизой, проверку полномочий представителя в банке, план производства или ремонтов. Итог ставят правила и человек, а каждое число на этом сайте ведёт к файлу в репозитории.')}</p>
+<p class="lead">{ty(f'Команда «{BRAND}» автоматизирует ручные проверки: сверку проекта перед экспертизой, проверку полномочий в банке, планы производства и ремонтов. Решение остаётся за человеком, а каждую цифру на сайте можно проверить по источнику.')}</p>
 <ul class="actions"><li><a href="#construction">{ty('Стройка: AeroBIM и OpenRebar')}</a></li><li><a href="#pilots">Условия пилотов</a></li><li><a href="mailto:{mail}">Написать команде</a></li></ul>
 {fig_list(hero_figs, 'figs big')}
 </div></section>
 
 <section id="effects"><div class="wrap">
-<div class="section-head"><h2>Что получают заказчики</h2><p>{ty('Эффект продуктов в рублях, днях и находках. Под каждой цифрой указано, на чём она основана: замер, финансовая модель проекта или иллюстративный расчёт.')}</p></div>
+<div class="section-head"><h2>Что получает заказчик</h2><p>{ty('Эффект в рублях, днях и находках. Под каждой цифрой указано, на чём она основана.')}</p></div>
 <ul class="gains">{''.join(gains)}</ul>
 </div></section>
 
 <section id="construction"><div class="wrap">
-<div class="section-head"><h2>{ty('Стройка: от расчёта до экспертизы')}</h2><p>{ty('Два продукта закрывают путь, на котором сегодня теряются недели. OpenRebar превращает расчёт в раскладку плиты, AeroBIM сверяет весь комплект перед экспертизой, и оба передают друг другу проверяемые файлы.')}</p></div>
+<div class="section-head"><h2>{ty('Стройка: от расчёта до экспертизы')}</h2><p>{ty('Два продукта закрывают путь, на котором теряются недели. OpenRebar превращает расчёт в раскладку плиты, AeroBIM сверяет весь комплект перед экспертизой.')}</p></div>
 {deep.chain(None, 'projects/')}
 <div class="prods">{''.join(prods)}</div>
-<p class="small muted">{ty('Для надзорных органов есть «Контур»: он сверяет проектную, рабочую и исполнительную документацию по 132 параметрам.')} {link_project('kontur')}</p>
+<p class="small muted">{kontur_note}</p>
 </div></section>
 
 <section id="thesis"><div class="wrap">
@@ -447,38 +445,38 @@ def build_index():
 <div class="theses">{''.join(th_html)}</div>
 </div></section>
 
+<section id="traction"><div class="wrap">
+<div class="section-head"><h2>{ty('Где разработки уже показаны')}</h2><p>{ty('Конкурсы, хакатоны и запросы заказчиков, под которые сделаны разработки.')}</p></div>
+<div class="table-wrap"><table class="stack traction">
+<thead><tr><th scope="col">Площадка или заказчик</th><th scope="col">Что было</th><th scope="col">Разработки</th></tr></thead>
+<tbody>
+{chr(10).join(tr_rows)}
+</tbody></table></div>
+</div></section>
+
+<section id="method"><div class="wrap">
+<div class="section-head"><h2>Почему результатам можно доверять</h2><p>{ty('Четыре правила, общих для всего портфеля.')}</p></div>
+<ul class="method">{''.join(meth_html)}</ul>
+</div></section>
+
 <section id="portfolio"><div class="wrap">
-<div class="section-head"><h2>Все разработки по отраслям</h2><p>{ty(f'{N_DEV}, у каждой своя страница: что получает заказчик, как это работает, что уже измерено, кто покупатель и какой следующий шаг.')}</p></div>
+<div class="section-head"><h2>{ty(f'Все {N_DEV} по отраслям')}</h2><p>{ty('У каждой разработки своя страница: эффект для заказчика, как она работает, что проверено и какой следующий шаг.')}</p></div>
 <figure class="chart">
 <div class="chart-title">Портфель на шкале времени</div>
-<div class="tl" id="timeline" aria-describedby="tl-cap"><noscript><p class="muted">{ty('Шкала времени рисуется скриптом. Те же даты и число коммитов есть в таблице готовности ниже.')}</p></noscript></div>
-<figcaption id="tl-cap">{ty('По строке на открытый репозиторий, по отраслям. Линия идёт от первого до последнего коммита, засечка отмечает день с коммитами, её высота растёт с их числом. Наведите курсор или нажмите на строку, чтобы открыть страницу проекта.')}</figcaption>
+<div class="tl" id="timeline" aria-describedby="tl-cap"><noscript><p class="muted">{ty('Шкала времени рисуется скриптом. Все разработки перечислены ниже.')}</p></noscript></div>
+<figcaption id="tl-cap">{ty('Строка — открытый репозиторий. Линия идёт от первого до последнего коммита, засечки отмечают дни с коммитами. Нажмите на строку, чтобы открыть проект.')}</figcaption>
 </figure>
 <script type="application/json" id="timeline-data">{tl}</script>
 {''.join(port)}
 </div></section>
 
-<section id="method"><div class="wrap">
-<div class="section-head"><h2>Почему результатам можно доверять</h2><p>{ty('Пять правил, общих для всего портфеля. Они делают результат каждого продукта проверяемым для заказчика, эксперта и инвестора.')}</p></div>
-<ul class="method">{''.join(meth_html)}</ul>
-</div></section>
-
-<section id="readiness"><div class="wrap">
-<div class="section-head"><h2>Готовность продуктов</h2><p>{ty('Стадию каждый репозиторий формулирует сам, коммиты и период взяты из истории git.')}</p></div>
-<div class="table-wrap"><table class="stack">
-<thead><tr><th scope="col">Проект</th><th scope="col">Стадия</th><th scope="col">Контекст</th><th scope="col">Лицензия</th><th scope="col" class="num">Коммитов</th><th scope="col">Период</th></tr></thead>
-<tbody>
-{chr(10).join(rows)}
-</tbody></table></div>
-</div></section>
-
 <section id="pilots"><div class="wrap">
-<div class="section-head"><h2>С чего начать</h2><p>{ty('Условия пилотов уже записаны в репозиториях. Форму участия — пилот с отраслевым заказчиком, грант или инвестиции в отдельную линейку — обсуждаем лично.')}</p></div>
+<div class="section-head"><h2>С чего начать</h2><p>{ty('Условия пилотов уже описаны. Форму участия — пилот, грант или инвестиции в отдельную линейку — обсуждаем лично.')}</p></div>
 <ul class="offer">{offer_html}</ul>
 </div></section>
 
 <section id="team"><div class="wrap">
-<div class="section-head"><h2>{ty(f'Команда «{BRAND}»')}</h2><p>{ty('Два инженера с разделённой ответственностью: один отвечает за архитектуру и правила, другой — за измерения, проверку и приёмку.')}</p></div>
+<div class="section-head"><h2>{ty(f'Команда «{BRAND}»')}</h2><p>{ty('Два инженера: один отвечает за архитектуру и правила, другой — за измерения и приёмку.')}</p></div>
 <div class="team">{team_html}</div>
 </div></section>
 
@@ -495,8 +493,8 @@ def build_index():
     }
     ld = f'\n<script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>'
     return page(path='', title=f'{BRAND} — проверяемый ИИ для стройки, банков и промышленности',
-                desc=f'Команда «{BRAND}»: {N_DEV} 2026 года для стройки, банков, планирования, '
-                     'корпоративного ИИ, гео и нефтегаза. У каждого продукта — эффект для заказчика и ссылки на файлы.',
+                desc=f'Команда «{BRAND}»: {N_DEV} для стройки, банков, планирования, корпоративного ИИ, '
+                     'гео и нефтегаза. У каждого продукта — эффект для заказчика и источник каждой цифры.',
                 body=body, depth=0, head_extra=ld)
 
 
@@ -518,69 +516,58 @@ def median(xs):
 def synaps_chart():
     def sec(v):
         return f'{v:.1f}'.replace('.', ',') + NB + 'с'
-    rows = [(name, f'{machines} станков, сидов {seeds}', median(xs)) for name, machines, seeds, xs in SYNAPS_SCALE]
+    rows = [(name, f'{machines} станков', median(xs)) for name, machines, seeds, xs in SYNAPS_SCALE]
     trs = [(name, machines, seeds, '; '.join(f'{x:.2f}'.replace('.', ',') for x in xs))
            for name, machines, seeds, xs in SYNAPS_SCALE]
     src = gh('SynAPS', 'benchmark/BENCHMARK_EVIDENCE_COVER_2026_08_26.md')
-    caption = (ty('Конфигурация RHC-GREEDY-COVER: на каждом завершённом сиде поставлены все операции, '
-                  'независимый проверщик нашёл 0 нарушений. На 100 тыс. операций один сид остановлен '
+    caption = (ty('Три запуска на каждом масштабе. В каждом завершённом запуске поставлены все операции, '
+                  'независимый контролёр нашёл 0 нарушений. На 100 тыс. операций один запуск остановлен '
                   'через 8 минут, медиана посчитана по двум другим.') + ' ' + deep.src(src))
-    return deep.bars(rows, 80.0, 'Время построения расписания, медиана по сидам, секунды', caption, sec,
-                     reserve='4.5rem', table=(['Масштаб', 'Станков', 'Сидов', 'Время по сидам, с'], trs),
-                     summary='Таблица по сидам')
+    return deep.bars(rows, 80.0, 'Время построения графика, медиана по запускам, секунды', caption, sec,
+                     reserve='4.5rem', table=(['Масштаб', 'Станков', 'Запусков', 'Время по запускам, с'], trs),
+                     summary='Таблица по запускам')
 
 
 def repo_parts(p):
+    """Сводка по репозиторию: коммиты, период, строки кода, автотесты и лицензия."""
     m = metrics(p)
     if m is None:
         return None
-    kv = [('Коммитов', num(m['commits'])), ('Период', period(m)),
-          ('Дней с коммитами', num(len(m['days']))), ('Строк кода', num(m['loc_total']))]
+    kv = [('Коммитов', num(m['commits'])), ('Период', period(m)), ('Строк кода', num(m['loc_total']))]
     if m['tests']:
-        kv.append(('Тест-функций в исходниках', num(m['tests'])))
-    if m.get('lean_theorems'):
-        kv.append(('Теорем Lean', num(m['lean_theorems'])))
-    kv.append(('Workflow CI', num(m['workflows'])))
-    kv.append(('Документов Markdown', num(m['docs_md'])))
+        kv.append(('Автотестов', num(m['tests'])))
+    kv.append(('Лицензия', ty(p['license'])))
     kv_html = '<dl class="kv">' + ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in kv) + '</dl>'
-    langs = sorted(m['loc'].items(), key=lambda x: -x[1])
-    total = m['loc_total'] or 1
-    shown = [(k, v) for k, v in langs if v / total >= 0.01][:6]
-    if shown:
-        li = ''.join(
-            f'<li><span>{esc(k)}</span><span class="bar" aria-hidden="true"><i style="width:{v / total * 100:.1f}%"></i></span>'
-            f'<span class="pct">{round(v / total * 100)}{NB}%</span></li>' for k, v in shown)
-        lang_html = f'<ul class="langs" aria-label="Доля языков в строках кода">{li}</ul>'
-    else:
-        lang_html = '<p class="note">В репозитории документы и данные, кода нет.</p>'
-    note = (f'<p class="note">{ty("Посчитано по клону на " + AS_OF + " года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.")}</p>')
-    return kv_html, lang_html, note
+    note = f'<p class="note">{ty(f"Данные на {AS_OF} года.")}</p>'
+    return kv_html, note
 
 
 def repo_block(p):
     parts = repo_parts(p)
     if parts is None:
-        return ('<h2>Репозиторий</h2><p class="muted">Закрытый репозиторий: код и история '
-                'показываются по запросу.</p>')
-    kv_html, lang_html, note = parts
-    return f'<h2>Репозиторий в цифрах</h2>{kv_html}{lang_html}{note}'
+        return ('<h2>Репозиторий</h2><p class="muted">Закрытый репозиторий: код показываем по запросу.</p>')
+    kv_html, note = parts
+    return f'<h2>Репозиторий</h2>{kv_html}{note}'
 
 
 def image_figure(p):
     im = p.get('image')
     if not im:
         return ''
-    kind = im.get('kind', 'photo')
+    logo = ' logo' if im.get('kind') == 'logo' else ''
     w, h = img_size(DOCS / 'assets' / 'img' / im['src'])
     cap = f'<figcaption>{ty(im["caption"])}</figcaption>' if im.get('caption') else ''
-    return (f'<figure class="shot"><div class="plate{" logo" if kind == "logo" else ""}">'
+    return (f'<figure class="shot{logo}"><div class="plate{logo}">'
             f'<img src="../assets/img/{im["src"]}" alt="{esc(im["alt"])}" width="{w}" height="{h}" '
             f'loading="lazy" decoding="async"></div>{cap}</figure>')
 
 
 def build_project(i, p):
+    """Страница проекта отвечает на вопросы по порядку: что получает заказчик,
+    какую задачу решает продукт, как он работает, что уже проверено, кто
+    покупает и какой следующий шаг."""
     vname = VERT[p['vertical']][1]
-    facts = [('Стадия', p['stage']), ('Контекст', p['context']), ('Лицензия', p['license'])]
+    facts = [('Стадия', p['stage']), ('Откуда задача', p['context'])]
     facts_html = ''.join(f'<div><dt>{k}</dt><dd>{ty(v)}</dd></div>' for k, v in facts)
     links = ''.join(f'<li><a href="{esc(u)}">{ty(t)}</a></li>' for t, u in p['links'])
     actions = f'<ul class="actions">{links}</ul>' if links else ''
@@ -591,8 +578,6 @@ def build_project(i, p):
 <dl class="facts">{facts_html}</dl>
 {actions}
 </header>'''
-    figs = (f'<div class="keyfigs"><h2>Ключевые цифры</h2>{fig_list(p["figures"])}</div>'
-            if p['figures'] else '')
 
     rel = [BY_SLUG[s] for s in p['related']]
     rel_html = ''
@@ -613,9 +598,8 @@ def build_project(i, p):
         parts = repo_parts(p)
         repo_ch = ''
         if parts:
-            kv_html, lang_html, note = parts
-            repo_ch = deep.chapter('repo', 'Репозиторий в цифрах', '',
-                                   f'<div class="duo"><div>{kv_html}</div><div>{lang_html}{note}</div></div>')
+            kv_html, note = parts
+            repo_ch = deep.chapter('repo', 'Репозиторий', '', f'<div class="repo-sum">{kv_html}{note}</div>')
             items = items + [('repo', 'Репозиторий')]
         body = f'''
 <div class="wrap">
@@ -624,7 +608,6 @@ def build_project(i, p):
 {deep.toc(items)}
 </div>
 {effect_band(p)}
-<div class="wrap">{figs.replace('class="keyfigs"', 'class="keyfigs end"', 1)}</div>
 {chapters}
 {repo_ch}
 {rel_html}
@@ -632,31 +615,35 @@ def build_project(i, p):
 '''
     else:
         def ul(items):
-            return '<ul>' + ''.join(f'<li>{ty(x)}</li>' for x in items) + '</ul>'
-        stack = ''.join(f'<li>{ty(s)}</li>' for s in p['stack'])
+            return ('<ul>' + ''.join(f'<li>{ty(x)}</li>' for x in items) + '</ul>') if items else ''
+        im = p.get('image') or {}
+        img = image_figure(p)
+        logo = img if im.get('kind') == 'logo' else ''
+        at_proof = im.get('at') == 'proof'
+        img_how = img if img and not logo and not at_proof else ''
+        img_proof = img if at_proof else ''
         chart = synaps_chart() if p.get('chart') == 'synaps' else ''
-        next_html = ''
+        figs = fig_list(p['figures']) if p['figures'] else ''
+        sections = [
+            ('Задача заказчика', f'<p>{ty(p["problem"])}</p>'),
+            ('Как работает', ul(p['solution']) + img_how),
+            ('Что уже проверено', figs + ul(p['proof']) + img_proof + chart),
+            (p.get('market_title', 'Кто покупает'), ul(p['market'])),
+        ]
         if p['next'] and p['next'] != '—':
-            next_html = f'<section><h2>Следующий шаг</h2><p class="next-step">{ty(p["next"])}</p></section>'
+            sections.append(('Следующий шаг', f'<p class="next-step">{ty(p["next"])}</p>'))
+        main = '\n'.join(f'<section><h2>{ty(h)}</h2>{b}</section>' for h, b in sections)
         body = f'''
 <div class="wrap">
 {head}
 </div>
 {effect_band(p)}
 <div class="wrap">
-{figs}
-{image_figure(p)}
-{chart}
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>{ty(p['problem'])}</p></section>
-<section><h2>Как это работает</h2>{ul(p['solution'])}<ul class="stack-list" aria-label="Технологии">{stack}</ul></section>
-<section><h2>Что уже работает</h2>{ul(p['proof'])}</section>
-<section><h2>Покупатель и рынок</h2>{ul(p['market'])}</section>
-<section><h2>Рамки текущей стадии</h2>{ul(p['limits'])}</section>
-{next_html}
+{main}
 </div>
-<aside class="p-side">{repo_block(p)}</aside>
+<aside class="p-side">{logo}{repo_block(p)}</aside>
 </div>
 </div>
 {rel_html}
@@ -679,7 +666,7 @@ def build_forks():
 <p class="crumbs"><a href="../index.html">Портфель</a></p>
 <header class="p-head">
 <h1>Форки</h1>
-<p class="lead">{ty(f'{n} форков открытых проектов, в основном клиентов, компиляторов и спецификаций Ethereum. Команда держит их для изучения кода, в портфель разработок они не входят.')}</p>
+<p class="lead">{ty(f'{n} копий чужих открытых проектов, в основном из экосистемы Ethereum. Команда держит их для изучения кода, в портфель разработок они не входят.')}</p>
 <p class="muted">{ty(f'Проверка на {AS_OF} года: в последних 300 коммитах каждого форка нет коммитов {OWNER}, кроме одного служебного в hive.')}</p>
 </header>
 <div class="forks">{''.join(groups)}</div>

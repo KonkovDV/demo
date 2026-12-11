@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>RailBreak — портфель «Код будущего»</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Две скорости тележек, ручка контроллера и геометрия пути превращаются в скорость, 3D-положение и оценку достоверности за 0,20 мс.">
+<meta name="description" content="Считает скорость и положение трамвая по колёсам, контроллеру и карте пути за 0,20 мс.">
 <link rel="canonical" href="https://konkovdv.github.io/demo/projects/railbreak.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Код будущего">
 <meta property="og:title" content="RailBreak — портфель «Код будущего»">
-<meta property="og:description" content="Две скорости тележек, ручка контроллера и геометрия пути превращаются в скорость, 3D-положение и оценку достоверности за 0,20 мс.">
+<meta property="og:description" content="Считает скорость и положение трамвая по колёсам, контроллеру и карте пути за 0,20 мс.">
 <meta property="og:url" content="https://konkovdv.github.io/demo/projects/railbreak.html">
 <meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,39 +38,34 @@
 <p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-robotics">Роботы и транспорт</a></p>
 <header class="p-head">
 <h1>RailBreak</h1>
-<p class="lead">Резервная одометрия беспилотного трамвая без IMU, лидара и камер с лучшей точностью скорости на треке.</p>
-<dl class="facts"><div><dt>Стадия</dt><dd>Пакет ROS 2, собирается без сети, приёмка одной командой</dd></div><div><dt>Контекст</dt><dd>Хакатон Московского транспорта, кейс «Резервная одометрия по модели»</dd></div><div><dt>Лицензия</dt><dd>Код передан организаторам по положению хакатона</dd></div></dl>
+<p class="lead">Резервная навигация беспилотного трамвая по штатным сигналам вагона, без новых датчиков.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Рабочий модуль для бортового компьютера</dd></div><div><dt>Откуда задача</dt><dd>Хакатон Московского транспорта</dd></div></dl>
 <ul class="actions"><li><a href="https://github.com/KonkovDV/RailBreak">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/RailBreak/blob/main/docs/RailBreak_%D0%9C%D0%A2%D0%A2%D0%95%D0%A5_demo.pdf">Презентация, PDF</a></li><li><a href="https://github.com/KonkovDV/RailBreak/blob/main/CLAIMS_REGISTRY.md">Реестр утверждений</a></li></ul>
 </header>
 </div>
-<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Резервный канал без нового железа</h3><p>Положение и скорость считаются по штатным сигналам вагона: тележки, контроллер и карта пути.</p><p class="eff-b">Свойство решения</p></li><li><h3>Лучшая точность скорости на треке</h3><p>0,024691 м/с по официальной проверке хакатона против 0,026–⁠0,055 у других опубликованных решений.</p><p class="eff-b">Официальная проверка хакатона</p></li><li><h3>Помещается в бортовой компьютер</h3><p>0,20 мс на шаг, 24 МБ памяти и меньше 1 % одного ядра.</p><p class="eff-b">Замер</p></li></ul></div></section>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Резервный канал без нового оборудования</h3><p>Скорость и положение считаются по штатным сигналам вагона: тележки, контроллер и карта пути.</p><p class="eff-b">Свойство решения</p></li><li><h3>Лучшая точность скорости на треке</h3><p>Ошибка 0,024691 м/с по официальной проверке против 0,026–⁠0,055 у других опубликованных решений.</p><p class="eff-b">Официальная проверка хакатона</p></li><li><h3>Помещается в бортовой компьютер</h3><p>0,20 мс на шаг, 24 МБ памяти и меньше 1 % одного ядра процессора.</p><p class="eff-b">Замер</p></li></ul></div></section>
 <div class="wrap">
-<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
-<li class="wide"><span class="fig-v">0,024691 м/с</span><span class="fig-l">ошибка скорости по официальной проверке, лучшая среди опубликованных решений трека</span> <a class="fig-s" href="https://github.com/KonkovDV/RailBreak/blob/main/CLAIMS_REGISTRY.md">источник</a></li>
-<li><span class="fig-v">1,16 м</span><span class="fig-l">3D RMSE положения, поперечная ошибка 7 см</span> <a class="fig-s" href="https://github.com/KonkovDV/RailBreak/blob/main/README.md">источник</a></li>
-<li><span class="fig-v">0,20 мс</span><span class="fig-l">задержка по медиане, 24 МБ памяти и меньше 1 % одного ядра</span> <a class="fig-s" href="https://github.com/KonkovDV/RailBreak/blob/main/README.md">источник</a></li>
-</ul></div>
-<figure class="shot"><div class="plate logo"><img src="../assets/img/railbreak.webp" alt="Логотип RailBreak" width="1400" height="700" loading="lazy" decoding="async"></div></figure>
-
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>Беспилотный трамвай маршрута № 10 в Москве определяет положение по лидарной карте. Нужен второй, независимый канал на штатных сигналах вагона, потому что GNSS в застройке пропадает и прыгает.</p></section>
-<section><h2>Как это работает</h2><ul><li>Фильтр оценивает одну координату — дугу вдоль геодезического кольца маршрута, поэтому оценка не сходит с рельса.</li><li>GNSS берётся только на старте и в редкие окна RTK на оси пути, дальше работают колёса, модель тяги и карта.</li><li>Монитор целостности замечает синхронный юз обеих тележек и снимает доверие к положению до якоря станции.</li></ul><ul class="stack-list" aria-label="Технологии"><li>C++17</li><li>ROS 2 Humble</li><li>фильтр Калмана</li><li>Python-двойник</li><li>Docker</li></ul></section>
-<section><h2>Что уже работает</h2><ul><li>Ошибка скорости 0,024691 м/с по официальной проверке — лучшая среди опубликованных решений трека.</li><li>На 21 отложенном рейсе медиана ошибки вдоль пути 1,47 м и дрейф 0,024 % пройденного.</li><li>Отказ одной тележки на 20 с почти не виден: 1,60 м против 1,47 м.</li><li>C++-ядро и Python-двойник совпадают до 0,37 мм; ядро чисто под AddressSanitizer и UndefinedBehaviorSanitizer.</li></ul></section>
-<section><h2>Покупатель и рынок</h2><ul><li>Покупатель — разработчики и операторы беспилотного рельсового транспорта: трамвай, метро, промышленные дороги.</li></ul></section>
-<section><h2>Рамки текущей стадии</h2><ul><li>Лидерство заявлено по скорости; по 3D-положению решения трека идут вплотную: 1,111 м и 1,158 м.</li><li>Повтор официального прогона на текущем дереве — первый пункт плана.</li></ul></section>
-<section><h2>Следующий шаг</h2><p class="next-step">Повторить официальный прогон на текущем дереве и испытать канал на вагоне.</p></section>
+<section><h2>Задача заказчика</h2><p>Беспилотный трамвай в Москве определяет положение по лидарной карте. Нужен второй, независимый канал на штатных сигналах, потому что спутниковая навигация в застройке пропадает.</p></section>
+<section><h2>Как работает</h2><ul><li>Считает положение вдоль пути по колёсам, тяге и карте маршрута.</li><li>Берёт спутниковый сигнал только на старте и в редкие точные окна.</li><li>Замечает проскальзывание колёс и снижает доверие к оценке.</li></ul></section>
+<section><h2>Что уже проверено</h2><ul class="figs">
+<li class="wide"><span class="fig-v">0,024691 м/с</span><span class="fig-l">ошибка скорости, лучшая среди опубликованных решений трека</span> <a class="fig-s" href="https://github.com/KonkovDV/RailBreak/blob/main/CLAIMS_REGISTRY.md">источник</a></li>
+<li><span class="fig-v">0,20 мс</span><span class="fig-l">на шаг расчёта</span> <a class="fig-s" href="https://github.com/KonkovDV/RailBreak/blob/main/README.md">источник</a></li>
+</ul><ul><li>На 21 рейсе вне обучения медианная ошибка вдоль пути — 1,47 м.</li><li>Отказ одной тележки на 20 секунд почти не влияет на точность: 1,60 м против 1,47 м.</li></ul></section>
+<section><h2>Кто покупает</h2><ul><li>Покупатели — разработчики и операторы беспилотного рельсового транспорта.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Повторить официальный прогон и испытать канал на вагоне.</p></section>
 </div>
-<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>194</dd></div><div><dt>Период</dt><dd>25 сентября — 30 октября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>13</dd></div><div><dt>Строк кода</dt><dd>38 243</dd></div><div><dt>Тест-функций в исходниках</dt><dd>372</dd></div><div><dt>Workflow CI</dt><dd>2</dd></div><div><dt>Документов Markdown</dt><dd>54</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:52.2%"></i></span><span class="pct">52 %</span></li><li><span>C++</span><span class="bar" aria-hidden="true"><i style="width:45.3%"></i></span><span class="pct">45 %</span></li><li><span>Shell</span><span class="bar" aria-hidden="true"><i style="width:1.9%"></i></span><span class="pct">2 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+<aside class="p-side"><figure class="shot logo"><div class="plate logo"><img src="../assets/img/railbreak.webp" alt="Логотип RailBreak" width="1400" height="700" loading="lazy" decoding="async"></div></figure><h2>Репозиторий</h2><dl class="kv"><div><dt>Коммитов</dt><dd>194</dd></div><div><dt>Период</dt><dd>25 сентября — 30 октября 2026</dd></div><div><dt>Строк кода</dt><dd>38 243</dd></div><div><dt>Автотестов</dt><dd>372</dd></div><div><dt>Лицензия</dt><dd>Код передан организаторам по положению хакатона</dd></div></dl><p class="note">Данные на 11 декабря 2026 года.</p></aside>
 </div>
 </div>
-<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="deftsort.html">DeftSort</a></h3><p class="eff">Робот без программирования сцены</p><p>Ни одной координаты сцены в коде. Захват строится по облаку точек, путь руки проверяется на столкновения целиком, предмет поднимается только с запасом времени.</p><p class="meta">Прототип для хакатона, проверен на кадрах симулятора</p></article><article class="card"><h3><a href="synaps-mobiroute.html">SynAPS-MobiRoute</a></h3><p class="eff">Меньше машин на тот же объём</p><p>Маршрутизация с окнами, парами «забор — доставка», грузом, режимом труда водителей и пробками. Горячая часть на Rust даёт те же планы, что эталон на Python.</p><p class="meta">Решатели проверены на 130 открытых эталонах, готов к пилоту на данных перевозчика</p></article></div></div></section>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="deftsort.html">DeftSort</a></h3><p class="eff">Робот без разметки сцены</p><p>В коде нет ни одной координаты сцены: робот сам находит стол, ящики и предметы и безопасно их переносит.</p><p class="meta">Прототип, проверен в симуляторе</p></article><article class="card"><h3><a href="synaps-mobiroute.html">SynAPS-MobiRoute</a></h3><p class="eff">Меньше машин на тот же объём</p><p>Строит маршруты с окнами доставки, грузом и режимом труда водителей. На 56 эталонных задачах машин столько же, сколько в лучших известных решениях.</p><p class="meta">Готов к пилоту на данных перевозчика</p></article></div></div></section>
 <nav class="wrap pn" aria-label="Соседние проекты"><a href="open-integrity-twin.html"><span>← Предыдущий</span><b>Open Integrity Twin</b></a><a class="nx" href="deftsort.html"><span>Следующий →</span><b>DeftSort</b></a></nav>
 
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
-<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок</p>
+<p>Данные на 11 декабря 2026 года. Коммиты, строки кода и автотесты посчитаны по репозиториям, цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.</p>
 <p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
 </div></footer>
 <script src="../assets/site.js" defer></script>

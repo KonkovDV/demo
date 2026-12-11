@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>«Простой алфавит» — портфель «Код будущего»</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Правила задачи — 2-tag система Поста, которая считает ускоренное отображение Коллатца. Остальные утверждения доказаны или проверены перебором до названной границы.">
+<meta name="description" content="Главный вопрос конкурсной задачи сведён к известной открытой проблеме, остальное доказано и проверено машиной.">
 <link rel="canonical" href="https://konkovdv.github.io/demo/projects/hod-mysli-2026-alphabet.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Код будущего">
 <meta property="og:title" content="«Простой алфавит» — портфель «Код будущего»">
-<meta property="og:description" content="Правила задачи — 2-tag система Поста, которая считает ускоренное отображение Коллатца. Остальные утверждения доказаны или проверены перебором до названной границы.">
+<meta property="og:description" content="Главный вопрос конкурсной задачи сведён к известной открытой проблеме, остальное доказано и проверено машиной.">
 <meta property="og:url" content="https://konkovdv.github.io/demo/projects/hod-mysli-2026-alphabet.html">
 <meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,39 +38,33 @@
 <p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-science">Математика</a></p>
 <header class="p-head">
 <h1>«Простой алфавит»</h1>
-<p class="lead">Задача олимпиады сведена к гипотезе Коллатца, остальное доказано, в том числе 120 теоремами в Lean.</p>
-<dl class="facts"><div><dt>Стадия</dt><dd>Решение с машинной проверкой</dd></div><div><dt>Контекст</dt><dd>НИЯУ МИФИ, конкурс «Ход мысли» 2026, заочный тур</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl>
-<ul class="actions"><li><a href="https://github.com/KonkovDV/hod-mysli-2026-alphabet">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/hod-mysli-2026-alphabet/blob/main/paper/solution_ru.md">Решение</a></li><li><a href="https://github.com/KonkovDV/hod-mysli-2026-alphabet/blob/main/lean/TagT4.lean">Теоремы в Lean</a></li></ul>
+<p class="lead">Олимпиадная задача сведена к гипотезе Коллатца, остальное доказано, в том числе 120 теоремами с машинной проверкой.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Решение с машинной проверкой</dd></div><div><dt>Откуда задача</dt><dd>Конкурс НИЯУ МИФИ «Ход мысли» 2026</dd></div></dl>
+<ul class="actions"><li><a href="https://github.com/KonkovDV/hod-mysli-2026-alphabet">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/hod-mysli-2026-alphabet/blob/main/paper/solution_ru.md">Решение</a></li><li><a href="https://github.com/KonkovDV/hod-mysli-2026-alphabet/blob/main/lean/TagT4.lean">Теоремы с машинной проверкой</a></li></ul>
 </header>
 </div>
-<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что показывает проект</h2><ul class="eff-list"><li><h3>Доказательство вместо «поверьте на слово»</h3><p>120 теорем проверены машиной в Lean 4. Тот же подход команда применяет в продуктах.</p><p class="eff-b">Демонстрация метода</p></li></ul></div></section>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что показывает проект</h2><ul class="eff-list"><li><h3>Доказательство вместо «поверьте на слово»</h3><p>120 теорем проверены машиной. Тот же подход команда применяет в продуктах.</p><p class="eff-b">Демонстрация метода</p></li></ul></div></section>
 <div class="wrap">
-<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
-<li><span class="fig-v">120</span><span class="fig-l">теорем в Lean 4, ни одного sorry</span> <a class="fig-s" href="https://github.com/KonkovDV/hod-mysli-2026-alphabet/blob/main/README.md">источник</a></li>
-<li class="wide"><span class="fig-v">2 147 483 644</span><span class="fig-l">слова в таблице классов до длины 30, неизвестных 0</span> <a class="fig-s" href="https://github.com/KonkovDV/hod-mysli-2026-alphabet/blob/main/README.md">источник</a></li>
-<li class="wide"><span class="fig-v">48 231 288</span><span class="fig-l">двоичных tag-систем перебрано</span> <a class="fig-s" href="https://github.com/KonkovDV/hod-mysli-2026-alphabet/blob/main/README.md">источник</a></li>
-</ul></div>
-<figure class="shot"><div class="plate"><img src="../assets/img/hod-mysli-2026-alphabet.webp" alt="График: сколько циклов накопилось к длине слова" width="1040" height="576" loading="lazy" decoding="async"></div><figcaption>Сколько циклов накопилось к длине слова L.</figcaption></figure>
-
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>Олимпиадная задача о словах в трёхбуквенном алфавите: остановится ли каждое слово из одних «Б».</p></section>
-<section><h2>Как это работает</h2><ul><li>Показано, что правила задают 2-tag систему, сопряжённую системе Де Мол (2008), и вопрос эквивалентен гипотезе Коллатца.</li><li>Остальные утверждения доказаны в статье, часть — машинно в Lean 4.</li><li>Классы слов до длины 30 перечислены двумя независимыми программами на C и Rust: 11 циклов, неизвестных 0.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Lean 4</li><li>Python</li><li>C</li><li>Rust</li></ul></section>
-<section><h2>Что уже работает</h2><ul><li>120 машинно проверенных теорем в Lean 4, ни одного sorry.</li><li>На каждое утверждение статьи — свой тест.</li></ul></section>
-<section><h2>Покупатель и рынок</h2><ul><li>Демонстрация метода: формальное доказательство и независимая проверка перебором.</li></ul></section>
-<section><h2>Рамки текущей стадии</h2><ul><li>Главный вопрос задачи эквивалентен гипотезе Коллатца — одной из известных открытых проблем математики.</li></ul></section>
-
+<section><h2>Задача заказчика</h2><p>Задача о словах из трёх букв: остановится ли каждое слово, составленное из одних «Б».</p></section>
+<section><h2>Как работает</h2><ul><li>Показано, что вопрос равносилен гипотезе Коллатца.</li><li>Остальные утверждения доказаны, часть — с машинной проверкой.</li><li>Две независимые программы перебрали все слова до длины 30.</li></ul></section>
+<section><h2>Что уже проверено</h2><ul class="figs">
+<li><span class="fig-v">120</span><span class="fig-l">теорем с машинной проверкой, без пропусков</span> <a class="fig-s" href="https://github.com/KonkovDV/hod-mysli-2026-alphabet/blob/main/README.md">источник</a></li>
+<li class="wide"><span class="fig-v">2 147 483 644</span><span class="fig-l">слова проверены перебором</span> <a class="fig-s" href="https://github.com/KonkovDV/hod-mysli-2026-alphabet/blob/main/README.md">источник</a></li>
+</ul><ul><li>На каждое утверждение решения есть свой тест.</li></ul><figure class="shot"><div class="plate"><img src="../assets/img/hod-mysli-2026-alphabet.webp" alt="График: сколько циклов накопилось к длине слова" width="1040" height="576" loading="lazy" decoding="async"></div><figcaption>Сколько циклов накопилось к длине слова.</figcaption></figure></section>
+<section><h2>Место в портфеле</h2><ul><li>Демонстрация метода: формальное доказательство и независимая проверка.</li></ul></section>
 </div>
-<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>125</dd></div><div><dt>Период</dt><dd>28 сентября — 6 ноября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>6</dd></div><div><dt>Строк кода</dt><dd>20 466</dd></div><div><dt>Тест-функций в исходниках</dt><dd>61</dd></div><div><dt>Теорем Lean</dt><dd>124</dd></div><div><dt>Workflow CI</dt><dd>2</dd></div><div><dt>Документов Markdown</dt><dd>17</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:52.0%"></i></span><span class="pct">52 %</span></li><li><span>Rust</span><span class="bar" aria-hidden="true"><i style="width:37.4%"></i></span><span class="pct">37 %</span></li><li><span>Lean</span><span class="bar" aria-hidden="true"><i style="width:8.1%"></i></span><span class="pct">8 %</span></li><li><span>C</span><span class="bar" aria-hidden="true"><i style="width:2.6%"></i></span><span class="pct">3 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+<aside class="p-side"><h2>Репозиторий</h2><dl class="kv"><div><dt>Коммитов</dt><dd>125</dd></div><div><dt>Период</dt><dd>28 сентября — 6 ноября 2026</dd></div><div><dt>Строк кода</dt><dd>20 466</dd></div><div><dt>Автотестов</dt><dd>61</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl><p class="note">Данные на 11 декабря 2026 года.</p></aside>
 </div>
 </div>
-<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="omega-math.html">OMEGA</a></h3><p class="eff">Результат прослеживается до прогона</p><p>Реестр из 252 открытых задач, триаж, воспроизводимые журналы экспериментов, адаптеры к Lean 4 и SAT/SMT.</p><p class="meta">Версия 0.6.0</p></article></div></div></section>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="omega-math.html">OMEGA</a></h3><p class="eff">Результат прослеживается до расчёта</p><p>Реестр из 252 открытых задач, журналы экспериментов и машинная проверка доказательств.</p><p class="meta">Исследовательская платформа</p></article></div></div></section>
 <nav class="wrap pn" aria-label="Соседние проекты"><a href="omega-math.html"><span>← Предыдущий</span><b>OMEGA</b></a><a class="nx" href="rightrack.html"><span>Следующий →</span><b>Right Track</b></a></nav>
 
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
-<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок</p>
+<p>Данные на 11 декабря 2026 года. Коммиты, строки кода и автотесты посчитаны по репозиториям, цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.</p>
 <p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
 </div></footer>
 <script src="../assets/site.js" defer></script>

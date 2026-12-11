@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Vesta — портфель «Код будущего»</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Агент не выполняет инструмент с внешним эффектом, пока человек не разрешит этот вызов. Журнал в PostgreSQL, события наружу — через outbox и Redis Streams.">
+<meta name="description" content="Ядро для корпоративных ИИ-агентов. Каждое событие записано в журнал, а письмо или запись в другой системе ждут согласия человека.">
 <link rel="canonical" href="https://konkovdv.github.io/demo/projects/vesta.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Код будущего">
 <meta property="og:title" content="Vesta — портфель «Код будущего»">
-<meta property="og:description" content="Агент не выполняет инструмент с внешним эффектом, пока человек не разрешит этот вызов. Журнал в PostgreSQL, события наружу — через outbox и Redis Streams.">
+<meta property="og:description" content="Ядро для корпоративных ИИ-агентов. Каждое событие записано в журнал, а письмо или запись в другой системе ждут согласия человека.">
 <meta property="og:url" content="https://konkovdv.github.io/demo/projects/vesta.html">
 <meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,39 +38,34 @@
 <p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-enterprise">Корпоративный ИИ</a></p>
 <header class="p-head">
 <h1>Vesta</h1>
-<p class="lead">Серверное ядро для ИИ-агентов: журнал событий, outbox и действие только с разрешения человека.</p>
-<dl class="facts"><div><dt>Стадия</dt><dd>Версия 4.8.4, TRL 4 по оценке команды</dd></div><div><dt>Контекст</dt><dd>Открытое ядро: продукт закрепляет один коммит Vesta</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl>
-<ul class="actions"><li><a href="https://github.com/KonkovDV/Vesta">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/Vesta/blob/main/docs/claims.md">Что заявлено</a></li><li><a href="https://github.com/KonkovDV/Vesta/blob/main/README_RU.md">README по-русски</a></li></ul>
+<p class="lead">Ядро для корпоративных ИИ-агентов: каждое действие записано, а внешнее действие — только с разрешения человека.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Рабочее ядро для продуктов</dd></div><div><dt>Откуда задача</dt><dd>Собственная разработка с открытым кодом</dd></div></dl>
+<ul class="actions"><li><a href="https://github.com/KonkovDV/Vesta">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/Vesta/blob/main/docs/claims.md">Что заявлено</a></li><li><a href="https://github.com/KonkovDV/Vesta/blob/main/README_RU.md">Описание на русском</a></li></ul>
 </header>
 </div>
-<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Агент действует только с разрешения</h3><p>Вызов инструмента с внешним эффектом ждёт согласия человека: письмо не уйдёт и запись не изменится сама.</p><p class="eff-b">Свойство ядра</p></li><li><h3>Каждое событие записано в журнал</h3><p>Журнал ведётся в PostgreSQL, наружу событие уходит через outbox с подтверждением и очередью отказов.</p><p class="eff-b">Свойство ядра</p></li><li><h3>Новый продукт на готовом ядре</h3><p>Домены включаются флагом развёртывания, продукт добавляет свои сервисы, не трогая ядро.</p><p class="eff-b">Свойство ядра</p></li></ul></div></section>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Агент действует только с разрешения</h3><p>Действие, которое меняет что-то за пределами системы, ждёт согласия человека.</p><p class="eff-b">Свойство ядра</p></li><li><h3>Каждое событие записано</h3><p>Все действия агента пишутся в журнал и доходят до других систем с подтверждением.</p><p class="eff-b">Свойство ядра</p></li><li><h3>Новый продукт на готовом ядре</h3><p>Отраслевые модули включаются настройкой, ядро не меняется.</p><p class="eff-b">Свойство ядра</p></li></ul></div></section>
 <div class="wrap">
-<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
-<li><span class="fig-v">0</span><span class="fig-l">вызовов инструмента с внешним эффектом без разрешения человека: TOOL_​APPROVAL_​REQUIRED</span> <a class="fig-s" href="https://github.com/KonkovDV/Vesta/blob/main/README.md">источник</a></li>
-<li class="wide"><span class="fig-v">Node 24 и 26</span><span class="fig-l">в CI, плюс интеграционный прогон с pgvector на Redis 7 и Redis 8.10</span> <a class="fig-s" href="https://github.com/KonkovDV/Vesta/blob/main/README.md">источник</a></li>
-<li><span class="fig-v">5</span><span class="fig-l">продуктовых доменов включаются флагом развёртывания</span> <a class="fig-s" href="https://github.com/KonkovDV/Vesta/blob/main/README.md">источник</a></li>
-</ul></div>
-
-
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>Корпоративный ИИ-агент пишет письма, создаёт записи и вызывает внешние системы. Если событие потерялось или агент сделал действие без согласия человека, это уже инцидент.</p></section>
-<section><h2>Как это работает</h2><ul><li>Журнал событий в PostgreSQL; наружу событие выходит через outbox, шина по умолчанию — Redis Streams с подтверждением и dead-letter.</li><li>Цикл агента останавливается на вызове с внешним эффектом и ждёт разрешения человека.</li><li>Защита от SSRF: исходящее соединение открывается только на закреплённые адреса.</li><li>Домены продаж, HR, медицины, исследований и x402 включаются явно, флагом развёртывания.</li></ul><ul class="stack-list" aria-label="Технологии"><li>TypeScript</li><li>Node 24</li><li>PostgreSQL + pgvector</li><li>Redis Streams</li><li>Express</li><li>Docker</li></ul></section>
-<section><h2>Что уже работает</h2><ul><li>CI: проверка типов, тесты на Node 24 и 26, сборка, аудит зависимостей и интеграционный прогон с pgvector.</li><li>Интеграционный прогон проверяет каждый токен внедрения зависимостей и каждый маршрут с выключенными и со всеми включёнными доменами.</li><li>Решения записаны в ADR, например выбор Redis Streams как шины по умолчанию.</li></ul></section>
-<section><h2>Покупатель и рынок</h2><ul><li>База для продуктов с агентами внутри компании, где важны журнал, повтор события и согласие человека.</li><li>Из этого ядра выделяется автономный чат-бэкенд Lime.</li></ul></section>
-<section><h2>Рамки текущей стадии</h2><ul><li>Vesta — серверное ядро; интерфейс и модели выбирает продукт, который на нём строится.</li></ul></section>
-<section><h2>Следующий шаг</h2><p class="next-step">Закрепить ядро в первом продукте с агентом и измерить его на живом потоке.</p></section>
+<section><h2>Задача заказчика</h2><p>Корпоративный ИИ-агент пишет письма, создаёт записи и вызывает внешние системы. Потерянное событие или действие без согласия человека — уже инцидент.</p></section>
+<section><h2>Как работает</h2><ul><li>Останавливает агента перед каждым внешним действием и ждёт разрешения.</li><li>Записывает все события в журнал и доставляет их с подтверждением.</li><li>Разрешает исходящие соединения только на заранее заданные адреса.</li></ul></section>
+<section><h2>Что уже проверено</h2><ul class="figs">
+<li><span class="fig-v">0</span><span class="fig-l">внешних действий без разрешения человека</span> <a class="fig-s" href="https://github.com/KonkovDV/Vesta/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">5</span><span class="fig-l">отраслевых модулей включаются настройкой</span> <a class="fig-s" href="https://github.com/KonkovDV/Vesta/blob/main/README.md">источник</a></li>
+</ul><ul><li>Каждое изменение кода проходит автоматическую проверку, в том числе со всеми модулями сразу.</li></ul></section>
+<section><h2>Кто покупает</h2><ul><li>Компании, которым нужны ИИ-агенты с журналом действий и согласием человека.</li><li>Ядро встраивается в продукт, поэтому продукт не пишет эту защиту заново.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Встроить ядро в первый продукт с агентом и измерить его на живом потоке.</p></section>
 </div>
-<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>78</dd></div><div><dt>Период</dt><dd>23 октября — 6 ноября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>7</dd></div><div><dt>Строк кода</dt><dd>183 073</dd></div><div><dt>Тест-функций в исходниках</dt><dd>170</dd></div><div><dt>Workflow CI</dt><dd>3</dd></div><div><dt>Документов Markdown</dt><dd>26</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>TypeScript</span><span class="bar" aria-hidden="true"><i style="width:99.4%"></i></span><span class="pct">99 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+<aside class="p-side"><h2>Репозиторий</h2><dl class="kv"><div><dt>Коммитов</dt><dd>78</dd></div><div><dt>Период</dt><dd>23 октября — 6 ноября 2026</dd></div><div><dt>Строк кода</dt><dd>183 073</dd></div><div><dt>Автотестов</dt><dd>170</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl><p class="note">Данные на 11 декабря 2026 года.</p></aside>
 </div>
 </div>
-<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="lime.html">Lime</a></h3><p class="eff">Совместимость с OpenAI API</p><p>Репозиторий-чертёж: горизонты H0–⁠H5 и матрица выделения модулей из ядра MicroPhoenix.</p><p class="meta">Архитектурные документы, код начинается с горизонта H0</p></article><article class="card"><h3><a href="svod.html">Свод</a></h3><p class="eff">151 тыс. ₽ эффекта в месяц</p><p>Отвечает словами пункта регламента и показывает этот пункт. Если ответа нет, пишет службе качества и запоминает её ответ. Опасных ответов 0 на 115 контрольных вопросах.</p><p class="meta">Стенд, видео и презентация; 221 автотест и CI</p></article></div></div></section>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="lime.html">Lime</a></h3><p class="eff">Совместимость с OpenAI API</p><p>План выделения небольшого чат-сервера из большой платформы: шесть этапов и перечень нужных модулей.</p><p class="meta">Архитектурный план</p></article><article class="card"><h3><a href="svod.html">Свод</a></h3><p class="eff">151 тыс. ₽ эффекта в месяц</p><p>Отвечает цитатой из регламента и показывает пункт. Если ответа нет, спрашивает службу качества и запоминает ответ.</p><p class="meta">Рабочий стенд, видео и презентация</p></article></div></div></section>
 <nav class="wrap pn" aria-label="Соседние проекты"><a href="svod.html"><span>← Предыдущий</span><b>Свод</b></a><a class="nx" href="lime.html"><span>Следующий →</span><b>Lime</b></a></nav>
 
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
-<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок</p>
+<p>Данные на 11 декабря 2026 года. Коммиты, строки кода и автотесты посчитаны по репозиториям, цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.</p>
 <p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
 </div></footer>
 <script src="../assets/site.js" defer></script>

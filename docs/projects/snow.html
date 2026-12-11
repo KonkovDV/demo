@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Snowbot — портфель «Код будущего»</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Закрытый репозиторий. Офлайн-симулятор мира, планирование хода и калибровка поведения соперников.">
+<meta name="description" content="Симулятор мира и планировщик хода с учётом соперников.">
 <link rel="canonical" href="https://konkovdv.github.io/demo/projects/snow.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Код будущего">
 <meta property="og:title" content="Snowbot — портфель «Код будущего»">
-<meta property="og:description" content="Закрытый репозиторий. Офлайн-симулятор мира, планирование хода и калибровка поведения соперников.">
+<meta property="og:description" content="Симулятор мира и планировщик хода с учётом соперников.">
 <meta property="og:url" content="https://konkovdv.github.io/demo/projects/snow.html">
 <meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -39,36 +39,29 @@
 <header class="p-head">
 <h1>Snowbot</h1>
 <p class="lead">Движок планирования для соревнования игровых ботов.</p>
-<dl class="facts"><div><dt>Стадия</dt><dd>Закрытый репозиторий, в работе</dd></div><div><dt>Контекст</dt><dd>Соревнование ботов Snow Geek-Battle</dd></div><div><dt>Лицензия</dt><dd>Закрытый репозиторий</dd></div></dl>
+<dl class="facts"><div><dt>Стадия</dt><dd>В работе, закрытый репозиторий</dd></div><div><dt>Откуда задача</dt><dd>Соревнование ботов Snow Geek-Battle</dd></div></dl>
 
 </header>
 </div>
-<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что это за проект</h2><ul class="eff-list"><li><h3>Соревновательный проект</h3><p>Бот для соревнования Snow Geek-Battle: офлайн-симулятор мира и планировщик хода.</p><p class="eff-b">Закрытый репозиторий</p></li></ul></div></section>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что это за проект</h2><ul class="eff-list"><li><h3>Соревновательный проект</h3><p>Бот для соревнования Snow Geek-Battle: симулятор мира и планировщик хода.</p><p class="eff-b">Закрытый репозиторий</p></li></ul></div></section>
 <div class="wrap">
-<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
-<li><span class="fig-v">188</span><span class="fig-l">тестов в наборе</span></li>
-</ul></div>
-
-
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>Бот должен решать ход за ходом в мире с соперниками, препятствиями и опасностями, где правила раскрываются в игре.</p></section>
-<section><h2>Как это работает</h2><ul><li>Офлайн-симулятор мира для бенчмарков, разбора сохранённого состояния и калибровки.</li><li>Планировщик хода с моделями поведения соперников.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Python</li></ul></section>
-<section><h2>Что уже работает</h2><ul><li>188 тестов; всё, кроме живого подключения к игре, работает без сети.</li></ul></section>
-<section><h2>Покупатель и рынок</h2><ul><li>Соревновательный проект.</li></ul></section>
-<section><h2>Рамки текущей стадии</h2><ul><li>Код закрыт, подробности по запросу.</li></ul></section>
-
+<section><h2>Задача заказчика</h2><p>Бот выбирает ход за ходом в мире с соперниками и опасностями, где правила раскрываются по ходу игры.</p></section>
+<section><h2>Как работает</h2><ul><li>Симулятор мира для отладки и настройки.</li><li>Планировщик хода с моделью поведения соперников.</li></ul></section>
+<section><h2>Что уже проверено</h2><ul><li>Всё, кроме подключения к игре, работает без сети.</li></ul></section>
+<section><h2>Место в портфеле</h2><ul><li>Соревновательный проект: планирование хода в игре с соперниками.</li></ul></section>
 </div>
-<aside class="p-side"><h2>Репозиторий</h2><p class="muted">Закрытый репозиторий: код и история показываются по запросу.</p></aside>
+<aside class="p-side"><h2>Репозиторий</h2><p class="muted">Закрытый репозиторий: код показываем по запросу.</p></aside>
 </div>
 </div>
-<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="synaps.html">SynAPS</a></h3><p class="eff">График можно воспроизвести и защитить</p><p>25 конфигураций решателей, независимый проверщик и замеры до 500 000 операций. На ядре уже работают пять отраслевых продуктов.</p><p class="meta">Ядро с CI на Python, TypeScript и Rust, SBOM и OpenSSF Scorecard</p></article></div></div></section>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="synaps.html">SynAPS</a></h3><p class="eff">График можно повторить и защитить</p><p>Ставит 500 000 операций чуть больше чем за минуту и проверяет график отдельным контролёром. На ядре работают пять отраслевых продуктов.</p><p class="meta">Открытое ядро, на нём пять продуктов</p></article></div></div></section>
 <nav class="wrap pn" aria-label="Соседние проекты"><a href="rightrack.html"><span>← Предыдущий</span><b>Right Track</b></a><span></span></nav>
 
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
-<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок</p>
+<p>Данные на 11 декабря 2026 года. Коммиты, строки кода и автотесты посчитаны по репозиториям, цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.</p>
 <p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
 </div></footer>
 <script src="../assets/site.js" defer></script>

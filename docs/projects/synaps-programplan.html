@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>SynAPS-ProgramPlan — портфель «Код будущего»</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Собирает планы нескольких ОКР с общими специалистами и стендами в один проверенный план, объясняет каждый перенос и оценивает риск срыва вех.">
+<meta name="description" content="Сводит планы нескольких ОКР с общими специалистами и стендами в один проверенный план и показывает, какие сроки невыполнимы.">
 <link rel="canonical" href="https://konkovdv.github.io/demo/projects/synaps-programplan.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Код будущего">
 <meta property="og:title" content="SynAPS-ProgramPlan — портфель «Код будущего»">
-<meta property="og:description" content="Собирает планы нескольких ОКР с общими специалистами и стендами в один проверенный план, объясняет каждый перенос и оценивает риск срыва вех.">
+<meta property="og:description" content="Сводит планы нескольких ОКР с общими специалистами и стендами в один проверенный план и показывает, какие сроки невыполнимы.">
 <meta property="og:url" content="https://konkovdv.github.io/demo/projects/synaps-programplan.html">
 <meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -38,39 +38,35 @@
 <p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-planning">Планирование производства и сетей</a></p>
 <header class="p-head">
 <h1>SynAPS-ProgramPlan</h1>
-<p class="lead">Сводный план программы ОКР из MS Project, Primavera и Excel с доказательством невыполнимых сроков.</p>
-<dl class="facts"><div><dt>Стадия</dt><dd>Рабочий стенд и офлайн-отчёт, готов к пилоту на обезличенных данных</dd></div><div><dt>Контекст</dt><dd>Ответ на запрос ОДК «ИИ-система для формирования и оптимизации сводных планов программ ОКР»</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl>
+<p class="lead">Собирает сводный план программы опытно-конструкторских работ из привычных файлов и показывает, какие сроки невыполнимы и почему.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Рабочий стенд, готов к пилоту</dd></div><div><dt>Откуда задача</dt><dd>Ответ на запрос ОДК о сводных планах программ ОКР</dd></div></dl>
 <ul class="actions"><li><a href="https://github.com/KonkovDV/SynAPS-ProgramPlan">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/SynAPS-ProgramPlan/blob/main/SynAPS-ProgramPlan_ODK.pdf">Презентация для ОДК, PDF</a></li><li><a href="https://github.com/KonkovDV/SynAPS-ProgramPlan/blob/main/Video.mp4">Видео</a></li><li><a href="https://github.com/KonkovDV/SynAPS-ProgramPlan/blob/main/docs/quality-assurance.md">Методика проверки</a></li></ul>
 </header>
 </div>
-<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Просрочка программы меньше на 28–⁠54 %</h3><p>На учебных программах до 64 ОКР и 2 688 работ сводный план даёт на 28–⁠54 % меньше суммарной просрочки, чем жадный план.</p><p class="eff-b">Замер на учебных программах</p></li><li><h3>Невыполнимый срок виден сразу</h3><p>Программа доказывает, что директивный срок недостижим, и называет требования, из-за которых он не сходится.</p><p class="eff-b">Свойство продукта</p></li><li><h3>Риск срыва вех в цифрах</h3><p>Даты P50, P80 и P90 для вех и реестр рисков готовы к совещанию.</p><p class="eff-b">Свойство продукта</p></li><li><h3>Работа в привычных файлах</h3><p>MS Project, Primavera P6 и Excel читаются как есть, общие люди и стенды сводятся автоматически.</p><p class="eff-b">Свойство продукта</p></li></ul></div></section>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Просрочка программы меньше на 28–⁠54 %</h3><p>На учебных программах до 64 ОКР суммарная просрочка на 28–⁠54 % меньше, чем у простого плана по очереди.</p><p class="eff-b">Замер на учебных программах</p></li><li><h3>Невыполнимый срок виден сразу</h3><p>Программа доказывает, что срок недостижим, и называет требования, которые ему мешают.</p><p class="eff-b">Свойство продукта</p></li><li><h3>Работа в привычных файлах</h3><p>Планы из MS Project, Primavera и Excel читаются как есть.</p><p class="eff-b">Свойство продукта</p></li></ul></div></section>
 <div class="wrap">
-<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
-<li class="wide"><span class="fig-v">480 из 480</span><span class="fig-l">задач PSPLIB j30 приняты, 476 равны известному оптимуму</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-ProgramPlan/blob/main/docs/quality-assurance.md">источник</a></li>
-<li><span class="fig-v">0,013 %</span><span class="fig-l">среднее отклонение от оптимума на j30 при 0,21 с на задачу</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-ProgramPlan/blob/main/docs/quality-assurance.md">источник</a></li>
-<li><span class="fig-v">−28…−54 %</span><span class="fig-l">суммарной просрочки против жадного плана на учебных программах</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-ProgramPlan/blob/main/README.md">источник</a></li>
-</ul></div>
-<figure class="shot"><div class="plate"><img src="../assets/img/synaps-programplan.webp" alt="Отчёт: сравнение вариантов плана, показатели и диаграмма Ганта" width="1400" height="788" loading="lazy" decoding="async"></div></figure>
-
 <div class="p-grid">
 <div class="p-main">
-<section><h2>Задача заказчика</h2><p>Когда программу ведут из нескольких планов ОКР, сводный план собирают вручную днями, а конфликт за общий стенд всплывает уже после сведения. Доказать, что директивный срок невыполним, и назвать мешающие требования почти невозможно.</p></section>
-<section><h2>Как это работает</h2><ul><li>Читает MS Project (XML, MPP, MPX), Primavera P6 XER и Excel; одинаковые ресурсы из разных файлов становятся общими.</li><li>Находит конкуренцию за людей и стенды до расчёта и учитывает производственный календарь 2025–⁠2027 годов.</li><li>Строит согласованный план и варианты: «Сроки», «Резерв ресурсов», «Стабильность», «Баланс», «Что если».</li><li>Если срок невыполним, доказывает это и называет требования, из-за которых он не сходится.</li><li>Даёт даты P50, P80 и P90 для вех, правку плана мышью с мгновенной проверкой и журнал решений.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Python</li><li>OR-Tools CP-SAT</li><li>MPXJ для MS Project</li><li>Primavera P6 XER</li><li>Excel</li><li>HTML-отчёт без сети</li></ul></section>
-<section><h2>Что уже работает</h2><ul><li>PSPLIB j30: все 480 планов приняты, 476 равны известному оптимуму, в среднем 0,21 с на задачу.</li><li>PSPLIB j60 и j120: приняты все 480 и все 600 планов.</li><li>RCPSP/max, 810 задач: все невыполнимые распознаны с доказательством.</li><li>Учебные программы до 64 ОКР и 2 688 работ: суммарная просрочка на 54 %, 45 % и 28 % меньше, чем у жадного плана.</li><li>214 автотестов; второй проверяющий написан отдельно от решателя.</li></ul></section>
-<section><h2>Покупатель и рынок</h2><ul><li>Заказчик запроса — Объединённая двигателестроительная корпорация.</li><li>Те же задачи есть у любых программ НИОКР с общими стендами: авиа- и двигателестроение, судостроение, фармацевтика.</li></ul></section>
-<section><h2>Рамки текущей стадии</h2><ul><li>Планы ОКР заказчика на пилоте используются в обезличенном виде.</li><li>Многорежимные работы поддержаны во входе JSON.</li></ul></section>
-<section><h2>Следующий шаг</h2><p class="next-step">Пилот на обезличенной программе заказчика по критериям приёмки из плана пилота.</p></section>
+<section><h2>Задача заказчика</h2><p>Когда программу ведут из нескольких планов ОКР, сводный план собирают вручную днями. Конфликт за общий стенд всплывает поздно, а доказать, что срок невыполним, почти невозможно.</p></section>
+<section><h2>Как работает</h2><ul><li>Читает планы из MS Project, Primavera и Excel и находит общих людей и стенды.</li><li>Строит согласованный план и варианты: «сроки», «резерв», «стабильность».</li><li>Считает вероятные даты вех и объясняет каждый перенос.</li></ul><figure class="shot"><div class="plate"><img src="../assets/img/synaps-programplan.webp" alt="Отчёт: сравнение вариантов плана, показатели и диаграмма Ганта" width="1400" height="788" loading="lazy" decoding="async"></div></figure></section>
+<section><h2>Что уже проверено</h2><ul class="figs">
+<li><span class="fig-v">−28…−54 %</span><span class="fig-l">суммарной просрочки на учебных программах</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-ProgramPlan/blob/main/README.md">источник</a></li>
+<li class="wide"><span class="fig-v">480 из 480</span><span class="fig-l">эталонных задач решено, 476 — с известным оптимумом</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-ProgramPlan/blob/main/docs/quality-assurance.md">источник</a></li>
+<li><span class="fig-v">0,21 с</span><span class="fig-l">в среднем на задачу</span> <a class="fig-s" href="https://github.com/KonkovDV/SynAPS-ProgramPlan/blob/main/docs/quality-assurance.md">источник</a></li>
+</ul><ul><li>Невыполнимые задачи распознаются с доказательством.</li><li>Второй проверяющий написан отдельно от планировщика.</li></ul></section>
+<section><h2>Кто покупает</h2><ul><li>Заказчик запроса — Объединённая двигателестроительная корпорация.</li><li>Те же задачи у любых программ разработки с общими стендами: авиация, судостроение, фармацевтика.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Пилот на обезличенной программе заказчика по заранее согласованным критериям.</p></section>
 </div>
-<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>41</dd></div><div><dt>Период</dt><dd>5 октября — 8 октября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>4</dd></div><div><dt>Строк кода</dt><dd>15 066</dd></div><div><dt>Тест-функций в исходниках</dt><dd>204</dd></div><div><dt>Workflow CI</dt><dd>1</dd></div><div><dt>Документов Markdown</dt><dd>24</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="pct">100 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+<aside class="p-side"><h2>Репозиторий</h2><dl class="kv"><div><dt>Коммитов</dt><dd>41</dd></div><div><dt>Период</dt><dd>5 октября — 8 октября 2026</dd></div><div><dt>Строк кода</dt><dd>15 066</dd></div><div><dt>Автотестов</dt><dd>204</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl><p class="note">Данные на 11 декабря 2026 года.</p></aside>
 </div>
 </div>
-<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="synaps.html">SynAPS</a></h3><p class="eff">График можно воспроизвести и защитить</p><p>25 конфигураций решателей, независимый проверщик и замеры до 500 000 операций. На ядре уже работают пять отраслевых продуктов.</p><p class="meta">Ядро с CI на Python, TypeScript и Rust, SBOM и OpenSSF Scorecard</p></article><article class="card"><h3><a href="synaps-gridplan.html">SynAPS-GridPlan</a></h3><p class="eff">План, который держится</p><p>Собирает график ремонтов сетевого оборудования и отдельно подтверждает, что он держится. План с жёстким нарушением не выходит.</p><p class="meta">TRL 4 по оценке команды, лабораторные стенды</p></article></div></div></section>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="synaps.html">SynAPS</a></h3><p class="eff">График можно повторить и защитить</p><p>Ставит 500 000 операций чуть больше чем за минуту и проверяет график отдельным контролёром. На ядре работают пять отраслевых продуктов.</p><p class="meta">Открытое ядро, на нём пять продуктов</p></article><article class="card"><h3><a href="synaps-gridplan.html">SynAPS-GridPlan</a></h3><p class="eff">План, который держится</p><p>Собирает график ремонтов сетевого оборудования с бригадами, окнами отключений и запчастями. План с нарушением не выходит.</p><p class="meta">Прототип на лабораторных данных</p></article></div></div></section>
 <nav class="wrap pn" aria-label="Соседние проекты"><a href="synaps-repairflow.html"><span>← Предыдущий</span><b>SynAPS RepairFlow</b></a><a class="nx" href="synaps-mobiroute.html"><span>Следующий →</span><b>SynAPS-MobiRoute</b></a></nav>
 
 </main>
 <footer><div class="wrap">
-<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
-<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок</p>
+<p>Данные на 11 декабря 2026 года. Коммиты, строки кода и автотесты посчитаны по репозиториям, цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.</p>
 <p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
 </div></footer>
 <script src="../assets/site.js" defer></script>
