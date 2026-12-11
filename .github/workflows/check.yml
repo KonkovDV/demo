@@ -1,0 +1,30 @@
+name: Проверка сайта
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Сборка и проверка внутренних ссылок
+        run: python3 tools/build.py
+
+      - name: docs/ совпадает с исходниками
+        run: |
+          if [ -n "$(git status --porcelain -- docs)" ]; then
+            git status --short -- docs
+            echo "::error::Сайт в docs/ не совпадает с исходниками. Запустите python3 tools/build.py и закоммитьте docs/."
+            exit 1
+          fi
