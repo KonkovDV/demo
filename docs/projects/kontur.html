@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Контур — портфель «Код будущего»</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Сравнивает ПД, РД и ИД по 132 параметрам и выдаёт кандидатов в нарушения с файлом, страницей и областью на листе. Решение принимает инспектор.">
+<link rel="canonical" href="https://konkovdv.github.io/demo/projects/kontur.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Код будущего">
+<meta property="og:title" content="Контур — портфель «Код будущего»">
+<meta property="og:description" content="Сравнивает ПД, РД и ИД по 132 параметрам и выдаёт кандидатов в нарушения с файлом, страницей и областью на листе. Решение принимает инспектор.">
+<meta property="og:url" content="https://konkovdv.github.io/demo/projects/kontur.html">
+<meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcefe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap top-in">
+<a class="brand" href="../index.html"><b>Код будущего</b><span> · портфель разработок</span></a>
+<nav aria-label="Разделы"><a href="../index.html#effects">Эффект</a> <a href="../index.html#construction">Стройка</a> <a href="../index.html#portfolio">Портфель</a> <a href="../index.html#pilots">Пилоты</a> <a href="../index.html#team">Команда</a> <a href="../index.html#contact">Контакты</a></nav>
+<button class="theme" type="button" data-theme-toggle>Тема</button>
+</div></header>
+<main id="main">
+
+<div class="wrap">
+<p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-construction">Стройка и надзор</a></p>
+<header class="p-head">
+<h1>Контур</h1>
+<p class="lead">Сверяет проектную, рабочую и исполнительную документацию по 132 параметрам и готовит для инспектора находки с доказательствами.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Стенд поднимается одной командой, есть офлайн-сборка</dd></div><div><dt>Контекст</dt><dd>«Лидеры цифровой трансформации 2026», задача № 10 Мосгосстройнадзора</dd></div><div><dt>Лицензия</dt><dd>Код передаётся заказчику задачи</dd></div></dl>
+<ul class="actions"><li><a href="https://github.com/KonkovDV/Kontur">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/Kontur/blob/main/submission/03-presentation/Kontur.pdf">Презентация, PDF</a></li><li><a href="https://github.com/KonkovDV/Kontur/blob/main/submission/05-additional/README.md">Реестр доказательств</a></li><li><a href="https://github.com/KonkovDV/Kontur/blob/main/docs/METRICS.md">Метрики</a></li></ul>
+</header>
+</div>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Инспектор проверяет находки, а не тома</h3><p>Программа находит последнюю редакцию тома, достаёт значения и сравнивает стадии. Инспектору остаётся подтвердить или отклонить кандидата.</p><p class="eff-b">Работает на стенде с учебным комплектом</p></li><li><h3>Каждая находка готова к разговору с застройщиком</h3><p>К карточке приложены файл, страница, SHA-⁠256 источника и область на листе.</p><p class="eff-b">Свойство продукта</p></li><li><h3>Протокол без перепечатки</h3><p>Протокол выходит в JSON, DOCX, XML и PDF и уходит в систему РиН через outbox.</p><p class="eff-b">Свойство продукта</p></li><li><h3>Документы не покидают ведомство</h3><p>Кириллица распознаётся локально на процессоре, стенд поднимается из офлайн-архива.</p><p class="eff-b">Свойство продукта</p></li></ul></div></section>
+<div class="wrap">
+<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
+<li><span class="fig-v">132</span><span class="fig-l">параметра в матрице сверки, правила хранятся данными</span> <a class="fig-s" href="https://github.com/KonkovDV/Kontur/blob/main/docs/METRICS.md">источник</a></li>
+<li><span class="fig-v">55</span><span class="fig-l">правил уже извлекают значения из документов</span> <a class="fig-s" href="https://github.com/KonkovDV/Kontur/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">17</span><span class="fig-l">архитектурных решений записаны в ADR, каждый пункт ТЗ привязан к коду</span> <a class="fig-s" href="https://github.com/KonkovDV/Kontur/tree/main/docs/adr">источник</a></li>
+</ul></div>
+<figure class="shot"><div class="plate logo"><img src="../assets/img/kontur.webp" alt="Логотип «Контура»" width="1400" height="560" loading="lazy" decoding="async"></div></figure>
+
+<div class="p-grid">
+<div class="p-main">
+<section><h2>Задача заказчика</h2><p>Инспектор получает комплект томов трёх стадий и сверяет их вручную: площадь застройки в ПД и в РД, класс бетона, ширину проёма, сечение воздуховода. Параметров 132, томов десятки, у тома бывает несколько редакций, часть листов — сканы без текстового слоя.</p></section>
+<section><h2>Как это работает</h2><ul><li>Находит последнюю редакцию тома по шифру в штампе; спорную редакцию помечает «нужно уточнение».</li><li>Достаёт значение из текстового слоя страницы, а скан распознаёт локально: PP-OCRv5 eslav, затем Tesseract.</li><li>Сравнивает стадии по правилу матрицы: допуск, округление, лестница классов.</li><li>Собирает доказательство: файл, страница, SHA-⁠256 источника, полигон на листе.</li><li>Выпускает протокол в JSON, DOCX, XML и PDF и передаёт его в систему РиН.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Python 3.12</li><li>pdfium</li><li>PP-OCRv5 eslav и Tesseract на CPU</li><li>OpenAPI 3.1</li><li>Docker Compose офлайн</li></ul></section>
+<section><h2>Что уже работает</h2><ul><li>Стенд поднимается одной командой и из офлайн-архива; учебный комплект доходит до финального протокола.</li><li>55 правил из 132 уже извлекают значения из документов.</li><li>Языковая модель не пишет статус находки, поэтому текст PDF не может повлиять на вердикт (ADR-⁠0001).</li><li>Решения записаны в 17 ADR, каждый пункт ТЗ привязан к коду в таблице трассируемости.</li></ul></section>
+<section><h2>Покупатель и рынок</h2><ul><li>Заказчик задачи — Мосгосстройнадзор: камеральная проверка комплектов ПД, РД и ИД.</li><li>Те же задачи решают органы госстройнадзора регионов, экспертизы и технические заказчики.</li><li>Вместе с AeroBIM и OpenRebar образует линейку проверок для стройки.</li></ul></section>
+<section><h2>Рамки текущей стадии</h2><ul><li>Экстракторы для следующих 72 правил добавляются по плану; пока у правила нет экстрактора, оно не выдаёт нарушений.</li><li>Следующий этап — приёмка на комплектах заказчика и подключение к РиН.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Дописать экстракторы и пройти приёмку на комплектах заказчика.</p></section>
+</div>
+<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>94</dd></div><div><dt>Период</dt><dd>29 сентября — 16 октября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>5</dd></div><div><dt>Строк кода</dt><dd>54 050</dd></div><div><dt>Тест-функций в исходниках</dt><dd>1 448</dd></div><div><dt>Workflow CI</dt><dd>9</dd></div><div><dt>Документов Markdown</dt><dd>80</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:92.8%"></i></span><span class="pct">93 %</span></li><li><span>TypeScript</span><span class="bar" aria-hidden="true"><i style="width:3.6%"></i></span><span class="pct">4 %</span></li><li><span>JavaScript</span><span class="bar" aria-hidden="true"><i style="width:1.8%"></i></span><span class="pct">2 %</span></li><li><span>SQL</span><span class="bar" aria-hidden="true"><i style="width:1.6%"></i></span><span class="pct">2 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+</div>
+</div>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="aerobim.html">AeroBIM</a></h3><p class="eff">Меньше повторных кругов согласования</p><p>Находит места, где модель и лист говорят разное: 30 мм защитного слоя в модели и 40 мм на листе. Находка приходит с GUID элемента, листом и пунктом требований.</p><p class="meta">MVP для оплачиваемого пилота, TRL 4 по оценке команды</p></article><article class="card"><h3><a href="openrebar.html">OpenRebar</a></h3><p class="eff">Раскладка, ведомость и раскрой за один прогон</p><p>Карта требуемого армирования превращается в раскладку, ведомость, раскрой и IFC4 за один прогон. Недобор площади виден до выпуска чертежей.</p><p class="meta">Рабочий CLI и надстройка Revit под .NET 8 и .NET 10</p></article></div></div></section>
+<nav class="wrap pn" aria-label="Соседние проекты"><a href="openrebar.html"><span>← Предыдущий</span><b>OpenRebar</b></a><a class="nx" href="mandat.html"><span>Следующий →</span><b>Мандат</b></a></nav>
+
+</main>
+<footer><div class="wrap">
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
+<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
+</div></footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

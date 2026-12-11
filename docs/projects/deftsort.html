@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>DeftSort — портфель «Код будущего»</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ни одной координаты сцены в коде. Захват строится по облаку точек, путь руки проверяется на столкновения целиком, предмет поднимается только с запасом времени.">
+<link rel="canonical" href="https://konkovdv.github.io/demo/projects/deftsort.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Код будущего">
+<meta property="og:title" content="DeftSort — портфель «Код будущего»">
+<meta property="og:description" content="Ни одной координаты сцены в коде. Захват строится по облаку точек, путь руки проверяется на столкновения целиком, предмет поднимается только с запасом времени.">
+<meta property="og:url" content="https://konkovdv.github.io/demo/projects/deftsort.html">
+<meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcefe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap top-in">
+<a class="brand" href="../index.html"><b>Код будущего</b><span> · портфель разработок</span></a>
+<nav aria-label="Разделы"><a href="../index.html#effects">Эффект</a> <a href="../index.html#construction">Стройка</a> <a href="../index.html#portfolio">Портфель</a> <a href="../index.html#pilots">Пилоты</a> <a href="../index.html#team">Команда</a> <a href="../index.html#contact">Контакты</a></nav>
+<button class="theme" type="button" data-theme-toggle>Тема</button>
+</div></header>
+<main id="main">
+
+<div class="wrap">
+<p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-robotics">Роботы и транспорт</a></p>
+<header class="p-head">
+<h1>DeftSort</h1>
+<p class="lead">Гуманоид раскладывает предметы по ящикам, видя сцену только своими камерами.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Прототип для хакатона, проверен на кадрах симулятора</dd></div><div><dt>Контекст</dt><dd>ROS Humanoid Hack, трек манипуляции, команда 048</dd></div><div><dt>Лицензия</dt><dd>Apache-⁠2.0</dd></div></dl>
+<ul class="actions"><li><a href="https://github.com/KonkovDV/DeftSort">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/DeftSort/blob/main/docs/COMPLIANCE.md">Соответствие правилам</a></li></ul>
+</header>
+</div>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Робот без программирования сцены</h3><p>Стол, ящики и предметы робот находит своими камерами, поэтому новую ячейку не нужно размечать.</p><p class="eff-b">Прототип, проверка на кадрах симулятора</p></li><li><h3>Захват считается в 223 раза быстрее</h3><p>Ускоритель на Rust даёт те же решения, что эталон на NumPy.</p><p class="eff-b">Замер на 62 кадрах</p></li><li><h3>Безопасный перенос</h3><p>Путь руки проверяется на столкновения целиком, предмет поднимается только при запасе времени.</p><p class="eff-b">Свойство решения</p></li></ul></div></section>
+<div class="wrap">
+<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
+<li><span class="fig-v">223×</span><span class="fig-l">быстрее планирование захвата на Rust при тех же решениях</span> <a class="fig-s" href="https://github.com/KonkovDV/DeftSort/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">5 358</span><span class="fig-l">записей дискретных решений совпали с эталоном NumPy</span> <a class="fig-s" href="https://github.com/KonkovDV/DeftSort/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">293</span><span class="fig-l">офлайн-теста без ROS</span> <a class="fig-s" href="https://github.com/KonkovDV/DeftSort/blob/main/README.md">источник</a></li>
+</ul></div>
+<figure class="shot"><div class="plate"><img src="../assets/img/deftsort.webp" alt="Кадр камеры головы робота: стол, ящики и выделенные сегменты" width="800" height="460" loading="lazy" decoding="async"></div><figcaption>Кадр камеры головы: стол, ящики, сегменты.</figcaption></figure>
+
+<div class="p-grid">
+<div class="p-main">
+<section><h2>Задача заказчика</h2><p>Гуманоиду TienKung 2.0 Pro с кистями Inspire нужно разложить предметы по ящикам своих категорий за 270 или 405 секунд симуляции. Где стол, где ящики и что лежит на столе, робот узнаёт только своими камерами.</p></section>
+<section><h2>Как это работает</h2><ul><li>Стол, ящики и предметы измеряются камерами головы и торса.</li><li>Захват сбоку, сверху или за бортик выбирается по облаку точек.</li><li>Путь руки к предмету и к ящику проверяется сферической моделью робота и измеренной сцены.</li><li>Предмет поднимается, только если остаток лимита покрывает худшее время переноса.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Python</li><li>ROS 2 Humble</li><li>Isaac Sim 5.0 и Isaac Lab 2.2</li><li>Rust-ускоритель</li><li>NumPy</li></ul></section>
+<section><h2>Что уже работает</h2><ul><li>AST-тесты проверяют, что в коде нет ни одной координаты сцены.</li><li>Rust-ускоритель на 62 кадрах совпадает с NumPy бит в бит: восприятие в 15 раз быстрее, планирование захвата в 223 раза.</li><li>Сила всех шести каналов обеих кистей в пределах правил 0,3–⁠0,5.</li></ul></section>
+<section><h2>Покупатель и рынок</h2><ul><li>Навык манипуляции по собственному восприятию нужен складской и производственной робототехнике.</li></ul></section>
+<section><h2>Рамки текущей стадии</h2><ul><li>Проверка сделана на записанных кадрах симулятора; следующий шаг — физическая сцена.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Перенос на реального робота и замер на физической сцене.</p></section>
+</div>
+<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>125</dd></div><div><dt>Период</dt><dd>9 ноября — 12 ноября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>4</dd></div><div><dt>Строк кода</dt><dd>58 858</dd></div><div><dt>Тест-функций в исходниках</dt><dd>768</dd></div><div><dt>Workflow CI</dt><dd>1</dd></div><div><dt>Документов Markdown</dt><dd>44</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:80.8%"></i></span><span class="pct">81 %</span></li><li><span>Rust</span><span class="bar" aria-hidden="true"><i style="width:15.3%"></i></span><span class="pct">15 %</span></li><li><span>Shell</span><span class="bar" aria-hidden="true"><i style="width:3.9%"></i></span><span class="pct">4 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+</div>
+</div>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="railbreak.html">RailBreak</a></h3><p class="eff">Резервный канал без нового железа</p><p>Две скорости тележек, ручка контроллера и геометрия пути превращаются в скорость, 3D-положение и оценку достоверности за 0,20 мс.</p><p class="meta">Пакет ROS 2, собирается без сети, приёмка одной командой</p></article></div></div></section>
+<nav class="wrap pn" aria-label="Соседние проекты"><a href="railbreak.html"><span>← Предыдущий</span><b>RailBreak</b></a><a class="nx" href="synergy.html"><span>Следующий →</span><b>Синергия</b></a></nav>
+
+</main>
+<footer><div class="wrap">
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
+<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
+</div></footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>WellGuard OS — портфель «Код будущего»</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Собирает карточку события: класс отклонения, начало, подтверждающие каналы и что проверить первым. Отличает осложнение от смены режима и сбоя датчика.">
+<link rel="canonical" href="https://konkovdv.github.io/demo/projects/wellguard-os.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Код будущего">
+<meta property="og:title" content="WellGuard OS — портфель «Код будущего»">
+<meta property="og:description" content="Собирает карточку события: класс отклонения, начало, подтверждающие каналы и что проверить первым. Отличает осложнение от смены режима и сбоя датчика.">
+<meta property="og:url" content="https://konkovdv.github.io/demo/projects/wellguard-os.html">
+<meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcefe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap top-in">
+<a class="brand" href="../index.html"><b>Код будущего</b><span> · портфель разработок</span></a>
+<nav aria-label="Разделы"><a href="../index.html#effects">Эффект</a> <a href="../index.html#construction">Стройка</a> <a href="../index.html#portfolio">Портфель</a> <a href="../index.html#pilots">Пилоты</a> <a href="../index.html#team">Команда</a> <a href="../index.html#contact">Контакты</a></nav>
+<button class="theme" type="button" data-theme-toggle>Тема</button>
+</div></header>
+<main id="main">
+
+<div class="wrap">
+<p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-energy">Нефть и газ</a></p>
+<header class="p-head">
+<h1>WellGuard OS</h1>
+<p class="lead">Ранние признаки осложнений на скважинах с ЭЦН по штатной телеметрии в режиме рекомендаций.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Рекомендательный демонстратор, УТГ 4 по оценке команды</dd></div><div><dt>Контекст</dt><dd>INDUSTRIX 2026</dd></div><div><dt>Лицензия</dt><dd>Apache-⁠2.0</dd></div></dl>
+<ul class="actions"><li><a href="https://github.com/KonkovDV/wellguard-os">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/wellguard-os/blob/main/docs/PILOT_PLAN.md">План пилота</a></li><li><a href="https://github.com/KonkovDV/wellguard-os/blob/main/docs/CLAIM_FREEZE.md">Зафиксированные утверждения</a></li></ul>
+</header>
+</div>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Ранний сигнал по штатной телеметрии</h3><p>Технолог получает карточку события с классом отклонения, началом и подтверждающими каналами. Новое оборудование не нужно.</p><p class="eff-b">Работает на синтетике, полевая проверка — по плану пилота</p></li><li><h3>Меньше ложных тревог</h3><p>Программа отличает осложнение от смены режима и сбоя датчика: на синтетике 0 ложных тревог в час при пороге 0,5.</p><p class="eff-b">Замер на синтетике</p></li><li><h3>Безопасно для промысла</h3><p>Работает только на чтение: рекомендует, а решение остаётся за технологом.</p><p class="eff-b">Свойство продукта</p></li></ul></div></section>
+<div class="wrap">
+<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
+<li><span class="fig-v">1,00</span><span class="fig-l">precision и recall осложнений на синтетике при порогах 0,90 и 0,75</span> <a class="fig-s" href="https://github.com/KonkovDV/wellguard-os/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">0,0</span><span class="fig-l">ложных тревог в час при пороге 0,5</span> <a class="fig-s" href="https://github.com/KonkovDV/wellguard-os/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">0</span><span class="fig-l">сбоев датчика, принятых за осложнение</span> <a class="fig-s" href="https://github.com/KonkovDV/wellguard-os/blob/main/README.md">источник</a></li>
+</ul></div>
+
+
+<div class="p-grid">
+<div class="p-main">
+<section><h2>Задача заказчика</h2><p>На осложнённом фонде технолог одновременно смотрит частоту, ток, загрузку, давления, температуру и дебит. Газовая интерференция, ограничение приёма, рост обводнённости, смена режима и дрейф датчика в отдельных каналах выглядят похоже.</p></section>
+<section><h2>Как это работает</h2><ul><li>Правила с физическим обоснованием и контроль качества данных разводят осложнение, смену режима, сбой датчика и норму.</li><li>Карточка события: класс, начало, подтверждающие каналы и что проверить первым.</li><li>Работает только на чтение и не пишет в АСУ ТП.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Python 3.10+</li><li>правила с физическим обоснованием</li><li>Docker</li></ul></section>
+<section><h2>Что уже работает</h2><ul><li>На синтетике: точность классов 1,00, precision и recall осложнений 1,00, задержка обнаружения не больше 100 минут при пороге 120.</li><li>Публичные утверждения заморожены письмом заявки.</li></ul></section>
+<section><h2>Покупатель и рынок</h2><ul><li>Покупатель — нефтедобывающая компания с осложнённым фондом скважин с ЭЦН.</li></ul></section>
+<section><h2>Рамки текущей стадии</h2><ul><li>Метрики получены на синтетике; полевую точность даст архив телеметрии месторождения.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Полевая проверка на архиве телеметрии одного месторождения по плану пилота.</p></section>
+</div>
+<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>6</dd></div><div><dt>Период</dt><dd>24 июля — 28 июля 2026</dd></div><div><dt>Дней с коммитами</dt><dd>2</dd></div><div><dt>Строк кода</dt><dd>1 970</dd></div><div><dt>Тест-функций в исходниках</dt><dd>56</dd></div><div><dt>Workflow CI</dt><dd>1</dd></div><div><dt>Документов Markdown</dt><dd>15</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="pct">100 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+</div>
+</div>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="drillguard-os.html">DrillGuard OS</a></h3><p class="eff">Ранний объяснимый сигнал</p><p>Анализирует временные ряды буровых параметров и показывает, какой сигнал отклоняется и где. Работает в режиме рекомендаций.</p><p class="meta">Версия 0.2.2, УТГ 4 по оценке команды</p></article><article class="card"><h3><a href="open-integrity-twin.html">Open Integrity Twin</a></h3><p class="eff">Малая утечка видна за 31 секунду</p><p>Отличает утечку от дрейфа датчиков и переходного режима и даёт диспетчеру объяснимую карточку события.</p><p class="meta">Рекомендательный демонстратор, УТГ 4 по оценке команды</p></article><article class="card"><h3><a href="brinevalue-os.html">BrineValue OS</a></h3><p class="eff">В лабораторию идут перспективные потоки</p><p>Помогает выбрать, какие потоки пластовой и попутной воды стоит нести в лабораторию, до дорогих стендовых испытаний.</p><p class="meta">Версия 0.5.2, рекомендательный режим</p></article></div></div></section>
+<nav class="wrap pn" aria-label="Соседние проекты"><a href="expds-koz3.html"><span>← Предыдущий</span><b>StrataTrace</b></a><a class="nx" href="drillguard-os.html"><span>Следующий →</span><b>DrillGuard OS</b></a></nav>
+
+</main>
+<footer><div class="wrap">
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
+<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
+</div></footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Эталон — портфель «Код будущего»</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="WGS сверяется с образцом GIAB HG002, RNA-seq — со spike-in ERCC. Прогоны воспроизводятся побайтно, числа в текстах сверяются с данными в CI.">
+<link rel="canonical" href="https://konkovdv.github.io/demo/projects/etalon.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Код будущего">
+<meta property="og:title" content="Эталон — портфель «Код будущего»">
+<meta property="og:description" content="WGS сверяется с образцом GIAB HG002, RNA-seq — со spike-in ERCC. Прогоны воспроизводятся побайтно, числа в текстах сверяются с данными в CI.">
+<meta property="og:url" content="https://konkovdv.github.io/demo/projects/etalon.html">
+<meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcefe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap top-in">
+<a class="brand" href="../index.html"><b>Код будущего</b><span> · портфель разработок</span></a>
+<nav aria-label="Разделы"><a href="../index.html#effects">Эффект</a> <a href="../index.html#construction">Стройка</a> <a href="../index.html#portfolio">Портфель</a> <a href="../index.html#pilots">Пилоты</a> <a href="../index.html#team">Команда</a> <a href="../index.html#contact">Контакты</a></nav>
+<button class="theme" type="button" data-theme-toggle>Тема</button>
+</div></header>
+<main id="main">
+
+<div class="wrap">
+<p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-health">Медицина и биология</a></p>
+<header class="p-head">
+<h1>Эталон</h1>
+<p class="lead">Проверка пайплайнов секвенирования на эталонных образцах: точность, воспроизводимость и цена.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Пайплайн на CWL v1.2, прогон на каждый коммит</dd></div><div><dt>Контекст</dt><dd>Открытый проект</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl>
+<ul class="actions"><li><a href="https://github.com/KonkovDV/Etalon">Код на GitHub</a></li><li><a href="https://konkovdv.github.io/Etalon/">Сайт проекта</a></li><li><a href="https://github.com/KonkovDV/Etalon/blob/main/CLAIMS_REGISTRY.md">Реестр утверждений</a></li></ul>
+</header>
+</div>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Смена версии не меняет результаты незаметно</h3><p>Прогоны совпадают побайтно: 12 сравнений VCF из 12 на разных потоках, машинах и Slurm.</p><p class="eff-b">Замер</p></li><li><h3>Видно, за что платит лаборатория</h3><p>Время и память меряются в каждом шаге: DeepVariant на этом участке не выигрывает по F1 и тратит в 8,6 раза больше CPU.</p><p class="eff-b">Замер на участке хромосомы 20</p></li><li><h3>Хранение дешевле</h3><p>CRAM 3.1 занимает 29 % объёма BAM без потерь.</p><p class="eff-b">Замер</p></li></ul></div></section>
+<div class="wrap">
+<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
+<li><span class="fig-v">0,9868</span><span class="fig-l">SNV F1 на эталоне GIAB v5.0q; инделы — 0,9081</span> <a class="fig-s" href="https://github.com/KonkovDV/Etalon/blob/main/CLAIMS_REGISTRY.md">источник</a></li>
+<li><span class="fig-v">12 из 12</span><span class="fig-l">сравнений VCF совпали побайтно: потоки, повтор, Toil на Slurm, другая машина</span> <a class="fig-s" href="https://github.com/KonkovDV/Etalon/blob/main/CLAIMS_REGISTRY.md">источник</a></li>
+<li><span class="fig-v">40 с</span><span class="fig-l">все шаги WGS вместе; пик памяти 1 138 МБ</span> <a class="fig-s" href="https://github.com/KonkovDV/Etalon/blob/main/CLAIMS_REGISTRY.md">источник</a></li>
+</ul></div>
+<figure class="shot"><div class="plate"><img src="../assets/img/etalon.svg" alt="F1 с 95 % интервалами по стратам GIAB для SNV и инделов на эталонах v5.0q и v4.2.1" width="1200" height="486" loading="lazy" decoding="async"></div><figcaption>Где ошибается вызов: F1 с 95 % интервалом по типам участков генома.</figcaption></figure>
+
+<div class="p-grid">
+<div class="p-main">
+<section><h2>Задача заказчика</h2><p>Лаборатория или биобанк меняет версию программы, железо или эталон и хочет знать, остались ли результаты прежними. Оценка точности зависит от эталона не меньше, чем от модели вызова: одни и те же вызовы на v4.2.1 и v5.0q расходятся по F1 инделов на 7 п. п.</p></section>
+<section><h2>Как это работает</h2><ul><li>Шаги на CWL v1.2, программы в Docker-образах, закреплённых по digest; ключевые утилиты собираются из исходников вместе со своими тестами.</li><li>Точность с 95 % интервалами и отдельно по типам участков генома; три вызывателя на одном BAM.</li><li>Время и память внутри каждого шага; запуск через cwltool, Toil или Slurm.</li></ul><ul class="stack-list" aria-label="Технологии"><li>CWL v1.2</li><li>Docker по digest</li><li>cwltool, Toil, Slurm</li><li>bcftools, Strelka2, DeepVariant</li><li>STAR, featureCounts</li></ul></section>
+<section><h2>Что уже работает</h2><ul><li>Strelka2 на том же BAM: SNV F1 0,9955, инделы 0,9383.</li><li>Примесь чужой ДНК 0,99, 2,00 и 4,99 % найдена как 1,16, 2,16 и 5,16 п. п., источник назван верно.</li><li>RNA-seq против ERCC: наклон 0,94–⁠0,99, R² не меньше 0,966.</li><li>CRAM 3.1 занимает 29 % объёма BAM без потерь: на 100 000 геномов 30x это порядка 2,4 ПБ по грубой оценке.</li></ul></section>
+<section><h2>Покупатель и рынок</h2><ul><li>Покупатели — лаборатории секвенирования, биобанки и популяционные геномные программы.</li></ul></section>
+<section><h2>Рамки текущей стадии</h2><ul><li>WGS проверен на участке хромосомы 20 длиной 2 Мб; полный геном — следующий шаг.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Прогон на полном геноме и на производственном стеке заказчика.</p></section>
+</div>
+<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>16</dd></div><div><dt>Период</dt><dd>28 ноября — 29 ноября 2026</dd></div><div><dt>Дней с коммитами</dt><dd>2</dd></div><div><dt>Строк кода</dt><dd>14 227</dd></div><div><dt>Тест-функций в исходниках</dt><dd>127</dd></div><div><dt>Workflow CI</dt><dd>4</dd></div><div><dt>Документов Markdown</dt><dd>71</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:76.0%"></i></span><span class="pct">76 %</span></li><li><span>CWL</span><span class="bar" aria-hidden="true"><i style="width:14.8%"></i></span><span class="pct">15 %</span></li><li><span>Shell</span><span class="bar" aria-hidden="true"><i style="width:7.9%"></i></span><span class="pct">8 %</span></li><li><span>JavaScript</span><span class="bar" aria-hidden="true"><i style="width:1.3%"></i></span><span class="pct">1 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+</div>
+</div>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="synergy.html">Синергия</a></h3><p class="eff">Пользователь осваивает протез дома</p><p>Шесть игр по 8–⁠10 уровней, план дня, миссии и отчёт для специалиста. Задержка 17 мс при требовании не больше 100 мс. Работает на Android, iPhone и в браузере без сети.</p><p class="meta">Версия 6.3.4: APK, приложение SwiftUI и веб-версия</p></article></div></div></section>
+<nav class="wrap pn" aria-label="Соседние проекты"><a href="synergy.html"><span>← Предыдущий</span><b>Синергия</b></a><a class="nx" href="omega-math.html"><span>Следующий →</span><b>OMEGA</b></a></nav>
+
+</main>
+<footer><div class="wrap">
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
+<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
+</div></footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

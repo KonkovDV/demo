@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Open Integrity Twin — портфель «Код будущего»</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Отличает утечку от дрейфа датчиков и переходного режима и даёт диспетчеру объяснимую карточку события.">
+<link rel="canonical" href="https://konkovdv.github.io/demo/projects/open-integrity-twin.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Код будущего">
+<meta property="og:title" content="Open Integrity Twin — портфель «Код будущего»">
+<meta property="og:description" content="Отличает утечку от дрейфа датчиков и переходного режима и даёт диспетчеру объяснимую карточку события.">
+<meta property="og:url" content="https://konkovdv.github.io/demo/projects/open-integrity-twin.html">
+<meta property="og:image" content="https://konkovdv.github.io/demo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcefe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1512" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top"><div class="wrap top-in">
+<a class="brand" href="../index.html"><b>Код будущего</b><span> · портфель разработок</span></a>
+<nav aria-label="Разделы"><a href="../index.html#effects">Эффект</a> <a href="../index.html#construction">Стройка</a> <a href="../index.html#portfolio">Портфель</a> <a href="../index.html#pilots">Пилоты</a> <a href="../index.html#team">Команда</a> <a href="../index.html#contact">Контакты</a></nav>
+<button class="theme" type="button" data-theme-toggle>Тема</button>
+</div></header>
+<main id="main">
+
+<div class="wrap">
+<p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-energy">Нефть и газ</a></p>
+<header class="p-head">
+<h1>Open Integrity Twin</h1>
+<p class="lead">Раннее обнаружение малых утечек на промысловом трубопроводе и место утечки по профилю давления.</p>
+<dl class="facts"><div><dt>Стадия</dt><dd>Рекомендательный демонстратор, УТГ 4 по оценке команды</dd></div><div><dt>Контекст</dt><dd>INDUSTRIX 2026</dd></div><div><dt>Лицензия</dt><dd>MIT</dd></div></dl>
+<ul class="actions"><li><a href="https://github.com/KonkovDV/open-integrity-twin">Код на GitHub</a></li><li><a href="https://github.com/KonkovDV/open-integrity-twin/blob/main/PILOT_PLAN.md">План пилота</a></li><li><a href="https://github.com/KonkovDV/open-integrity-twin/blob/main/MODEL_CARD.md">Карточка модели</a></li></ul>
+</header>
+</div>
+<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap"><h2 id="effect-h">Что получает заказчик</h2><ul class="eff-list"><li><h3>Малая утечка видна за 31 секунду</h3><p>Это максимальная задержка обнаружения на 107 синтетических кейсах, место определяется с точностью до сегмента.</p><p class="eff-b">Замер на синтетике</p></li><li><h3>Дрейф датчика не поднимает тревогу</h3><p>Чистый дрейф помечается как подозрение на сбой датчика; ложных тревог при утечке с дрейфом 0 в час.</p><p class="eff-b">Замер на синтетике</p></li><li><h3>Диспетчер получает объяснение</h3><p>Карточка события показывает невязку расхода и профиль давления по сегментам.</p><p class="eff-b">Свойство продукта</p></li></ul></div></section>
+<div class="wrap">
+<div class="keyfigs"><h2>Ключевые цифры</h2><ul class="figs">
+<li><span class="fig-v">≈0,973</span><span class="fig-l">минимальная полнота на 107 синтетических кейсах</span> <a class="fig-s" href="https://github.com/KonkovDV/open-integrity-twin/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">0</span><span class="fig-l">сегментов — худшая ошибка определения места</span> <a class="fig-s" href="https://github.com/KonkovDV/open-integrity-twin/blob/main/README.md">источник</a></li>
+<li><span class="fig-v">31 с</span><span class="fig-l">максимальная задержка обнаружения</span> <a class="fig-s" href="https://github.com/KonkovDV/open-integrity-twin/blob/main/README.md">источник</a></li>
+</ul></div>
+
+
+<div class="p-grid">
+<div class="p-main">
+<section><h2>Задача заказчика</h2><p>Малые утечки, дрейф датчиков и переходные режимы на внутрипромысловом трубопроводе выглядят похоже, и диспетчер либо пропускает событие, либо получает слишком много ложных тревог.</p></section>
+<section><h2>Как это работает</h2><ul><li>Невязка расхода на концах участка и профиль давления по сегментам.</li><li>Карточка события для диспетчера; чистый дрейф помечается как подозрение на сбой датчика.</li></ul><ul class="stack-list" aria-label="Технологии"><li>Python</li><li>физическая модель невязки расхода</li><li>Docker</li></ul></section>
+<section><h2>Что уже работает</h2><ul><li>26 автотестов, 107 синтетических кейсов: ложных тревог при утечке с дрейфом 0 в час.</li></ul></section>
+<section><h2>Покупатель и рынок</h2><ul><li>Покупатель — владелец промысловых трубопроводов, служба эксплуатации.</li></ul></section>
+<section><h2>Рамки текущей стадии</h2><ul><li>Метрики получены на синтетике; объект, теги и протокол подключения согласуются с владельцем актива.</li></ul></section>
+<section><h2>Следующий шаг</h2><p class="next-step">Пилот на одном участке трубопровода по плану пилота.</p></section>
+</div>
+<aside class="p-side"><h2>Репозиторий в цифрах</h2><dl class="kv"><div><dt>Коммитов</dt><dd>13</dd></div><div><dt>Период</dt><dd>23 июля — 24 июля 2026</dd></div><div><dt>Дней с коммитами</dt><dd>2</dd></div><div><dt>Строк кода</dt><dd>1 931</dd></div><div><dt>Тест-функций в исходниках</dt><dd>26</dd></div><div><dt>Workflow CI</dt><dd>1</dd></div><div><dt>Документов Markdown</dt><dd>16</dd></div></dl><ul class="langs" aria-label="Доля языков в строках кода"><li><span>Python</span><span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span><span class="pct">100 %</span></li></ul><p class="note">Посчитано по клону на 11 декабря 2026 года: строки — непустые строки кода; тест-функции — счёт по исходникам, параметризованный тест считается один раз.</p></aside>
+</div>
+</div>
+<section class="related"><div class="wrap"><h2>Рядом в портфеле</h2><div class="cards"><article class="card"><h3><a href="wellguard-os.html">WellGuard OS</a></h3><p class="eff">Ранний сигнал по штатной телеметрии</p><p>Собирает карточку события: класс отклонения, начало, подтверждающие каналы и что проверить первым. Отличает осложнение от смены режима и сбоя датчика.</p><p class="meta">Рекомендательный демонстратор, УТГ 4 по оценке команды</p></article><article class="card"><h3><a href="drillguard-os.html">DrillGuard OS</a></h3><p class="eff">Ранний объяснимый сигнал</p><p>Анализирует временные ряды буровых параметров и показывает, какой сигнал отклоняется и где. Работает в режиме рекомендаций.</p><p class="meta">Версия 0.2.2, УТГ 4 по оценке команды</p></article></div></div></section>
+<nav class="wrap pn" aria-label="Соседние проекты"><a href="brinevalue-os.html"><span>← Предыдущий</span><b>BrineValue OS</b></a><a class="nx" href="railbreak.html"><span>Следующий →</span><b>RailBreak</b></a></nav>
+
+</main>
+<footer><div class="wrap">
+<p class="foot-brand"><b>Код будущего</b> · портфель разработок, данные на 11 декабря 2026 года</p>
+<p>Метрики репозиториев посчитаны по клонам на 11 декабря 2026 года скриптом <code>tools/metrics.py</code>: коммиты взяты из истории git, строки — непустые строки кода без сторонних библиотек и данных, тест-функции посчитаны по исходникам. Числа о продуктах взяты из README, отчётов и реестров утверждений, рядом с каждым стоит ссылка на источник. TRL и УГТ указаны по оценке команды.</p>
+<p><a href="../projects/forks.html">Форки чужих проектов</a> · <a href="https://github.com/KonkovDV">GitHub KonkovDV</a> · <a href="https://github.com/KonkovDV/demo">Исходники сайта</a></p>
+</div></footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
