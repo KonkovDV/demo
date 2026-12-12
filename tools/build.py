@@ -25,6 +25,7 @@ import ill  # noqa: E402
 from content import (AS_OF, AS_OF_ISO, FORKS_AS_OF, BASE_PATH, BRAND, CONTACT, FORK_GROUPS,  # noqa: E402
                      FORK_NOTE, OWNER, SITE_REPO, SITE_URL, TEAM, VERTICALS, gh)
 from cards import CARD_DEEP, CARD_FIG, CARD_FLOW, CARD_TEXT, FLOW_LABELS  # noqa: E402
+import deck  # noqa: E402
 from projects_a import PROJECTS_A  # noqa: E402
 from projects_b import PROJECTS_B  # noqa: E402
 from typo import MONTHS_G, NB, dfmt, esc, num, plural, ty  # noqa: E402
@@ -68,6 +69,17 @@ AGG = {
     'verticals': len([v for v in VERTICALS if v[0] != 'other']),
 }
 N_DEV = f"{AGG['repos']} {plural(AGG['repos'], 'разработка', 'разработки', 'разработок')}"
+
+
+def tya(s):
+    """Текст заголовка: слова между звёздочками набираются акцентным курсивом."""
+    return re.sub(r'\*(.+?)\*', r'<em class="acc">\1</em>', ty(s))
+
+
+def sec_head(label, title, text='', extra=''):
+    """Шапка раздела: надзаголовок с линией, заголовок с акцентом, пояснение."""
+    p = f'<p>{ty(text)}</p>' if text else ''
+    return f'<div class="section-head"><p class="eyebrow">{ty(label)}</p><h2>{tya(title)}</h2>{p}{extra}</div>'
 
 
 def approx_mln(n):
@@ -114,7 +126,8 @@ OG_PAGES = {
 }
 
 HEADER_LINKS = [('effects', 'Эффект'), ('construction', 'Стройка'), ('portfolio', 'Портфель'),
-                ('cards.html', 'Карточки'), ('pilots', 'Пилоты'), ('team', 'Команда'), ('contact', 'Контакты')]
+                ('cards.html', 'Карточки'), ('pilots', 'Пилоты'), ('team', 'Команда'), ('contact', 'Контакты'),
+                ('presentation.html', 'Презентация')]
 
 
 def page(*, path, title, desc, body, depth, head_extra='', og=None):
@@ -126,7 +139,8 @@ def page(*, path, title, desc, body, depth, head_extra='', og=None):
     def nav_link(a, t):
         if a.endswith('.html'):
             cur = ' aria-current="page"' if path == a else ''
-            return f'<a href="{pre}{a}"{cur}>{t}</a>'
+            cta = ' class="nav-cta"' if a == 'presentation.html' else ''
+            return f'<a href="{pre}{a}"{cta}{cur}>{t}</a>'
         return f'<a href="{home}#{a}">{t}</a>'
     nav = ' '.join(nav_link(a, t) for a, t in HEADER_LINKS)
     foot = ty(f'Данные на {AS_OF} года. Коммиты, строки кода и автотесты посчитаны по репозиториям, '
@@ -332,6 +346,15 @@ OFFERS = [
 ]
 
 
+def team_speed():
+    """Дни от первого коммита до MVP «Мандата» и до стенда «ФСП Таланта», начало портфеля."""
+    # MVP «Мандата» — версия 0.5.0 от 29.11.2026 в CHANGELOG.md репозитория.
+    d_mandat = (date(2026, 11, 29) - date.fromisoformat(REPOS['Mandat']['first'])).days + 1
+    d_fsp = ndays(REPOS['fsp-talent'])
+    start = date.fromisoformat(min(r['first'] for r in REPOS.values()))
+    return d_mandat, d_fsp, start
+
+
 def build_index():
     hero_figs = [
         (str(AGG['repos']), f'{plural(AGG["repos"], "разработка", "разработки", "разработок")}, '
@@ -359,11 +382,7 @@ def build_index():
             f'<p class="prod-f"><b>{ty(f[0])}</b> {ty(f[1])}</p>'
             f'<p class="prod-more"><a href="projects/{slug}.html">{ty("Подробно: " + more.lower())}</a></p></article>')
 
-    m_mandat, m_fsp = REPOS['Mandat'], REPOS['fsp-talent']
-    # MVP «Мандата» — версия 0.5.0 от 29.11.2026 в CHANGELOG.md репозитория.
-    d_mandat = (date(2026, 11, 29) - date.fromisoformat(m_mandat['first'])).days + 1
-    d_fsp = ndays(m_fsp)
-    start = date.fromisoformat(min(r['first'] for r in REPOS.values()))
+    d_mandat, d_fsp, start = team_speed()
     theses = [
         ('Спрос создают новые обязанности',
          'Застройщики многоквартирных домов обязаны вести информационную модель. Банки работают '
@@ -411,9 +430,10 @@ def build_index():
          ['aerobim', 'mandat', 'synaps-programplan']),
     ]
     meth_html = []
-    for h, t, links in method:
+    for i, (h, t, links) in enumerate(method, 1):
         ls = ', '.join(link_project(s) for s in links)
-        meth_html.append(f'<li><h3>{ty(h)}</h3><p>{ty(t)}</p><p class="small muted">Где посмотреть: {ls}</p></li>')
+        meth_html.append(f'<li><span class="gn" aria-hidden="true">{i:02d}</span><h3>{ty(h)}</h3><p>{ty(t)}</p>'
+                         f'<p class="small muted">Где посмотреть: {ls}</p></li>')
 
     port = []
     for vkey, vname, vdesc in VERTICALS:
@@ -432,36 +452,38 @@ def build_index():
 
     tl = json.dumps(timeline_data(), ensure_ascii=False, separators=(',', ':'))
     mail = CONTACT['email']
+    cx_cta = (f'<p class="cx-cta"><a href="cards.html">'
+              f'{ty("Карточки: суть каждой разработки в схеме и шаги работы по одному")}</a></p>')
     kontur_note = (ty('Для надзорных органов есть «') + link_project('kontur')
                    + ty('»: он сверяет документацию трёх стадий по 132 параметрам.'))
     body = f'''
-<section class="hero"><div class="wrap">
+<section class="hero"><div class="aura" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap">
 <p class="eyebrow">Инвесторам и заказчикам</p>
-<h1>{ty('Проверяемый ИИ для стройки, банков и промышленности')}</h1>
+<h1>{tya('*Проверяемый* ИИ для стройки, банков и промышленности')}</h1>
 <p class="lead">{ty(f'Команда «{BRAND}» автоматизирует ручные проверки и планирование: сверку проекта перед экспертизой, проверку полномочий в банке, планы производства и ремонтов. Решение остаётся за человеком, а каждую цифру на сайте можно проверить по источнику.')}</p>
-<ul class="actions"><li><a href="#construction">{ty('Стройка: AeroBIM и OpenRebar')}</a></li><li><a href="cards.html">{ty(f'Все {N_DEV} в карточках')}</a></li><li><a href="#pilots">Условия пилотов</a></li><li><a href="mailto:{mail}">Написать команде</a></li></ul>
+<ul class="actions"><li><a href="presentation.html">Смотреть презентацию</a></li><li><a href="#construction">{ty('Стройка: AeroBIM и OpenRebar')}</a></li><li><a href="cards.html">{ty(f'Все {N_DEV} в карточках')}</a></li><li><a href="mailto:{mail}">Написать команде</a></li></ul>
 {fig_list(hero_figs, 'figs big')}
 </div></section>
 
-<section id="effects"><div class="wrap">
-<div class="section-head"><h2>Что получает заказчик</h2><p>{ty('Эффект в рублях, днях и находках. Под каждой цифрой указано, на чём она основана.')}</p></div>
+<section id="effects" data-rail="Эффект"><div class="wrap">
+{sec_head('Эффект', 'Что получает *заказчик*', 'Эффект в рублях, днях и находках. Под каждой цифрой указано, на чём она основана.')}
 <ul class="gains">{''.join(gains)}</ul>
 </div></section>
 
-<section id="construction"><div class="wrap">
-<div class="section-head"><h2>{ty('Стройка: от расчёта до экспертизы')}</h2><p>{ty('Два продукта закрывают путь, на котором теряются недели. OpenRebar превращает расчёт в раскладку плиты, AeroBIM сверяет весь комплект перед экспертизой.')}</p></div>
+<section id="construction" data-rail="Стройка"><div class="wrap">
+{sec_head('Флагман', 'Стройка: от расчёта *до экспертизы*', 'Два продукта закрывают путь, на котором теряются недели. OpenRebar превращает расчёт в раскладку плиты, AeroBIM сверяет весь комплект перед экспертизой.')}
 {deep.chain(None, 'projects/')}
 <div class="prods">{''.join(prods)}</div>
 <p class="small muted">{kontur_note}</p>
 </div></section>
 
-<section id="thesis"><div class="wrap">
-<div class="section-head"><h2>Почему это интересно инвестору</h2></div>
+<section id="thesis" data-rail="Инвестору"><div class="wrap">
+{sec_head('Инвестору', 'Почему это *интересно* инвестору')}
 <div class="theses">{''.join(th_html)}</div>
 </div></section>
 
-<section id="traction"><div class="wrap">
-<div class="section-head"><h2>{ty('Где разработки уже показаны')}</h2><p>{ty('Конкурсы, хакатоны и запросы заказчиков, под которые сделаны разработки.')}</p></div>
+<section id="traction" data-rail="Где показаны"><div class="wrap">
+{sec_head('Площадки', 'Где разработки *уже показаны*', 'Конкурсы, хакатоны и запросы заказчиков, под которые сделаны разработки.')}
 <div class="table-wrap"><table class="stack traction">
 <thead><tr><th scope="col">Площадка или заказчик</th><th scope="col">Что было</th><th scope="col">Разработки</th></tr></thead>
 <tbody>
@@ -469,13 +491,13 @@ def build_index():
 </tbody></table></div>
 </div></section>
 
-<section id="method"><div class="wrap">
-<div class="section-head"><h2>Почему результатам можно доверять</h2><p>{ty('Четыре правила, на которых построены ключевые продукты.')}</p></div>
+<section id="method" data-rail="Доверие"><div class="wrap">
+{sec_head('Доверие', 'Почему результатам *можно доверять*', 'Четыре правила, на которых построены ключевые продукты.')}
 <ul class="method">{''.join(meth_html)}</ul>
 </div></section>
 
-<section id="portfolio"><div class="wrap">
-<div class="section-head"><h2>{ty(f'Все {N_DEV} по отраслям')}</h2><p>{ty('У каждой разработки своя страница: эффект для заказчика, как она работает, что проверено и какой следующий шаг.')}</p><p class="cx-cta"><a href="cards.html">{ty('Карточки: суть каждой разработки в схеме и шаги работы по одному')}</a></p></div>
+<section id="portfolio" data-rail="Портфель"><div class="wrap">
+{sec_head('Портфель', f'Все {N_DEV} *по отраслям*', 'У каждой разработки своя страница: эффект для заказчика, как она работает, что проверено и какой следующий шаг.', cx_cta)}
 <figure class="chart">
 <div class="chart-title">Портфель на шкале времени</div>
 <div class="tl" id="timeline" aria-describedby="tl-cap"><noscript><p class="muted">{ty('Шкала времени рисуется скриптом. Все разработки перечислены ниже.')}</p></noscript></div>
@@ -485,18 +507,18 @@ def build_index():
 {''.join(port)}
 </div></section>
 
-<section id="pilots"><div class="wrap">
-<div class="section-head"><h2>С чего начать</h2><p>{ty('Условия пилотов уже описаны. Форму участия — пилот, грант или инвестиции в отдельную линейку — обсуждаем лично.')}</p></div>
+<section id="pilots" data-rail="Пилоты"><div class="wrap">
+{sec_head('Пилоты', 'С чего *начать*', 'Условия пилотов уже описаны. Форму участия — пилот, грант или инвестиции в отдельную линейку — обсуждаем лично.')}
 <ul class="offer">{offer_html}</ul>
 </div></section>
 
-<section id="team"><div class="wrap">
-<div class="section-head"><h2>{ty(f'Команда «{BRAND}»')}</h2><p>{ty('Два инженера: один отвечает за архитектуру и правила, другой — за измерения и приёмку.')}</p></div>
+<section id="team" data-rail="Команда"><div class="wrap">
+{sec_head('Команда', f'Команда *«{BRAND}»*', 'Два инженера: один отвечает за архитектуру и правила, другой — за измерения и приёмку.')}
 <div class="team">{team_html}</div>
 </div></section>
 
-<section id="contact"><div class="wrap">
-<div class="section-head"><h2>Контакты</h2><p>{ty('Напишите, какой продукт вам интересен, — пришлём презентацию и условия пилота.')}</p></div>
+<section id="contact" data-rail="Контакты"><div class="wrap">
+{sec_head('Контакты', 'Напишите *команде*', 'Расскажите, какой продукт вам интересен, — пришлём его подробную презентацию и условия пилота.')}
 <p class="contact-line"><a href="mailto:{mail}">{mail}</a></p>
 <p>{ty(CONTACT['name'])} · <a href="{CONTACT['github']}">github.com/{OWNER}</a></p>
 </div></section>
@@ -798,7 +820,7 @@ def build_cards():
 <div class="wrap">
 <p class="crumbs"><a href="index.html">Портфель</a></p>
 <header class="p-head cx-head">
-<h1>Карточки разработок</h1>
+<h1>{tya('Карточки *разработок*')}</h1>
 <p class="lead">{ty(lead)}</p>
 </header>
 <div class="cx-tools">
@@ -815,6 +837,246 @@ def build_cards():
                 desc=f'{n} разработок команды «{BRAND}» в карточках: суть в схеме, задача и результат, '
                      'шаги работы и следующий шаг.',
                 body=body, depth=0, head_extra='\n<script src="assets/cards.js" defer></script>')
+
+
+# ---------------------------------------------------------------- презентация
+# Слайды 16:9 из тех же сверенных данных, что и главная. На широком экране
+# их листают клавишами, точками справа и колесом, на телефоне они идут лентой,
+# печать даёт PDF по слайду на страницу. Оформление — в deck.css, листание — в deck.js.
+STAGE_MQ = '(min-width: 1024px) and (min-height: 640px)'
+
+
+def d_links(slugs):
+    return ', '.join(f'<a href="projects/{s}.html">{ty(BY_SLUG[s]["name"])}</a>' for s in slugs)
+
+
+def d_src(items, lead='Источники'):
+    links = ' · '.join(f'<a href="{esc(u)}">{ty(t)}</a>' for t, u in items)
+    return f'<p class="s-src">{lead}: {links}</p>'
+
+
+def d_head(eyebrow, title, lead='', icon=None):
+    ic = ill.icon(icon) if icon else ''
+    ld = f'<p class="s-lead">{ty(lead)}</p>' if lead else ''
+    return f'<div class="s-head"><p class="s-eyebrow">{ic}<span>{ty(eyebrow)}</span></p><h2>{tya(title)}</h2>{ld}</div>'
+
+
+def d_ui(n, rail):
+    """Шапка сцены, полоса прогресса, точки слайдов и клавиши листания."""
+    keys = ('<div class="deck-keys">'
+            '<button type="button" data-deck="prev" aria-label="Предыдущий слайд"><kbd>←</kbd></button>'
+            '<button type="button" data-deck="next" aria-label="Следующий слайд"><kbd>→</kbd></button>'
+            '<span>листать</span><span class="deck-dot" aria-hidden="true">·</span>'
+            '<button type="button" data-deck="full" aria-label="Во весь экран"><kbd>F</kbd></button>'
+            '<span data-deck-full-label>весь экран</span></div>')
+    top = (f'<div class="deck-top"><a class="deck-brand" href="index.html"><b>{BRAND}</b>'
+           '<span> · презентация</span></a>'
+           '<div class="deck-links"><a href="index.html">Сайт</a><a href="cards.html">Карточки</a>'
+           '<button type="button" data-deck="grid" aria-pressed="false">Все слайды</button>'
+           '<button type="button" data-deck="print">PDF</button></div>'
+           f'<p class="deck-count" aria-hidden="true"><span data-deck-n>1</span> / {n}</p></div>')
+    return (f'<div class="deck-ui" hidden><div class="deck-aura" aria-hidden="true"><i></i><i></i><i></i></div>'
+            f'{top}<div class="deck-pg" aria-hidden="true"><i></i></div>'
+            f'<nav class="deck-rail" aria-label="Слайды">{rail}</nav>{keys}</div>')
+
+
+def build_deck():
+    slides = []
+
+    def add(sid, title, head, body, v=None, cls='', foot=''):
+        slides.append(dict(sid=sid, title=title, head=head, body=body, v=v, cls=cls, foot=foot))
+
+    # 1. обложка
+    tiles = ''.join(f'<span data-v="{v}">{ill.icon("v-" + v)}</span>' for v, _, _ in VERTICALS if v != 'other')
+    hm = [(str(AGG['repos']), plural(AGG['repos'], 'разработка', 'разработки', 'разработок')),
+          (str(AGG['verticals']), 'отраслей'),
+          (NB.join(approx_mln(AGG['loc'])), 'строк кода'),
+          (NB.join(approx_k(AGG['tests'])), 'автотестов')]
+    hm_html = ''.join(f'<li><b>{ty(v)}</b><span>{ty(t)}</span></li>' for v, t in hm)
+    lead1 = ('Программы берут на себя ручные проверки и планирование. Решение остаётся за человеком, '
+             'а каждую цифру можно проверить по источнику.')
+    add('cover', 'Обложка', f'<p class="s-mark">{BRAND}</p>',
+        f'<div class="s-cover-text"><p class="s-eyebrow"><span>{ty("Презентация для инвесторов и заказчиков")}</span></p>'
+        f'<h1>{tya("*Проверяемый* ИИ для стройки, банков и промышленности")}</h1>'
+        f'<p class="s-lead">{ty(lead1)}</p><ul class="s-hm">{hm_html}</ul></div>'
+        f'<div class="s-tiles" aria-hidden="true">{tiles}</div>',
+        cls='s-dark s-cover',
+        foot=f'<p class="s-src">{ty(f"Данные на {AS_OF} года")} · <a href="index.html">konkovdv.github.io/demo</a></p>')
+
+    # 2. проблема
+    items = []
+    for v, lab, num_, what, how, basis in deck.PROBLEM:
+        items.append(f'<li data-v="{v}"><p class="s-tag">{ill.icon("v-" + v)}<span>{ty(lab)}</span></p>'
+                     f'<p class="s-num">{ty(num_)}</p><p class="s-what">{ty(what)}</p>'
+                     f'<p class="s-how">{ty(how)}</p><p class="s-basis">{ty(basis)}</p></li>')
+    add('problem', 'Проблема', d_head('Проблема', 'Ручные проверки стоят заказчику *недель и денег*'),
+        f'<ul class="s-cols s-stagger">{"".join(items)}</ul>', foot=d_src(deck.PROBLEM_SRC))
+
+    # 3. подход
+    pipe = ''.join(f'<li>{ill.icon(ic)}<span>{ty(t)}</span></li>' for ic, t in deck.PIPE)
+    princ = ''.join(f'<li><span class="s-gn" aria-hidden="true">{i:02d}</span><h3>{ty(h)}</h3><p>{ty(t)}</p>'
+                    f'<p class="s-where">Где посмотреть: {d_links(ls)}</p></li>'
+                    for i, (h, t, ls) in enumerate(deck.APPROACH, 1))
+    add('approach', 'Подход', d_head('Подход', 'Программа готовит решение с доказательствами, *человек его принимает*'),
+        f'<ol class="s-pipe s-stagger" aria-label="Путь от данных к решению">{pipe}</ol>'
+        f'<ul class="s-princ s-stagger">{princ}</ul>')
+
+    # 4. стройка
+    steps = []
+    for ic, slug, name, text, fig in deck.CHAIN:
+        nm = f'<a href="projects/{slug}.html">{ty(name)}</a>' if slug else ty(name)
+        chip = f'<p class="s-chip"><b>{ty(fig[0])}</b><span>{ty(fig[1])}</span></p>' if fig else ''
+        cl = ' class="is-prod"' if slug else ''
+        steps.append(f'<li{cl}><span class="s-node">{ill.icon(ic)}</span><div><h3>{nm}</h3><p>{ty(text)}</p>{chip}</div></li>')
+    kontur = (ty('Для надзора есть «') + link_project('kontur')
+              + ty('»: он сверяет документацию трёх стадий по 132 параметрам.'))
+    add('construction', 'Стройка', d_head('Стройка и надзор', 'Расхождения в проекте находятся *до экспертизы*',
+                                         icon='v-construction'),
+        f'<div class="s-con"><div class="s-con-main"><ol class="s-chain s-stagger">{"".join(steps)}</ol>'
+        f'<p class="s-note">{kontur}</p></div><div class="s-con-side">'
+        f'<figure class="s-art"><div class="ill">{ill.svg("aerobim-tile")}</div>'
+        f'<figcaption>{ty(deck.CONSTRUCTION_ART)}</figcaption></figure>'
+        f'<p class="s-pilot">{ty(deck.CONSTRUCTION_PILOT)}</p></div></div>',
+        v='construction', foot=d_src(deck.CONSTRUCTION_SRC))
+
+    # 5. банки
+    cols = []
+    for slug, text, figs, basis in deck.BANKS:
+        fl = ''.join(f'<li><span class="s-num">{ty(v)}</span><span>{ty(t)}</span></li>' for v, t in figs)
+        cols.append(f'<article class="s-prod"><h3><a href="projects/{slug}.html">{ty(BY_SLUG[slug]["name"])}</a></h3>'
+                    f'<p>{ty(text)}</p><ul class="s-figs">{fl}</ul><p class="s-basis">{ty(basis)}</p></article>')
+    add('banks', 'Банки', d_head('Банки', 'Проверка полномочий дешевле, *прибыль от лимита выше*', icon='v-finance'),
+        f'<div class="s-duo s-stagger">{"".join(cols)}</div>', v='finance', foot=d_src(deck.BANKS_SRC))
+
+    # 6. планирование
+    rows = ''.join(f'<li><a href="projects/{sl}.html">{ty(BY_SLUG[sl]["name"])}</a><span class="s-dom">{ty(dom)}</span>'
+                   f'<span class="s-eff">{ty(BY_SLUG[sl]["effect"][0][0])}</span></li>' for sl, dom in deck.PLATFORM)
+    core_txt = ty('Каждый график проверяет независимый контролёр, повторный запуск даёт тот же график.')
+    add('planning', 'Планирование', d_head('Планирование производства и сетей',
+                                           'Одно ядро планирования, *пять отраслевых продуктов*', icon='v-planning'),
+        f'<div class="s-plat"><div class="s-core"><p class="s-tag">Ядро</p>'
+        f'<h3><a href="projects/synaps.html">SynAPS</a></h3><p class="s-num">{ty(deck.PLATFORM_CORE[0])}</p>'
+        f'<p>{ty(deck.PLATFORM_CORE[1])}</p><p class="s-how">{core_txt}</p></div>'
+        f'<ul class="s-prods s-stagger">{rows}</ul></div><p class="s-note">{ty(deck.PLATFORM_NOTE)}</p>',
+        v='planning', foot=d_src(deck.PLATFORM_SRC))
+
+    # 7. эффект
+    tiles7 = []
+    for slug, value, what, how, basis in GAINS:
+        pp = BY_SLUG[slug]
+        tiles7.append(f'<li data-v="{pp["vertical"]}"><span class="s-num">{ty(value)}</span>'
+                      f'<span class="s-what">{ty(what)}</span>'
+                      f'<span class="s-by"><a href="projects/{slug}.html">{ty(pp["name"])}</a> · {ty(basis)}</span></li>')
+    note7 = ty('Под каждой цифрой — на чём она основана. Ссылка на источник — на странице продукта.')
+    add('effect', 'Эффект', d_head('Что получает заказчик', 'Эффект в рублях, *днях и находках*'),
+        f'<ul class="s-gains s-stagger">{"".join(tiles7)}</ul>', foot=f'<p class="s-src">{note7}</p>')
+
+    # 8. почему сейчас
+    rows8 = ''.join(f'<li><span class="s-date">{ty(d)}</span><span class="s-text">{ty(t)}</span>'
+                    f'<span class="s-for">{d_links(ls)}</span></li>' for d, t, ls in deck.WHY_NOW)
+    add('why-now', 'Почему сейчас', d_head('Почему сейчас', 'Спрос создают *новые обязанности*',
+                                           'За каждой обязанностью стоит ручная проверка, и продукт берёт её на себя.'),
+        f'<ol class="s-when s-stagger">{rows8}</ol>', foot=d_src(deck.WHY_NOW_SRC))
+
+    # 9. рынок
+    rows9 = ''.join(f'<tr data-v="{BY_SLUG[sl]["vertical"]}"><th scope="row"><a href="projects/{sl}.html">'
+                    f'{ty(BY_SLUG[sl]["name"])}</a></th><td>{ty(b)}</td><td>{ty(a)}</td><td>{ty(c)}</td></tr>'
+                    for sl, b, a, c in deck.MARKET)
+    figs9 = ''.join(f'<li><span class="s-num">{ty(v)}</span><span>{ty(t)}</span></li>' for v, t in deck.MARKET_FIGS)
+    add('market', 'Рынок', d_head('Рынок и модель дохода', 'Покупатель понятен, *цены пилотов названы*'),
+        f'<table class="s-table"><thead><tr><th scope="col">Продукт</th><th scope="col">Покупатель</th>'
+        f'<th scope="col">Вход</th><th scope="col">Дальше</th></tr></thead><tbody>{rows9}</tbody></table>'
+        f'<div class="s-mkt"><p class="s-sub">{ty("Рынок для AeroBIM")}</p><ul class="s-figs s-figs3">{figs9}</ul></div>'
+        f'<p class="s-note">{ty(deck.MARKET_NOTE)}</p>', foot=d_src(deck.MARKET_SRC))
+
+    # 10. где показаны
+    items10 = ''.join(f'<li><b>{ty(w)}</b><span>{ty(t)} · <span class="s-for">{d_links(ss)}</span></span></li>'
+                      for w, t, ss in TRACTION)
+    add('traction', 'Где показаны', d_head('Площадки', 'Где разработки *уже показаны*',
+                                          'Задачи заказчиков, конкурсы и хакатоны, под которые сделаны разработки.'),
+        f'<ul class="s-trac">{items10}</ul>')
+
+    # 11. портфель и темп
+    d_mandat, d_fsp, start = team_speed()
+    speed = [(f'{d_mandat}{NB}{plural(d_mandat, "день", "дня", "дней")}', 'от первого коммита «Мандата» до MVP'),
+             (f'{d_fsp}{NB}{plural(d_fsp, "день", "дня", "дней")}', '«ФСП Талант» от первого коммита до рабочего стенда'),
+             (f'{AGG["public"]} из {AGG["repos"]}', 'разработок в открытых репозиториях')]
+    sp = ''.join(f'<li><span class="s-num">{ty(v)}</span><span>{ty(t)}</span></li>' for v, t in speed)
+    inds = []
+    for vkey, vname, _ in VERTICALS:
+        cnt = len([pp for pp in PROJECTS if pp['vertical'] == vkey])
+        if cnt:
+            inds.append(f'<li data-v="{vkey}"><i aria-hidden="true"></i><span>{ty(vname)}</span><b>{cnt}</b></li>')
+    title11 = (f'{AGG["repos"]} {plural(AGG["repos"], "разработка", "разработки", "разработок")} '
+               f'*с {MONTHS_G[start.month - 1]} {start.year} года*')
+    note11 = ty(f'Посчитано по репозиториям на {AS_OF} года. MVP «Мандата» — версия 0.5.0 в CHANGELOG.')
+    add('portfolio', 'Портфель', d_head('Портфель и темп', title11),
+        f'<div class="s-port"><div><p class="s-sub">Темп</p><ul class="s-speed s-stagger">{sp}</ul></div>'
+        f'<div><p class="s-sub">{ty("Разработки по отраслям")}</p><ul class="s-inds">{"".join(inds)}</ul></div></div>',
+        foot=f'<p class="s-src">{note11}</p>')
+
+    # 12. пилоты
+    offers = ''.join(f'<li data-v="{BY_SLUG[sl]["vertical"]}"><h3><a href="projects/{sl}.html">'
+                     f'{ty(BY_SLUG[sl]["name"])}</a></h3><p>{ty(t)}</p></li>' for sl, t in OFFERS)
+    add('pilots', 'Пилоты', d_head('С чего начать', 'Пилот на данных заказчика, *метрики подписаны заранее*'),
+        f'<ul class="s-offers s-stagger">{offers}</ul>')
+
+    # 13. команда
+    people = ''.join(
+        f'<li><span class="s-ava" aria-hidden="true">{"".join(w[0] for w in t["name"].split()[:2])}</span>'
+        f'<div><h3>{ty(t["name"])}</h3><p class="s-role">{ty(t["role"])}</p><p>{ty(t["text"])}</p></div></li>'
+        for t in TEAM)
+    add('team', 'Команда', d_head('Команда', 'Два инженера: *архитектура и правила, измерения и приёмка*'),
+        f'<ul class="s-team s-stagger">{people}</ul>')
+
+    # 14. предложение
+    lines = []
+    for vkey, lab, slugs in deck.LINES:
+        names = d_links(slugs[:1]) + ty(' и пять продуктов на ядре') if vkey == 'planning' else d_links(slugs)
+        lines.append(f'<li data-v="{vkey}"><p class="s-tag">{ill.icon("v-" + vkey)}<span>{ty(lab)}</span></p>'
+                     f'<p>{names}</p></li>')
+    mail = CONTACT['email']
+    add('contact', 'Предложение', d_head('Предложение', 'Обсудим пилот, грант или *инвестиции в отдельную линейку*',
+                                         'Напишите, какой продукт вам интересен, — пришлём его подробную презентацию '
+                                         'и условия пилота.'),
+        f'<ul class="s-lines s-stagger">{"".join(lines)}</ul>'
+        f'<div class="s-contact"><a class="s-mail" href="mailto:{mail}">{mail}</a>'
+        f'<p>{ty(CONTACT["name"])} · <a href="index.html">konkovdv.github.io/demo</a> · '
+        f'<a href="{CONTACT["github"]}">github.com/{OWNER}</a></p></div>',
+        cls='s-dark s-final')
+
+    n = len(slides)
+    out, rail = [], []
+    for i, sl in enumerate(slides, 1):
+        dv = f' data-v="{sl["v"]}"' if sl['v'] else ''
+        cl = ('slide ' + sl['cls']).strip()
+        no = '' if sl['sid'] == 'cover' else f'<p class="s-no"><b>{BRAND}</b> · {i} / {n}</p>'
+        foot = sl['foot'] or '<p></p>'
+        out.append(f'<section class="{cl}" id="{sl["sid"]}"{dv} aria-roledescription="слайд" '
+                   f'aria-label="{i} из {n}: {esc(sl["title"])}" data-title="{esc(sl["title"])}">'
+                   f'<div class="slide-in">{sl["head"]}<div class="s-body">{sl["body"]}</div>'
+                   f'<div class="s-foot">{foot}{no}</div></div></section>')
+        rail.append(f'<button type="button" data-go="{i - 1}" aria-label="{i}. {esc(sl["title"])}">'
+                    f'<i></i><span>{esc(sl["title"])}</span></button>')
+    lede = f'Презентация для инвесторов: {n} слайдов о продуктах, эффекте для заказчика и условиях пилотов.'
+    intro = (f'<div class="deck-intro wrap"><p class="crumbs"><a href="index.html">Портфель</a></p>'
+             f'<p class="deck-lede">{ty(lede)}</p>'
+             '<p class="deck-acts" data-deck-tools hidden><button type="button" data-deck="print">'
+             'Сохранить в PDF</button></p></div>')
+    deck_html = ('<div class="deck" id="deck" role="region" aria-roledescription="презентация" '
+                 'aria-label="Презентация для инвесторов">\n' + '\n'.join(out) + '\n</div>')
+    body = (intro + '\n' + deck_html + '\n' + d_ui(n, ''.join(rail))
+            + '\n<p class="vh" aria-live="polite" data-deck-live></p>\n')
+    boot = ("document.documentElement.classList.add('deck-page');"
+            f"try{{if(matchMedia('{STAGE_MQ}').matches)document.documentElement.classList.add('deck-stage')}}catch(e){{}}"
+            "addEventListener('load',function(){var r=document.documentElement;"
+            "if(!r.classList.contains('deck-js'))r.classList.remove('deck-stage')})")
+    head = (f'\n<link rel="stylesheet" href="assets/deck.css">\n<script>{boot}</script>'
+            '\n<script src="assets/deck.js" defer></script>')
+    return page(path='presentation.html', title=f'Презентация для инвесторов — {BRAND}',
+                desc=f'Команда «{BRAND}»: проблема, продукты, эффект для заказчика, рынок, пилоты и команда '
+                     f'на {n} слайдах. Каждая цифра со ссылкой на источник.',
+                body=body, depth=0, head_extra=head)
 
 
 def build_forks():
@@ -853,12 +1115,13 @@ def build_404():
     s = s.replace('href="assets/', f'href="{BASE_PATH}assets/').replace('src="assets/', f'src="{BASE_PATH}assets/')
     s = s.replace('href="index.html', f'href="{BASE_PATH}index.html').replace('href="projects/', f'href="{BASE_PATH}projects/')
     s = s.replace('href="cards.html', f'href="{BASE_PATH}cards.html')
+    s = s.replace('href="presentation.html', f'href="{BASE_PATH}presentation.html')
     s = s.replace('href="#', f'href="{BASE_PATH}index.html#').replace(f'href="{BASE_PATH}index.html#main"', 'href="#main"')
     return s
 
 
 def build_sitemap():
-    urls = ['', 'cards.html'] + [f'projects/{p["slug"]}.html' for p in PROJECTS] + ['projects/forks.html']
+    urls = ['', 'presentation.html', 'cards.html'] + [f'projects/{p["slug"]}.html' for p in PROJECTS] + ['projects/forks.html']
     items = ''.join(f'<url><loc>{SITE_URL}{u}</loc><lastmod>{AS_OF_ISO}</lastmod></url>' for u in urls)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>\n')
@@ -946,6 +1209,7 @@ def write_site(out):
         (out / 'projects' / f'{p["slug"]}.html').write_text(build_project(i, p), encoding='utf-8')
     (out / 'projects' / 'forks.html').write_text(build_forks(), encoding='utf-8')
     (out / 'cards.html').write_text(build_cards(), encoding='utf-8')
+    (out / 'presentation.html').write_text(build_deck(), encoding='utf-8')
     (out / '404.html').write_text(build_404(), encoding='utf-8')
     (out / 'sitemap.xml').write_text(build_sitemap(), encoding='utf-8')
     (out / '.nojekyll').write_text('', encoding='utf-8')

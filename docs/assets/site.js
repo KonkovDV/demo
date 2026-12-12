@@ -185,3 +185,134 @@
   else window.addEventListener('resize', schedule);
   render();
 })();
+
+/* Полоса прогресса, точки разделов, мягкое появление блоков, заголовок героя
+   по словам и блик под курсором. Идеи из проекта Right Track. Без скрипта всё
+   видно сразу, при «уменьшить движение» блоки не анимируются. */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  if (root.classList.contains('deck-page')) return;  // у презентации своя навигация
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- полоса прогресса ----------
+  var pg = document.createElement('div');
+  pg.className = 'pg';
+  pg.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(pg);
+  var queued = false;
+  function progress() {
+    queued = false;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    pg.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+  }
+  function onScroll() { if (!queued) { queued = true; requestAnimationFrame(progress); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  progress();
+
+  // ---------- точки разделов на главной ----------
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section[data-rail]'));
+  if (secs.length > 2 && 'IntersectionObserver' in window) {
+    var rail = document.createElement('nav');
+    rail.className = 'rail';
+    rail.setAttribute('aria-hidden', 'true');
+    var dots = secs.map(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.innerHTML = '<i></i><span></span>';
+      b.lastChild.textContent = s.getAttribute('data-rail');
+      b.addEventListener('click', function () { s.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
+      rail.appendChild(b);
+      return b;
+    });
+    document.body.appendChild(rail);
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var k = secs.indexOf(e.target);
+        dots.forEach(function (d, i) { d.classList.toggle('on', i === k); d.classList.toggle('past', i < k); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    secs.forEach(function (s) { io.observe(s); });
+  }
+
+  if (still || !('IntersectionObserver' in window)) return;
+
+  // ---------- заголовок героя по словам ----------
+  var kin = document.querySelector('.hero h1');
+  if (kin) {
+    var n = 0;
+    (function split(el) {
+      Array.prototype.slice.call(el.childNodes).forEach(function (node) {
+        if (node.nodeType === 1) { split(node); return; }
+        if (node.nodeType !== 3) return;
+        var frag = document.createDocumentFragment();
+        node.textContent.split(/( +)/).forEach(function (part) {
+          if (!part) return;
+          if (/^ +$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement('span'), s = document.createElement('span');
+          w.className = 'w';
+          s.textContent = part;
+          s.style.setProperty('--i', n++);
+          w.appendChild(s);
+          frag.appendChild(w);
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+    })(kin);
+    kin.classList.add('kin');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { kin.classList.add('in'); }); });
+  }
+
+  // ---------- мягкое появление блоков ----------
+  var SEL = '.section-head, .gains > li, .prod, .chain, .theses > div, .method > li, .offer > li, .team > div, ' +
+            '.vert-head, .cards > .card, .figs.big > li, .eff-list > li, .p-flow';
+  var items = Array.prototype.slice.call(document.querySelectorAll(SEL));
+  if (items.length) {
+    root.classList.add('js-rv');
+    var vh = window.innerHeight;
+    items.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < vh * .92 && r.bottom > 0 && el.closest('.hero')) return;  // первый экран героя уже виден
+      var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
+      el.style.setProperty('--d', Math.min(sib, 6) * 70 + 'ms');
+      el.classList.add('rv');
+    });
+    var shown = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target;
+        shown.unobserve(el);
+        el.classList.add('in');
+        setTimeout(function () { el.classList.remove('rv', 'in'); el.style.removeProperty('--d'); }, 1400);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    items.forEach(function (el) { if (el.classList.contains('rv')) shown.observe(el); });
+    // резкая прокрутка или переход по якорю: всё, что уже выше экрана, показываем сразу
+    window.addEventListener('scroll', function () {
+      items.forEach(function (el) {
+        if (el.classList.contains('rv') && !el.classList.contains('in') && el.getBoundingClientRect().bottom < 0) {
+          el.classList.add('in');
+        }
+      });
+    }, { passive: true });
+  }
+
+  // ---------- блик под курсором ----------
+  var spotRaf = 0, spotEv = null;
+  document.addEventListener('pointermove', function (ev) {
+    if (ev.pointerType !== 'mouse') return;
+    spotEv = ev;
+    if (spotRaf) return;
+    spotRaf = requestAnimationFrame(function () {
+      spotRaf = 0;
+      var t = spotEv.target && spotEv.target.closest ? spotEv.target.closest('.card, .prod') : null;
+      if (!t) return;
+      var r = t.getBoundingClientRect();
+      t.style.setProperty('--mx', (spotEv.clientX - r.left) + 'px');
+      t.style.setProperty('--my', (spotEv.clientY - r.top) + 'px');
+    });
+  }, { passive: true });
+})();
