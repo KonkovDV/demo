@@ -177,4 +177,26 @@
       done('Ссылка в адресной строке');
     }
   });
+
+  // ---- карточка из адреса. Карточки за краем экрана браузер верстает по мере прокрутки,
+  // а до того считает их высоту примерной (content-visibility в site.css). Поэтому после
+  // загрузки встаём на карточку ещё раз, пока соседние не перестанут её сдвигать.
+  function toHash() {
+    var el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el || !el.classList.contains('cx')) return;
+    var tries = 0;
+    (function fix() {
+      root.style.scrollBehavior = 'auto';
+      el.scrollIntoView(true);
+      root.style.scrollBehavior = '';
+      var want = el.getBoundingClientRect().top;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (++tries < 5 && Math.abs(el.getBoundingClientRect().top - want) > 1) fix();
+        });
+      });
+    })();
+  }
+  if (document.readyState === 'complete') toHash(); else addEventListener('load', toHash);
+  addEventListener('hashchange', toHash);
 })();

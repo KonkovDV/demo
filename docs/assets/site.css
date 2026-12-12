@@ -823,6 +823,12 @@ html:not(.cx-js) .cx-tools { display: none; }
 }
 .cx:hover { box-shadow: var(--lift); }
 .cx:target { outline: 3px solid var(--acc); outline-offset: 3px; }
+/* карточки за краем экрана браузер не верстает, пока до них не дошла прокрутка;
+   заготовка высоты — средняя карточка, после показа браузер помнит настоящую */
+.cx { content-visibility: auto; contain-intrinsic-block-size: auto 720px; }
+.cx-brief .cx { contain-intrinsic-block-size: auto 620px; }
+@media (max-width: 600px) { .cx { contain-intrinsic-block-size: auto 1060px; } }
+@media print { .cx { content-visibility: visible; } }
 .cx-hero {
   display: grid; gap: .6rem; padding: 1.35rem 1.5rem 1.3rem; color: var(--hero-ink);
   background-color: var(--hero-bg);
