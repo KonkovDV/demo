@@ -243,7 +243,7 @@
   // ---------- заголовок героя по словам ----------
   var kin = document.querySelector('.hero h1');
   if (kin) {
-    var n = 0;
+    var n = 0, plain = kin.innerHTML;
     (function split(el) {
       Array.prototype.slice.call(el.childNodes).forEach(function (node) {
         if (node.nodeType === 1) { split(node); return; }
@@ -264,6 +264,8 @@
     })(kin);
     kin.classList.add('kin');
     requestAnimationFrame(function () { requestAnimationFrame(function () { kin.classList.add('in'); }); });
+    // после появления заголовок снова обычный текст: так он чисто копируется и печатается
+    setTimeout(function () { kin.classList.remove('kin', 'in'); kin.innerHTML = plain; }, 1300 + n * 45);
   }
 
   // ---------- мягкое появление блоков ----------

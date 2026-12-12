@@ -299,10 +299,18 @@ section.slide:first-of-type { border-top: 0; }
 .deck-intro .crumbs { margin-bottom: .6rem; }
 .deck-lede { max-width: 46rem; margin: 0; color: var(--ink-2); }
 .deck-acts { margin: .9rem 0 0; }
-.deck-acts button {
-  min-height: 2.6rem; padding: .45rem 1.1rem; border: 0; border-radius: 999px; cursor: pointer;
-  background: var(--btn-grad); color: var(--btn-ink); box-shadow: var(--btn-shadow); font: inherit; font-weight: 700;
+.deck-dl {
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 2.6rem; padding: .45rem 1.15rem; border-radius: 999px;
+  background: var(--btn-grad); color: var(--btn-ink); box-shadow: var(--btn-shadow); font-weight: 700; text-decoration: none;
 }
+.deck-dl::before {
+  content: ''; width: .95rem; height: .95rem; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M5 21h14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M5 21h14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.deck-dl:hover { color: var(--btn-ink); filter: brightness(1.06); }
+.deck-dl:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (forced-colors: active) { .deck-dl { border: 1px solid LinkText; } .deck-dl::before { background: LinkText; } }
 
 /* ---------- сцена: один слайд на экране ---------- */
 .deck-ui, .slide-pick { display: none; }
@@ -435,6 +443,40 @@ section.slide:first-of-type { border-top: 0; }
 @keyframes deck-rise { from { opacity: 0; transform: translateY(1.6cqw) scale(.985); filter: blur(.5cqw); } }
 @keyframes deck-pop { from { opacity: 0; transform: scale(.55) rotate(-10deg); } }
 .slide ::selection { background: #5cc4cc; color: #0d0b09; }
+
+/* ---------- старый браузер без единиц контейнера (Safari до 16):
+   лента слайдов с размерами в rem, высота растёт по содержимому ---------- */
+@supports not (width: 1cqw) {
+  .slide {
+    --t-hero: 2.8rem; --t-xl: 1.9rem; --t-num: 2.1rem; --t-l: 1.22rem; --t-m: 1.05rem; --t-s: .95rem; --t-xs: .84rem;
+    --pad-x: 2.6rem; --pad-t: 2.2rem; --pad-b: 1.5rem;
+    --g1: .5rem; --g2: 1rem; --g3: 1.6rem; --rad: 16px;
+    aspect-ratio: auto; min-height: calc(min(1180px, 100vw - 2.5rem) * 9 / 16);
+  }
+  .s-glass, .s-prod, .s-gains li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li { box-shadow: var(--glass-edge); }
+  .s-prod, .s-gains li, .s-lines li, .s-core { box-shadow: var(--glass-edge), inset 0 3px 0 var(--acc); }
+  .s-offers li { gap: .3rem; box-shadow: var(--glass-edge), inset 3px 0 0 var(--acc); }
+  .s-eyebrow::before { width: 1.6rem; }
+  .s-hm li { gap: .2rem; }
+  .s-tiles { gap: .7rem; }
+  .s-tiles span { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 10px 22px -10px rgba(0, 0, 0, .7); }
+  .s-tiles span:nth-child(even) { translate: 0 .7rem; }
+  .s-cols .s-num { margin: var(--g1) 0 .25rem; }
+  .s-pipe li + li::before { border-top: 2px solid var(--data); border-right: 2px solid var(--data); }
+  .s-gn { margin-bottom: .25rem; font-size: 3rem; -webkit-text-stroke: 1px rgba(92, 196, 204, .75); }
+  .s-node { width: 2.6rem; height: 2.6rem; box-shadow: inset 0 0 0 2px var(--rule-strong); }
+  .s-chain li.is-prod .s-node { box-shadow: 0 0 14px -3px var(--acc); }
+  .s-chain li + li::before { left: 1.3rem; width: 2px; bottom: calc(100% - 2px); height: calc(var(--g2) + 4px); }
+  .s-chip { padding: .45rem .7rem; border-radius: 10px; }
+  .s-art .ill svg { max-height: 17rem; }
+  .s-figs li { gap: .3rem; }
+  .s-prods li { gap: .2rem var(--g2); }
+  .s-trac li { gap: .1rem; }
+  .s-speed li { gap: .25rem; }
+  .s-inds li { padding: .6rem 0; }
+  .s-ava { width: 4.8rem; height: 4.8rem; }
+  .s-role { margin: .2rem 0 var(--g2) !important; }
+}
 
 /* ---------- телефон, планшет и узкое окно: слайды в колонку ---------- */
 @media screen and (max-width: 1023px) {

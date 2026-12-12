@@ -2,12 +2,14 @@
 
     python3 tools/build.py                  # собрать сайт в docs/
     python3 tools/build.py --check <клоны>  # и сверить ссылки на файлы репозиториев
+    node tools/shots.js                     # пересобрать PDF презентации и обложки ссылок
 
 Тексты лежат в content.py, projects_a.py, projects_b.py и deep.py, метрики
 репозиториев — в data/repos.json (их пересчитывает tools/metrics.py),
 иллюстрации из макета Figma — в art/ (их встраивает tools/ill.py).
 Результат — статический сайт в docs/, его публикует GitHub Pages.
 """
+import hashlib
 import json
 import re
 import subprocess
@@ -124,6 +126,15 @@ OG_PAGES = {
     'aerobim': ('og-aerobim.png', 'AeroBIM: модель и чертёж КЖ-12 расходятся в защитном слое, 30 и 40 мм'),
     'openrebar': ('og-openrebar.png', 'OpenRebar: изометрия плиты с раскладкой 26 стержней'),
 }
+OG_DECK = ('og-presentation.png', f'{BRAND}: презентация для инвесторов. Проверяемый ИИ для стройки, банков и промышленности')
+
+# Готовый PDF презентации и обложки ссылок снимает tools/shots.js (Node.js и Playwright).
+# В data/shots.json записан отпечаток слайдов, с которых они сняты: если слайды
+# поменялись, а снимки нет, сборка остановится и попросит их пересобрать.
+PDF_FILE = 'kod-budushchego.pdf'
+PDF_NAME = f'{BRAND} — презентация для инвесторов.pdf'
+SHOTS = ROOT / 'data' / 'shots.json'
+DECK_FP = {}
 
 HEADER_LINKS = [('effects', 'Эффект'), ('construction', 'Стройка'), ('portfolio', 'Портфель'),
                 ('cards.html', 'Карточки'), ('pilots', 'Пилоты'), ('team', 'Команда'), ('contact', 'Контакты'),
@@ -145,6 +156,11 @@ def page(*, path, title, desc, body, depth, head_extra='', og=None):
     nav = ' '.join(nav_link(a, t) for a, t in HEADER_LINKS)
     foot = ty(f'Данные на {AS_OF} года. Коммиты, строки кода и автотесты посчитаны по репозиториям, '
               'цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.')
+    # Шрифты первого экрана грузятся сразу, без мигания запасного шрифта.
+    # Курсив Playfair нужен только страницам с акцентами в заголовках.
+    fonts = ['manrope-cyr', 'manrope-lat'] + (['playfair-i-cyr'] if 'class="acc"' in body else [])
+    preload = ''.join(f'<link rel="preload" href="{pre}assets/fonts/{f}.woff2" as="font" '
+                      'type="font/woff2" crossorigin>\n' for f in fonts)
     return f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -168,7 +184,7 @@ def page(*, path, title, desc, body, depth, head_extra='', og=None):
 <meta name="theme-color" content="#1c1512" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{pre}assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{pre}assets/apple-touch-icon.png">
-<link rel="stylesheet" href="{pre}assets/fonts.css">
+{preload}<link rel="stylesheet" href="{pre}assets/fonts.css">
 <link rel="stylesheet" href="{pre}assets/site.css">
 <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>{head_extra}
 </head>
@@ -861,7 +877,7 @@ def d_head(eyebrow, title, lead='', icon=None):
     return f'<div class="s-head"><p class="s-eyebrow">{ic}<span>{ty(eyebrow)}</span></p><h2>{tya(title)}</h2>{ld}</div>'
 
 
-def d_ui(n, rail):
+def d_ui(n, rail, pdf):
     """Шапка сцены, полоса прогресса, точки слайдов и клавиши листания."""
     keys = ('<div class="deck-keys">'
             '<button type="button" data-deck="prev" aria-label="Предыдущий слайд"><kbd>←</kbd></button>'
@@ -873,7 +889,7 @@ def d_ui(n, rail):
            '<span> · презентация</span></a>'
            '<div class="deck-links"><a href="index.html">Сайт</a><a href="cards.html">Карточки</a>'
            '<button type="button" data-deck="grid" aria-pressed="false">Все слайды</button>'
-           '<button type="button" data-deck="print">PDF</button></div>'
+           f'{pdf}</div>'
            f'<p class="deck-count" aria-hidden="true"><span data-deck-n>1</span> / {n}</p></div>')
     return (f'<div class="deck-ui" hidden><div class="deck-aura" aria-hidden="true"><i></i><i></i><i></i></div>'
             f'{top}<div class="deck-pg" aria-hidden="true"><i></i></div>'
@@ -1058,17 +1074,24 @@ def build_deck():
                    f'<div class="s-foot">{foot}{no}</div></div></section>')
         rail.append(f'<button type="button" data-go="{i - 1}" aria-label="{i}. {esc(sl["title"])}">'
                     f'<i></i><span>{esc(sl["title"])}</span></button>')
+    deck_html = ('<div class="deck" id="deck" role="region" aria-roledescription="презентация" '
+                 'aria-label="Презентация для инвесторов">\n' + '\n'.join(out) + '\n</div>')
+    # отпечаток слайдов: им помечена ссылка на PDF, его же сверяет check_shots
+    look = ''.join((DOCS / 'assets' / f).read_text(encoding='utf-8') for f in ('deck.css', 'fonts.css'))
+    fp = DECK_FP['fp'] = hashlib.sha256((deck_html + look).encode('utf-8')).hexdigest()[:12]
+    pdf = DOCS / 'assets' / PDF_FILE
+    size = f', {pdf.stat().st_size / 1048576:.1f}'.replace('.', ',') + NB + 'МБ' if pdf.exists() else ''
+    href = f'assets/{PDF_FILE}?v={fp}'
+    dl = f'href="{href}" download="{esc(PDF_NAME)}" type="application/pdf" data-deck-pdf'
     lede = f'Презентация для инвесторов: {n} слайдов о продуктах, эффекте для заказчика и условиях пилотов.'
     intro = (f'<div class="deck-intro wrap"><p class="crumbs"><a href="index.html">Портфель</a></p>'
              f'<p class="deck-lede">{ty(lede)}</p>'
-             '<p class="deck-acts" data-deck-tools hidden><button type="button" data-deck="print">'
-             'Сохранить в PDF</button></p></div>')
-    deck_html = ('<div class="deck" id="deck" role="region" aria-roledescription="презентация" '
-                 'aria-label="Презентация для инвесторов">\n' + '\n'.join(out) + '\n</div>')
-    body = (intro + '\n' + deck_html + '\n' + d_ui(n, ''.join(rail))
+             f'<p class="deck-acts"><a class="deck-dl" {dl}>Скачать PDF{size}</a></p></div>')
+    body = (intro + '\n' + deck_html + '\n' + d_ui(n, ''.join(rail), f'<a {dl}>PDF</a>')
             + '\n<p class="vh" aria-live="polite" data-deck-live></p>\n')
     boot = ("document.documentElement.classList.add('deck-page');"
-            f"try{{if(matchMedia('{STAGE_MQ}').matches)document.documentElement.classList.add('deck-stage')}}catch(e){{}}"
+            f"try{{if(CSS.supports('width','1cqw')&&matchMedia('{STAGE_MQ}').matches)"
+            "document.documentElement.classList.add('deck-stage')}catch(e){}"
             "addEventListener('load',function(){var r=document.documentElement;"
             "if(!r.classList.contains('deck-js'))r.classList.remove('deck-stage')})")
     head = (f'\n<link rel="stylesheet" href="assets/deck.css">\n<script>{boot}</script>'
@@ -1076,7 +1099,7 @@ def build_deck():
     return page(path='presentation.html', title=f'Презентация для инвесторов — {BRAND}',
                 desc=f'Команда «{BRAND}»: проблема, продукты, эффект для заказчика, рынок, пилоты и команда '
                      f'на {n} слайдах. Каждая цифра со ссылкой на источник.',
-                body=body, depth=0, head_extra=head)
+                body=body, depth=0, head_extra=head, og=OG_DECK)
 
 
 def build_forks():
@@ -1215,12 +1238,27 @@ def write_site(out):
     (out / '.nojekyll').write_text('', encoding='utf-8')
 
 
+def check_shots():
+    """PDF и обложки сняты с нынешних слайдов: отпечаток в data/shots.json совпадает."""
+    try:
+        got = json.loads(SHOTS.read_text(encoding='utf-8')).get('slides')
+    except FileNotFoundError:
+        got = None
+    if got == DECK_FP['fp'] and (DOCS / 'assets' / PDF_FILE).exists():
+        return 0
+    print('PDF презентации и обложки ссылок сняты не с этих слайдов. '
+          'Пересоберите их: node tools/shots.js', file=sys.stderr)
+    return 1
+
+
 def main():
     args = sys.argv[1:]
     out = DOCS
     write_site(out)
     print(f'страниц проектов: {len(PROJECTS)} | вывод: {out}')
-    bad = check_site(out)
+    if '--for-shots' in args:
+        return  # tools/shots.js снимет PDF и обложки, а проверки сделает сборка после них
+    bad = check_site(out) + check_shots()
     if '--check' in args:
         bad += check_repo_links(out, args[args.index('--check') + 1])
     if bad:

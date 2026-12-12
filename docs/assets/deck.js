@@ -25,13 +25,17 @@
   var fullLabel = $('[data-deck-full-label]');
   var gridBtn = $('[data-deck="grid"]');
   var mq = matchMedia('(min-width: 1024px) and (min-height: 640px)');
+  /* слайд меряет себя единицами контейнера; старый браузер без них показывает ленту */
+  var cq = false;
+  try { cq = CSS.supports('width', '1cqw'); } catch (e) {}
+  var wide = function () { return cq && mq.matches; };
   var still = matchMedia('(prefers-reduced-motion: reduce)');
   var heads = slides.map(function (s) { return s.querySelector('h1, h2'); });
+  var plain = heads.map(function (h) { return h ? h.innerHTML : ''; });
   var cur = 0, stage = false, grid = false, split = false;
 
   root.classList.add('deck-js');
   deck.tabIndex = -1;
-  $$('[data-deck-tools]').forEach(function (el) { el.hidden = false; });
 
   /* заголовок собирается по словам; неразрывные пробелы держат слова вместе */
   function splitWords() {
@@ -64,6 +68,14 @@
     if (on) splitWords();
     heads.forEach(function (h) { if (h) h.classList.toggle('kin', on); });
   }
+  /* в печать и PDF заголовки идут целиком: из слов-блоков PDF склеивает текст без пробелов */
+  function unsplit() {
+    if (!split) return;
+    split = false;
+    heads.forEach(function (h, k) { if (h) { h.classList.remove('kin'); h.innerHTML = plain[k]; } });
+  }
+  addEventListener('beforeprint', unsplit);
+  addEventListener('afterprint', function () { if (stage && !still.matches) kinetic(true); });
 
   function setOff(b, off) { if (b) b.setAttribute('aria-disabled', off ? 'true' : 'false'); }
 
@@ -231,7 +243,6 @@
     else if (a === 'next') go(cur + 1);
     else if (a === 'full') toggleFull();
     else if (a === 'grid') setGrid(!grid);
-    else if (a === 'print') { if (grid) setGrid(false); window.print(); }
   });
 
   /* клавиатура; буквы читаем по месту клавиши, чтобы работала и русская раскладка */
@@ -317,14 +328,14 @@
     if (stage && k >= 0 && k !== cur) { if (grid) setGrid(false); go(k); }
   });
 
-  function onMq() { setStage(mq.matches); }
+  function onMq() { setStage(wide()); }
   if (mq.addEventListener) mq.addEventListener('change', onMq);
   else if (mq.addListener) mq.addListener(onMq);
 
   /* старт: слайд из адреса или обложка */
   var h0 = fromHash();
   cur = h0 >= 0 ? h0 : 0;
-  stage = mq.matches;
+  stage = wide();
   root.classList.toggle('deck-stage', stage);
   if (ui) ui.hidden = !stage;
   if (stage) {
