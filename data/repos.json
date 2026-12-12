@@ -239,9 +239,9 @@
     "docs_md": 8
   },
   "Mandat": {
-    "commits": 465,
+    "commits": 472,
     "first": "2026-11-17",
-    "last": "2026-11-29",
+    "last": "2026-12-11",
     "days": {
       "2026-11-17": 1,
       "2026-11-18": 33,
@@ -252,16 +252,17 @@
       "2026-11-24": 15,
       "2026-11-25": 27,
       "2026-11-28": 187,
-      "2026-11-29": 140
+      "2026-11-29": 140,
+      "2026-12-11": 7
     },
     "loc": {
-      "Python": 60895,
-      "JavaScript": 6609,
+      "Python": 60928,
+      "JavaScript": 6608,
       "Shell": 1267,
       "PowerShell": 12
     },
-    "loc_total": 68783,
-    "tests": 1694,
+    "loc_total": 68815,
+    "tests": 1696,
     "lean_theorems": 0,
     "workflows": 7,
     "docs_md": 128
@@ -406,21 +407,22 @@
     "docs_md": 1
   },
   "Snow": {
-    "commits": 1,
+    "commits": 17,
     "first": "2026-12-11",
-    "last": "2026-12-11",
+    "last": "2026-12-12",
     "days": {
-      "2026-12-11": 1
+      "2026-12-11": 14,
+      "2026-12-12": 3
     },
     "loc": {
-      "Python": 25859,
-      "Shell": 91
+      "Python": 27673,
+      "Shell": 92
     },
-    "loc_total": 25950,
-    "tests": 698,
+    "loc_total": 27765,
+    "tests": 751,
     "lean_theorems": 0,
     "workflows": 0,
-    "docs_md": 21
+    "docs_md": 24
   },
   "Svod": {
     "commits": 8,

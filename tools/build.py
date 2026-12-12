@@ -22,8 +22,9 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 import deep  # noqa: E402
 import ill  # noqa: E402
-from content import (AS_OF, AS_OF_ISO, BASE_PATH, BRAND, CONTACT, FORK_GROUPS,  # noqa: E402
+from content import (AS_OF, AS_OF_ISO, FORKS_AS_OF, BASE_PATH, BRAND, CONTACT, FORK_GROUPS,  # noqa: E402
                      FORK_NOTE, OWNER, SITE_REPO, SITE_URL, TEAM, VERTICALS, gh)
+from cards import CARD_DEEP, CARD_FIG, CARD_TEXT  # noqa: E402
 from projects_a import PROJECTS_A  # noqa: E402
 from projects_b import PROJECTS_B  # noqa: E402
 from typo import MONTHS_G, NB, dfmt, esc, num, plural, ty  # noqa: E402
@@ -113,15 +114,21 @@ OG_PAGES = {
 }
 
 HEADER_LINKS = [('effects', 'Эффект'), ('construction', 'Стройка'), ('portfolio', 'Портфель'),
-                ('pilots', 'Пилоты'), ('team', 'Команда'), ('contact', 'Контакты')]
+                ('cards.html', 'Карточки'), ('pilots', 'Пилоты'), ('team', 'Команда'), ('contact', 'Контакты')]
 
 
 def page(*, path, title, desc, body, depth, head_extra='', og=None):
     pre = '../' * depth
     og_img, og_alt = og or OG_MAIN
-    home = f'{pre}index.html' if depth else ''
+    home = f'{pre}index.html' if depth or path not in ('', '404.html') else ''
     url = SITE_URL + path
-    nav = ' '.join(f'<a href="{home}#{a}">{t}</a>' for a, t in HEADER_LINKS)
+
+    def nav_link(a, t):
+        if a.endswith('.html'):
+            cur = ' aria-current="page"' if path == a else ''
+            return f'<a href="{pre}{a}"{cur}>{t}</a>'
+        return f'<a href="{home}#{a}">{t}</a>'
+    nav = ' '.join(nav_link(a, t) for a, t in HEADER_LINKS)
     foot = ty(f'Данные на {AS_OF} года. Коммиты, строки кода и автотесты посчитаны по репозиториям, '
               'цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.')
     return f'''<!DOCTYPE html>
@@ -286,7 +293,6 @@ TRACTION = [
     ('Московский инновационный кластер, «Техлаб Москва»', 'задачи кластера и компании A101, демо-показ',
      ['aerobim', 'openrebar']),
     ('Мосгосстройнадзор', 'задача № 10 конкурса «Лидеры цифровой трансформации 2026»', ['kontur']),
-    ('ВТБ', 'направление «Финтех без границ», полуфинал', ['mandat']),
     ('Объединённая двигателестроительная корпорация', 'запрос о сводных планах программ разработок',
      ['synaps-programplan']),
     ('Московский инновационный кластер и группа «Россети»', 'заявка в «Марафон инноваций. Энергия будущего»',
@@ -348,7 +354,9 @@ def build_index():
             f'<p class="prod-more"><a href="projects/{slug}.html">{ty("Подробно: " + more.lower())}</a></p></article>')
 
     m_mandat, m_fsp = REPOS['Mandat'], REPOS['fsp-talent']
-    d_mandat, d_fsp = ndays(m_mandat), ndays(m_fsp)
+    # MVP «Мандата» — версия 0.5.0 от 29.11.2026 в CHANGELOG.md репозитория.
+    d_mandat = (date(2026, 11, 29) - date.fromisoformat(m_mandat['first'])).days + 1
+    d_fsp = ndays(m_fsp)
     start = date.fromisoformat(min(r['first'] for r in REPOS.values()))
     theses = [
         ('Спрос создают новые обязанности',
@@ -362,8 +370,8 @@ def build_index():
          'в линейку для стройки. «Мандат» и Provable Credit — в банковскую, «Свод» и Vesta — в корпоративный ИИ.',
          ['synaps', 'aerobim', 'svod']),
         ('Команда быстро доводит идею до стенда',
-         f'«Мандат» прошёл путь от первого коммита до живого стенда за {d_mandat} '
-         f'{plural(d_mandat, "день", "дня", "дней")}, «ФСП Талант» — за {d_fsp} '
+         f'«Мандат» прошёл путь от первого коммита до MVP за {d_mandat} '
+         f'{plural(d_mandat, "день", "дня", "дней")}, «ФСП Талант» до рабочего стенда — за {d_fsp} '
          f'{plural(d_fsp, "день", "дня", "дней")}. С {MONTHS_G[start.month - 1]} {start.year} года '
          f'команда собрала {N_DEV}.',
          ['mandat', 'fsp-talent', 'synaps']),
@@ -460,7 +468,7 @@ def build_index():
 </div></section>
 
 <section id="portfolio"><div class="wrap">
-<div class="section-head"><h2>{ty(f'Все {N_DEV} по отраслям')}</h2><p>{ty('У каждой разработки своя страница: эффект для заказчика, как она работает, что проверено и какой следующий шаг.')}</p></div>
+<div class="section-head"><h2>{ty(f'Все {N_DEV} по отраслям')}</h2><p>{ty('У каждой разработки своя страница: эффект для заказчика, как она работает, что проверено и какой следующий шаг.')}</p><p class="cx-cta"><a href="cards.html">{ty('Карточки всех разработок: суть, задача и результат на одном экране')}</a></p></div>
 <figure class="chart">
 <div class="chart-title">Портфель на шкале времени</div>
 <div class="tl" id="timeline" aria-describedby="tl-cap"><noscript><p class="muted">{ty('Шкала времени рисуется скриптом. Все разработки перечислены ниже.')}</p></noscript></div>
@@ -653,6 +661,123 @@ def build_project(i, p):
                 desc=p['card'], body=body, depth=1, og=OG_PAGES.get(p['slug']))
 
 
+# ---------------------------------------------------------------- карточки
+def _q(*parts):
+    """Текст для поиска по карточке: строчные буквы, ё как е, пробелы схлопнуты."""
+    return re.sub(r'\s+', ' ', ' '.join(parts).replace('\u00a0', ' ').lower().replace('ё', 'е')).strip()
+
+
+CX_TABS = ('Суть', 'Задача и результат', 'Как работает', 'Кому и что дальше')
+
+
+def cx_card(p, vname):
+    slug = p['slug']
+    about, buyer = CARD_TEXT[slug]
+    extra = CARD_DEEP.get(slug, {})
+    problem = p.get('problem') or extra['problem']
+    nxt = p.get('next') or extra.get('next', '')
+    nxt = '' if nxt == '—' else nxt
+    if slug == 'aerobim':
+        steps = deep.AEROBIM_STEPS
+    elif slug == 'openrebar':
+        steps = deep.OPENREBAR_STEPS
+    else:
+        steps = [(None, None, t) for t in p['solution']]
+
+    fig = ''
+    if p.get('figures'):
+        v, label, src = p['figures'][CARD_FIG.get(slug, 0)]
+        val = f'{ty(v[0])}<small>{ty(v[1])}</small>' if isinstance(v, tuple) else ty(v)
+        s_ = f' <a class="fig-s" href="{esc(src)}">источник</a>' if src else ''
+        fig = f'<p class="cx-fig"><b>{val}</b><span>{ty(label)}{s_}</span></p>'
+
+    eff = ''.join(f'<li><b>{ty(h)}</b><span>{ty(b)}</span></li>' for h, _t, b in p['effect'])
+    step_li = []
+    for i, (ic, h, t) in enumerate(steps, 1):
+        mark = (f'<span class="cx-n cx-n-ic">{ill.icon(ic)}</span>' if ic
+                else f'<span class="cx-n" aria-hidden="true">{i}</span>')
+        head = f'<b>{ty(h)}</b>' if h else ''
+        step_li.append(f'<li>{mark}<div>{head}<p>{ty(t)}</p></div></li>')
+    buyer_label = 'Место в портфеле' if p.get('market_title') == 'Место в портфеле' else 'Для кого'
+    dl = [(buyer_label, buyer), ('Откуда задача', p['context'])] + ([('Следующий шаг', nxt)] if nxt else [])
+    dl_html = ''.join(f'<div><dt>{ty(a)}</dt><dd>{ty(b)}</dd></div>' for a, b in dl)
+
+    panels = [
+        f'<p class="cx-about">{ty(about)}</p>',
+        (f'<div class="cx-ba"><div class="cx-b"><p class="cx-lab">Задача</p><p>{ty(problem)}</p></div>'
+         f'<div class="cx-arrow" aria-hidden="true"></div>'
+         f'<div class="cx-a"><p class="cx-lab">Результат</p><ul class="cx-eff">{eff}</ul></div></div>'),
+        f'<ol class="cx-steps">{"".join(step_li)}</ol>',
+        f'<dl class="cx-dl">{dl_html}</dl>',
+    ]
+    tab_html = []
+    for i, t in enumerate(CX_TABS):
+        sel = 'true' if i == 0 else 'false'
+        rest = '' if i == 0 else ' tabindex="-1"'
+        tab_html.append(f'<button type="button" role="tab" id="{slug}-t{i}" aria-controls="{slug}-p{i}" '
+                        f'aria-selected="{sel}"{rest}>{ty(t)}</button>')
+    tabs = ''.join(tab_html)
+    pan = ''.join(
+        f'<div class="cx-panel" role="tabpanel" id="{slug}-p{i}" aria-labelledby="{slug}-t{i}">'
+        f'<h4 class="cx-ph">{ty(t)}</h4>{body}</div>'
+        for i, (t, body) in enumerate(zip(CX_TABS, panels)))
+    code = (f'<a href="{esc(gh(p["repo"]))}">Код на GitHub</a>'
+            if p.get('repo') and not p.get('private') else '')
+    q = _q(p['name'], p['title'], about, buyer, vname, problem, p.get('card', ''))
+    return (f'<article class="cx" id="{slug}" data-v="{p["vertical"]}" data-q="{esc(q)}" '
+            f'aria-labelledby="{slug}-h">'
+            f'<div class="cx-top"><span class="cx-ico" aria-hidden="true">{ill.icon("v-" + p["vertical"])}</span>'
+            f'<p class="cx-stage">{ty(p["stage"])}</p></div>'
+            f'<h3 id="{slug}-h"><a href="projects/{slug}.html">{ty(p["name"])}</a></h3>'
+            f'<p class="cx-what">{ty(p["title"])}</p>{fig}'
+            f'<div class="cx-tabs" role="tablist" aria-label="{esc(p["name"])}: разделы карточки">{tabs}</div>'
+            f'{pan}'
+            f'<p class="cx-links"><a class="cx-more" href="projects/{slug}.html">Подробно о проекте</a>{code}'
+            f'<button type="button" class="cx-copy" data-cx-copy="{slug}">Скопировать ссылку</button></p>'
+            f'</article>')
+
+
+def build_cards():
+    chips = [f'<button type="button" class="cx-chip" data-cx-filter="all" aria-pressed="true">'
+             f'Все<span>{len(PROJECTS)}</span></button>']
+    groups = []
+    for vkey, vname, vdesc in VERTICALS:
+        ps = [p for p in PROJECTS if p['vertical'] == vkey]
+        if not ps:
+            continue
+        chips.append(f'<button type="button" class="cx-chip" data-cx-filter="{vkey}" data-v="{vkey}" '
+                     f'aria-pressed="false"><i aria-hidden="true"></i>{ty(vname)}<span>{len(ps)}</span></button>')
+        cards_html = ''.join(cx_card(p, vname) for p in ps)
+        groups.append(
+            f'<div class="cx-group" id="v-{vkey}" data-v="{vkey}">'
+            f'<div class="cx-ghead"><span class="cx-ico" aria-hidden="true">{ill.icon("v-" + vkey)}</span>'
+            f'<h2>{ty(vname)}</h2><p>{ty(vdesc)}</p></div>'
+            f'<div class="cx-grid">{cards_html}</div></div>')
+    n = len(PROJECTS)
+    lead = (f'У каждой из {n} разработок своя карточка: суть простыми словами, задача и результат, '
+            'как работает и кому нужна. Выберите отрасль или найдите проект по слову.')
+    body = f'''
+<div class="wrap">
+<p class="crumbs"><a href="index.html">Портфель</a></p>
+<header class="p-head cx-head">
+<h1>Карточки разработок</h1>
+<p class="lead">{ty(lead)}</p>
+</header>
+<div class="cx-tools">
+<label class="cx-search"><span class="vh">Найти разработку</span><input type="search" data-cx-search placeholder="Поиск: банк, трамвай, протез" autocomplete="off"></label>
+<div class="cx-chips" role="group" aria-label="Отрасли">{''.join(chips)}</div>
+<p class="cx-count" aria-live="polite">Показано {n} из {n}</p>
+</div>
+{''.join(groups)}
+<p class="cx-empty" hidden>{ty('Ничего не найдено. Попробуйте другое слово или выберите «Все».')}</p>
+</div>
+'''
+    return page(path='cards.html', title=f'Карточки разработок — портфель «{BRAND}»',
+                desc=f'{n} разработок команды «{BRAND}»: суть простыми словами, задача и результат, '
+                     'как работает и кому нужна.',
+                body=body, depth=0, head_extra='\n<script src="assets/cards.js" defer></script>')
+
+
 def build_forks():
     groups = []
     for g, names in FORK_GROUPS:
@@ -667,7 +792,7 @@ def build_forks():
 <header class="p-head">
 <h1>Форки</h1>
 <p class="lead">{ty(f'{n} копий чужих открытых проектов, в основном из экосистемы Ethereum. Команда держит их для изучения кода, в портфель разработок они не входят.')}</p>
-<p class="muted">{ty(f'Проверка на {AS_OF} года: в последних 300 коммитах каждого форка нет коммитов {OWNER}, кроме одного служебного в hive.')}</p>
+<p class="muted">{ty(f'Проверка на {FORKS_AS_OF} года: в последних 300 коммитах каждого форка нет коммитов {OWNER}, кроме одного служебного в hive.')}</p>
 </header>
 <div class="forks">{''.join(groups)}</div>
 </div>
@@ -688,12 +813,13 @@ def build_404():
     # 404 открывается на любом адресе, поэтому пути к ресурсам абсолютные
     s = s.replace('href="assets/', f'href="{BASE_PATH}assets/').replace('src="assets/', f'src="{BASE_PATH}assets/')
     s = s.replace('href="index.html', f'href="{BASE_PATH}index.html').replace('href="projects/', f'href="{BASE_PATH}projects/')
+    s = s.replace('href="cards.html', f'href="{BASE_PATH}cards.html')
     s = s.replace('href="#', f'href="{BASE_PATH}index.html#').replace(f'href="{BASE_PATH}index.html#main"', 'href="#main"')
     return s
 
 
 def build_sitemap():
-    urls = [''] + [f'projects/{p["slug"]}.html' for p in PROJECTS] + ['projects/forks.html']
+    urls = ['', 'cards.html'] + [f'projects/{p["slug"]}.html' for p in PROJECTS] + ['projects/forks.html']
     items = ''.join(f'<url><loc>{SITE_URL}{u}</loc><lastmod>{AS_OF_ISO}</lastmod></url>' for u in urls)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>\n')
@@ -780,6 +906,7 @@ def write_site(out):
     for i, p in enumerate(PROJECTS):
         (out / 'projects' / f'{p["slug"]}.html').write_text(build_project(i, p), encoding='utf-8')
     (out / 'projects' / 'forks.html').write_text(build_forks(), encoding='utf-8')
+    (out / 'cards.html').write_text(build_cards(), encoding='utf-8')
     (out / '404.html').write_text(build_404(), encoding='utf-8')
     (out / 'sitemap.xml').write_text(build_sitemap(), encoding='utf-8')
     (out / '.nojekyll').write_text('', encoding='utf-8')

@@ -12,8 +12,10 @@ OWNER = 'KonkovDV'
 SITE_REPO = 'demo'
 SITE_URL = f'https://konkovdv.github.io/{SITE_REPO}/'
 BASE_PATH = f'/{SITE_REPO}/'
-AS_OF = '11 декабря 2026'
-AS_OF_ISO = '2026-12-11'
+AS_OF = '12 декабря 2026'
+AS_OF_ISO = '2026-12-12'
+# Дата проверки форков на чужие коммиты.
+FORKS_AS_OF = '11 декабря 2026'
 
 
 def gh(repo, path=''):
