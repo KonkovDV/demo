@@ -129,7 +129,7 @@ OG_PAGES = {
 OG_DECK = ('og-presentation.jpg', f'{BRAND}: презентация для инвесторов. Проверяемый ИИ для стройки, банков и промышленности')
 
 # Готовый PDF презентации и обложки ссылок снимает tools/shots.js (Node.js и Playwright).
-# В data/shots.json записан отпечаток слайдов, с которых они сняты: если слайды
+# В data/shots.json записаны отпечатки слайдов и страниц, с которых они сняты: если те
 # поменялись, а снимки нет, сборка остановится и попросит их пересобрать.
 PDF_FILE = 'kod-budushchego.pdf'
 PDF_NAME = f'{BRAND} — презентация для инвесторов.pdf'
@@ -146,26 +146,49 @@ HOME_ART = {'effects': 'ripple', 'thesis': 'dawn', 'traction': 'stars', 'method'
             'portfolio': 'cells', 'pilots': 'sprout', 'team': 'tools', 'contact': 'bridge'}
 
 
-def art_size(name):
+def avif_size(path):
     """Ширина и высота картинки AVIF из её заголовка (блок ispe)."""
-    b = (ART_DIR / f'{name}.avif').read_bytes()
+    b = path.read_bytes()
     i = b.find(b'ispe')
     if i < 0:
-        raise SystemExit(f'assets/art/{name}.avif: нет размеров в заголовке, пересоздайте файл tools/art.py')
+        raise SystemExit(f'{path.relative_to(DOCS)}: нет размеров в заголовке AVIF, пересоздайте файл')
     return int.from_bytes(b[i + 8:i + 12], 'big'), int.from_bytes(b[i + 12:i + 16], 'big')
 
 
-def art(name, cls, light=False):
+def art_size(name):
+    return avif_size(ART_DIR / f'{name}.avif')
+
+
+def art(name, cls, light=False, pre=''):
     """Картинка-украшение: пустой alt, ленивая загрузка. Из пары для двух тем
     браузер скачивает только видимую: скрытая через display: none не грузится."""
     w, h = art_size(name)
 
     def img(f, c):
-        return (f'<img class="{c}" src="assets/art/{f}.avif" alt="" width="{w}" height="{h}" '
+        return (f'<img class="{c}" src="{pre}assets/art/{f}.avif" alt="" width="{w}" height="{h}" '
                 'loading="lazy" decoding="async">')
     if not light:
         return img(name, cls)
     return img(name, f'{cls} art-d') + img(f'{name}-light', f'{cls} art-l')
+
+
+def head_art(name, pre=''):
+    """Метафора в шапке страницы: справа от заголовка, на телефоне — значок у названия."""
+    return f'<div class="p-art" aria-hidden="true">{art(name, "p-img", light=True, pre=pre)}</div>'
+
+
+TEAM_DIR = DOCS / 'assets' / 'team'
+
+
+def team_ava(t, pre='', dark_only=False):
+    """Портрет участника: фото из assets/team, пока его нет — знак в стиле сайта."""
+    for ext in ('avif', 'webp'):
+        f = TEAM_DIR / f'{t["key"]}.{ext}'
+        if f.exists():
+            w, h = avif_size(f) if ext == 'avif' else img_size(f)
+            return (f'<img class="ava-photo" src="{pre}assets/team/{f.name}" alt="" width="{w}" height="{h}" '
+                    'loading="lazy" decoding="async">')
+    return art(f'team-{t["key"]}', 'ava-art', light=not dark_only, pre=pre)
 
 
 HEADER_LINKS = [('effects', 'Эффект'), ('construction', 'Стройка'), ('portfolio', 'Портфель'),
@@ -395,12 +418,15 @@ OFFERS = [
 
 
 def team_speed():
-    """Дни от первого коммита до MVP «Мандата» и до стенда «ФСП Таланта», начало портфеля."""
-    # MVP «Мандата» — версия 0.5.0 от 29.11.2026 в CHANGELOG.md репозитория.
-    d_mandat = (date(2026, 11, 29) - date.fromisoformat(REPOS['Mandat']['first'])).days + 1
+    """Недели от версии 0.1.0 до 0.5.0 «Мандата», дни до стенда «ФСП Таланта», начало портфеля."""
+    # Даты версий — из CHANGELOG.md «Мандата»: 0.1.0 от 12.10.2026, 0.5.0 от 29.11.2026.
+    # История коммитов в открытом репозитории начинается позже первых версий, поэтому
+    # темп «Мандата» считаем по журналу изменений, а не от первого коммита.
+    days = (date(2026, 11, 29) - date(2026, 10, 12)).days + 1
+    w_mandat = round(days / 7)
     d_fsp = ndays(REPOS['fsp-talent'])
     start = date.fromisoformat(min(r['first'] for r in REPOS.values()))
-    return d_mandat, d_fsp, start
+    return w_mandat, d_fsp, start
 
 
 def build_index():
@@ -430,10 +456,10 @@ def build_index():
             f'<p class="prod-f"><b>{ty(f[0])}</b> {ty(f[1])}</p>'
             f'<p class="prod-more"><a href="projects/{slug}.html">{ty("Подробно: " + more.lower())}</a></p></article>')
 
-    d_mandat, d_fsp, start = team_speed()
+    w_mandat, d_fsp, start = team_speed()
     theses = [
         ('Спрос создают новые обязанности',
-         'Застройщики многоквартирных домов обязаны вести информационную модель. Банки работают '
+         'Застройщики, которые строят дома на деньги дольщиков, обязаны вести информационную модель. Банки работают '
          'под лимитами Банка России, а представители компаний приходят с электронными доверенностями. '
          'С марта 2026 года владельцы земли обязаны бороться с борщевиком. За каждой обязанностью стоит '
          'ручная проверка, и продукт берёт её на себя.',
@@ -443,8 +469,8 @@ def build_index():
          'в линейку для стройки. «Мандат» и Provable Credit — в банковскую, «Свод» и Vesta — в корпоративный ИИ.',
          ['synaps', 'aerobim', 'svod']),
         ('Команда быстро доводит идею до стенда',
-         f'«Мандат» прошёл путь от первого коммита до MVP за {d_mandat} '
-         f'{plural(d_mandat, "день", "дня", "дней")}, «ФСП Талант» до рабочего стенда — за {d_fsp} '
+         f'«Мандат» прошёл путь от версии 0.1 до 0.5 за {w_mandat} '
+         f'{plural(w_mandat, "неделю", "недели", "недель")}, «ФСП Талант» до рабочего стенда — за {d_fsp} '
          f'{plural(d_fsp, "день", "дня", "дней")}. С {MONTHS_G[start.month - 1]} {start.year} года '
          f'команда собрала {N_DEV}.',
          ['mandat', 'fsp-talent', 'synaps']),
@@ -495,7 +521,8 @@ def build_index():
 
     offer_html = '\n'.join(f'<li><b>{link_project(s)}</b>{ty(t)}</li>' for s, t in OFFERS)
     team_html = '\n'.join(
-        f'<div><h3>{ty(t["name"])}</h3><p class="role">{ty(t["role"])}</p><p>{ty(t["text"])}</p></div>'
+        f'<div class="person"><span class="ava" aria-hidden="true">{team_ava(t, dark_only=True)}</span>'
+        f'<div><h3>{ty(t["name"])}</h3><p class="role">{ty(t["role"])}</p><p>{ty(t["text"])}</p></div></div>'
         for t in TEAM)
 
     tl = json.dumps(timeline_data(), ensure_ascii=False, separators=(',', ':'))
@@ -659,6 +686,15 @@ def image_figure(p):
             f'loading="lazy" decoding="async"></div>{cap}</figure>')
 
 
+def project_og(p):
+    """Обложка ссылки: своя у каждого проекта, пока её не сняли — общая."""
+    if p['slug'] in OG_PAGES:
+        return OG_PAGES[p['slug']]
+    if (DOCS / 'assets' / f'og-{p["slug"]}.jpg').exists():
+        return f'og-{p["slug"]}.jpg', f'{p["name"]}: {p["title"]}'
+    return None
+
+
 def build_project(i, p):
     """Страница проекта отвечает на вопросы по порядку: что получает заказчик,
     какую задачу решает продукт, как он работает, что уже проверено, кто
@@ -670,9 +706,13 @@ def build_project(i, p):
     actions = f'<ul class="actions">{links}</ul>' if links else ''
     flow = (f'<div class="p-flow" data-v="{p["vertical"]}">{cx_flow(p)}'
             f'<p class="p-flow-go"><a href="../cards.html#{p["slug"]}">{ty("Карточка проекта: шаги работы по одному")}</a></p></div>')
+    pa = '' if p.get('deep') else f'p-{p["slug"]}'
+    if pa and not (ART_DIR / f'{pa}.avif').exists():
+        raise SystemExit(f'Нет рисунка assets/art/{pa}.avif для страницы проекта: tools/art.py')
     head = f'''<p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-{p['vertical']}">{ty(vname)}</a></p>
-<header class="p-head">
+<header class="p-head{' has-pa' if pa else ''}">
 <h1>{ty(p['name'])}</h1>
+{head_art(pa, '../') if pa else ''}
 <p class="lead">{ty(p['title'])}</p>
 {flow}
 <dl class="facts">{facts_html}</dl>
@@ -750,7 +790,7 @@ def build_project(i, p):
 {pn}
 '''
     return page(path=f'projects/{p["slug"]}.html', title=f'{p["name"]} — портфель «{BRAND}»',
-                desc=p['card'], body=body, depth=1, og=OG_PAGES.get(p['slug']))
+                desc=p['card'], body=body, depth=1, og=project_og(p))
 
 
 # ---------------------------------------------------------------- карточки
@@ -879,8 +919,9 @@ def build_cards():
     body = f'''
 <div class="wrap">
 <p class="crumbs"><a href="index.html">Портфель</a></p>
-<header class="p-head cx-head">
+<header class="p-head cx-head has-pa">
 <h1>{tya('Карточки *разработок*')}</h1>
+{head_art('cells')}
 <p class="lead">{ty(lead)}</p>
 </header>
 <div class="cx-tools">
@@ -1069,8 +1110,8 @@ def build_deck():
         f'<ul class="s-trac">{items10}</ul>')
 
     # 11. портфель и темп
-    d_mandat, d_fsp, start = team_speed()
-    speed = [(f'{d_mandat}{NB}{plural(d_mandat, "день", "дня", "дней")}', 'от первого коммита «Мандата» до MVP'),
+    w_mandat, d_fsp, start = team_speed()
+    speed = [(f'{w_mandat}{NB}{plural(w_mandat, "неделя", "недели", "недель")}', '«Мандат» от версии 0.1 до 0.5'),
              (f'{d_fsp}{NB}{plural(d_fsp, "день", "дня", "дней")}', '«ФСП Талант» от первого коммита до рабочего стенда'),
              (f'{AGG["public"]} из {AGG["repos"]}', 'разработок в открытых репозиториях')]
     sp = ''.join(f'<li><span class="s-num">{ty(v)}</span><span>{ty(t)}</span></li>' for v, t in speed)
@@ -1081,7 +1122,7 @@ def build_deck():
             inds.append(f'<li data-v="{vkey}"><i aria-hidden="true"></i><span>{ty(vname)}</span><b>{cnt}</b></li>')
     title11 = (f'{AGG["repos"]} {plural(AGG["repos"], "разработка", "разработки", "разработок")} '
                f'*с {MONTHS_G[start.month - 1]} {start.year} года*')
-    note11 = ty(f'Посчитано по репозиториям на {AS_OF} года. MVP «Мандата» — версия 0.5.0 в CHANGELOG.')
+    note11 = ty(f'Посчитано по репозиториям на {AS_OF} года. Даты версий «Мандата» — по журналу изменений.')
     add('portfolio', 'Портфель', d_head('Портфель и темп', title11),
         f'<div class="s-port"><div><p class="s-sub">Темп</p><ul class="s-speed s-stagger">{sp}</ul></div>'
         f'<div><p class="s-sub">{ty("Разработки по отраслям")}</p><ul class="s-inds">{"".join(inds)}</ul></div></div>',
@@ -1095,7 +1136,7 @@ def build_deck():
 
     # 13. команда
     people = ''.join(
-        f'<li><span class="s-ava" aria-hidden="true">{"".join(w[0] for w in t["name"].split()[:2])}</span>'
+        f'<li><span class="s-ava" aria-hidden="true">{team_ava(t, dark_only=True)}</span>'
         f'<div><h3>{ty(t["name"])}</h3><p class="s-role">{ty(t["role"])}</p><p>{ty(t["text"])}</p></div></li>'
         for t in TEAM)
     add('team', 'Команда', d_head('Команда', 'Два инженера: *архитектура и правила, измерения и приёмка*'),
@@ -1166,8 +1207,9 @@ def build_forks():
     body = f'''
 <div class="wrap">
 <p class="crumbs"><a href="../index.html">Портфель</a></p>
-<header class="p-head">
+<header class="p-head has-pa">
 <h1>Форки</h1>
+{head_art('stars', '../')}
 <p class="lead">{ty(f'{n} копий чужих открытых проектов, в основном из экосистемы Ethereum. Команда держит их для изучения кода, в портфель разработок они не входят.')}</p>
 <p class="muted">{ty(f'Проверка на {FORKS_AS_OF} года: в последних 300 коммитах каждого форка нет коммитов {OWNER}, кроме одного служебного в hive.')}</p>
 </header>
@@ -1181,8 +1223,9 @@ def build_forks():
 
 def build_404():
     body = f'''
-<div class="wrap"><header class="p-head">
+<div class="wrap"><header class="p-head has-pa">
 <h1>Страница не найдена</h1>
+{head_art('compass')}
 <p class="lead">Такого адреса на сайте нет. Все разработки — на <a href="{BASE_PATH}">главной</a>.</p>
 </header></div>'''
     s = page(path='404.html', title=f'Страница не найдена — {BRAND}', desc='Страница не найдена.',
@@ -1292,21 +1335,49 @@ def write_site(out):
     (out / '.nojekyll').write_text('', encoding='utf-8')
 
 
+def cover_slugs():
+    """Проекты, у которых обложка ссылки снимается со страницы: название, лид и рисунок."""
+    return [p['slug'] for p in PROJECTS if not p.get('deep')]
+
+
+def covers_fp():
+    """Отпечаток того, из чего сняты обложки проектов: название, лид, отрасль, рисунок."""
+    rows = []
+    for p in PROJECTS:
+        row = [p['slug'], p['name'], p['title'], VERT[p['vertical']][1]]
+        if not p.get('deep'):
+            row.append(hashlib.sha256((ART_DIR / f'p-{p["slug"]}.avif').read_bytes()).hexdigest())
+        rows.append(row)
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode('utf-8')).hexdigest()[:12]
+
+
 def check_shots():
-    """PDF и обложки сняты с нынешних слайдов: отпечаток в data/shots.json совпадает."""
+    """PDF и обложки сняты с нынешних слайдов и страниц: отпечатки в data/shots.json совпадают."""
     try:
-        got = json.loads(SHOTS.read_text(encoding='utf-8')).get('slides')
+        got = json.loads(SHOTS.read_text(encoding='utf-8'))
     except FileNotFoundError:
-        got = None
-    if got == DECK_FP['fp'] and (DOCS / 'assets' / PDF_FILE).exists():
+        got = {}
+    assets = DOCS / 'assets'
+    want = {OG_MAIN[0], OG_DECK[0], *(f for f, _ in OG_PAGES.values()), *(f'og-{s}.jpg' for s in cover_slugs())}
+    have = {f.name for f in assets.glob('og*.jpg')}
+    for f in sorted(have - want):
+        print(f'ЛИШНЯЯ ОБЛОЖКА: assets/{f} — её не открывает ни одна страница', file=sys.stderr)
+    if have - want:
+        return 1
+    if (got.get('slides') == DECK_FP['fp'] and got.get('covers') == covers_fp()
+            and (assets / PDF_FILE).exists() and not want - have):
         return 0
-    print('PDF презентации и обложки ссылок сняты не с этих слайдов. '
+    print('PDF презентации и обложки ссылок сняты не с этих слайдов и страниц. '
           'Пересоберите их: node tools/shots.js', file=sys.stderr)
     return 1
 
 
 def main():
     args = sys.argv[1:]
+    if '--covers' in args:
+        # для tools/shots.js: какие обложки снимать и каким отпечатком их пометить
+        print(json.dumps({'fp': covers_fp(), 'slugs': cover_slugs()}))
+        return
     out = DOCS
     write_site(out)
     print(f'страниц проектов: {len(PROJECTS)} | вывод: {out}')

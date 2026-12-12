@@ -117,6 +117,8 @@ const POSTER_CSS = `
   .og .s-chip { margin-top: 24px !important; padding: 12px 16px; border-radius: 14px; font-size: 17px; }
   .og .s-chip b { font-size: 26px; }
   .og-art { margin: 0; padding: 16px; border-radius: var(--rad); background: var(--glass); box-shadow: var(--glass-edge), 0 40px 70px -50px #000; }
+  .og-glow { padding: 0; background: none; box-shadow: none; display: grid; place-items: center; height: 440px; }
+  .og-glow img { display: block; max-width: 100%; max-height: 440px; object-fit: contain; }
 `;
 
 /* всё содержимое внутри кадра: ничего не обрезано, слова не разорваны,
@@ -136,7 +138,7 @@ function fits() {
            why: [...wide, ...out].map(e => e.textContent.trim().slice(0, 40)) };
 }
 
-async function posters(browser, base) {
+async function posters(browser, base, slugs) {
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   await page.goto(base + 'presentation.html', { waitUntil: 'networkidle' });
@@ -159,11 +161,17 @@ async function posters(browser, base) {
   await shoot('og.jpg', 'site');
   await shoot('og-aerobim.jpg', 'aerobim');
   await shoot('og-openrebar.jpg', 'openrebar');
+  // остальные проекты: список даёт сборка, рисунок берётся из шапки страницы
+  for (const slug of slugs) await shoot(`og-${slug}.jpg`, slug);
   await ctx.close();
 }
 
-/* подпись над названием продукта на обложке */
-const KIND_LABEL = { aerobim: 'Стройка · проверка проекта', openrebar: 'Стройка · армирование плит' };
+/* подпись над названием продукта на обложке; у остальных — отрасль из навигации,
+   а вместо раздела «Другое» — то, чем проект занят */
+const KIND_LABEL = {
+  aerobim: 'Стройка · проверка проекта', openrebar: 'Стройка · армирование плит',
+  rightrack: 'Консалтинг · образование', snow: 'Игровые боты',
+};
 
 /* выполняется в странице презентации */
 async function make({ kind, base, label }) {
@@ -206,27 +214,46 @@ async function make({ kind, base, label }) {
     return;
   }
 
-  /* страница продукта: название, суть из шапки страницы, цифра со слайда, рисунок */
+  /* страница продукта: название, суть из шапки страницы, рисунок; у AeroBIM и OpenRebar
+     ещё цифра со слайда. Подпись — отрасль из навигации страницы. */
   const doc = new DOMParser().parseFromString(await (await fetch(`${base}projects/${kind}.html`)).text(), 'text/html');
   const name = doc.querySelector('.p-head h1').textContent;
   const chain = [...document.querySelectorAll('#construction .s-chain li')]
     .find(li => li.querySelector('h3')?.textContent.trim() === name);
   const chip = chain?.querySelector('.s-chip')?.cloneNode(true);
   const svg = doc.querySelector('.p-hero .ill-m svg');
-  svg.setAttribute('aria-hidden', 'true');
+  const glow = doc.querySelector('.p-art img.art-d');
   const slide = document.createElement('section');
   slide.className = 'slide og-product';
-  slide.dataset.v = 'construction';
+  slide.dataset.v = doc.querySelector('.p-flow')?.dataset.v || 'construction';
+  const eyebrow = label || doc.querySelectorAll('.crumbs a')[1]?.textContent || '';
   slide.innerHTML = `<div class="slide-in"><p class="s-mark">${cover.querySelector('.s-mark').textContent}</p>
     <div class="s-body og-split"><div>
-      <p class="s-eyebrow"><span>${label}</span></p>
+      <p class="s-eyebrow"><span>${eyebrow}</span></p>
       <h1 class="og-name">${name}</h1>
       <p class="og-lead">${doc.querySelector('.p-head .lead').innerHTML}</p>
-    </div><figure class="og-art ill"></figure></div>
+    </div><figure class="og-art${svg ? ' ill' : ' og-glow'}"></figure></div>
     <div class="s-foot"><p class="s-src"><b>konkovdv.github.io/demo</b> · продукт команды «${cover.querySelector('.s-mark').textContent}»</p></div></div>`;
   if (chip) slide.querySelector('.og-lead').after(chip);
-  slide.querySelector('.og-art').append(svg);
+  if (svg) {
+    svg.setAttribute('aria-hidden', 'true');
+    slide.querySelector('.og-art').append(svg);
+  } else {
+    slide.querySelector('.og-split').style.gridTemplateColumns = 'minmax(0, 1fr) 420px';
+    const img = new Image();
+    img.alt = '';
+    img.src = new URL(glow.getAttribute('src'), `${base}projects/`).href;
+    slide.querySelector('.og-art').append(img);
+    await img.decode();
+  }
   box.append(slide);
+  // длинное название уменьшаем, пока оно не встанет в две строки без переносов внутри слов
+  const h1 = slide.querySelector('.og-name');
+  for (let px = 96; px > 52; px -= 4) {
+    h1.style.fontSize = px + 'px';
+    const lh = parseFloat(getComputedStyle(h1).lineHeight) || px;
+    if (h1.scrollWidth <= h1.clientWidth + 1 && h1.getBoundingClientRect().height <= lh * 2 + 2) break;
+  }
 }
 
 (async () => {
@@ -236,8 +263,9 @@ async function make({ kind, base, label }) {
   const browser = await chromium.launch();
   try {
     const fp = await printDeck(browser, base);
-    await posters(browser, base);
-    fs.writeFileSync(STAMP, JSON.stringify({ slides: fp }, null, 2) + '\n');
+    const covers = JSON.parse(execFileSync('python3', [path.join(ROOT, 'tools', 'build.py'), '--covers']));
+    await posters(browser, base, covers.slugs);
+    fs.writeFileSync(STAMP, JSON.stringify({ slides: fp, covers: covers.fp }, null, 2) + '\n');
     console.log(`PDF ${PDF}, отпечаток слайдов ${fp}`);
   } finally {
     await browser.close();

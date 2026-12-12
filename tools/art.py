@@ -1,4 +1,4 @@
-"""Картинки-метафоры для слайдов и разделов главной.
+"""Картинки-метафоры: слайды, разделы главной, страницы проектов и команда.
 
 Исходники сгенерированы в Figma и собраны на странице макета «01 Иллюстрации
 и метафоры»: светящиеся бирюзовые линии на чёрном. Скрипт делает из каждого
@@ -6,13 +6,16 @@ PNG файлы AVIF в docs/assets/art:
 
   <имя>.avif        для тёмной темы и презентации: чёрный фон становится
                     прозрачным, свечение ложится на любой тёмный фон;
-  <имя>-light.avif  для светлой темы главной: те же линии тёмной бирюзой,
+  <имя>-light.avif  для светлой темы: те же линии тёмной бирюзой,
                     коралловая точка становится бордовой, как на сайте.
 
-AVIF выбран потому, что сохраняет мягкий ореол без ступенек и весит десятки
-килобайт; WebP с прозрачностью давал ступеньки или в разы больший вес.
+Рисунки страниц проектов называются p-<адрес проекта>, знаки команды —
+team-<фамилия>. AVIF выбран потому, что сохраняет мягкий ореол без ступенек
+и весит десятки килобайт; WebP с прозрачностью давал ступеньки или в разы
+больший вес.
 
 Запуск:  python3 tools/art.py <папка с PNG из Figma>
+Скрипт берёт из папки те исходники, что в ней есть, остальные пропускает.
 Нужны Pillow и numpy (pip install pillow numpy). Сборке сайта они не нужны:
 build.py берёт готовые файлы из docs/assets/art.
 """
@@ -33,13 +36,25 @@ ART = {
     'planning': ('orbit', 640, True, False),
     'effect': ('ripple', 640, True, True),
     'whynow': ('dawn', 640, True, True),
-    'market': ('compass', 640, True, False),
+    'market': ('compass', 640, True, True),
     'traction': ('stars', 640, True, True),
     'portfolio': ('cells', 640, True, True),
     'pilots': ('sprout', 640, True, True),
     'team': ('tools', 640, True, True),
     'contact': ('bridge', 800, True, True),
 }
+# Страницы проектов: исходник назван адресом проекта. У AeroBIM и OpenRebar
+# свои подробные иллюстрации, им метафора не нужна.
+PROJECT_ART = (
+    'kontur', 'mandat', 'provable-credit', 'synaps', 'synaps-gridplan', 'synaps-repairflow',
+    'synaps-programplan', 'synaps-mobiroute', 'synaps-signplan', 'svod', 'vesta', 'lime',
+    'fsp-talent', 'invaradar', 'expds-koz3', 'wellguard-os', 'drillguard-os', 'brinevalue-os',
+    'open-integrity-twin', 'railbreak', 'deftsort', 'synergy', 'etalon', 'omega-math',
+    'hod-mysli-2026-alphabet', 'rightrack', 'snow',
+)
+ART.update({slug: (f'p-{slug}', 640, True, True) for slug in PROJECT_ART})
+# Знаки команды вместо портретов, пока нет фотографий.
+ART.update({name: (name, 360, True, True) for name in ('team-konkov', 'team-konkova')})
 
 INK = np.array([0x0b, 0x6e, 0x78]) / 255      # --link светлой темы
 INK_DEEP = np.array([0x05, 0x3a, 0x40]) / 255  # самые яркие линии
@@ -107,7 +122,11 @@ def main():
         print(__doc__)
         return 1
     OUT.mkdir(parents=True, exist_ok=True)
+    done = 0
     for raw, (name, size, crop, home) in ART.items():
+        if not (src / f'{raw}.png').exists():
+            continue
+        done += 1
         rgb = np.asarray(Image.open(src / f'{raw}.png').convert('RGB'), dtype=np.float64) / 255
         c, a = split(rgb)
         if crop:
@@ -119,7 +138,10 @@ def main():
             files.append(f'{name}-light.avif')
             save(*tidy(*light(c, a)), OUT / files[1], size)
         kb = sum((OUT / f).stat().st_size for f in files) / 1024
-        print(f'{name:10} {w}×{h}  {kb:.0f} КБ, файлов: {len(files)}')
+        print(f'{name:28} {w}×{h}  {kb:.0f} КБ, файлов: {len(files)}')
+    if not done:
+        print(f'В папке {src} нет ни одного известного исходника.', file=sys.stderr)
+        return 1
     return 0
 
 
