@@ -381,6 +381,7 @@ tr.hl > * { background: var(--data-wash); }
 .team h3 { font-size: 1.45rem; }
 .team .role { color: var(--ink-2); font-weight: 600; margin: .2rem 0 .6rem; }
 .contact-line { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); font-weight: 700; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.contact-deck { margin-top: 1.2rem; color: var(--ink-2); }
 
 /* ---------- страница проекта ---------- */
 .crumbs { font-size: .9rem; color: var(--ink-2); margin: 1.6rem 0 0; }

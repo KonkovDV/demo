@@ -1,6 +1,7 @@
 /* Снимки сайта: PDF презентации и обложки для ссылок в мессенджерах.
 
-     node tools/shots.js
+     node tools/shots.js           # PDF снимается, только если слайды изменились
+     node tools/shots.js --force   # снять PDF заново в любом случае
 
    Нужны Node.js, Python 3 и Playwright с Chromium:
      npm install -g playwright && npx playwright install chromium
@@ -28,6 +29,13 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
   '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.xml': 'application/xml',
 };
+
+const FORCE = process.argv.includes('--force'); // снять PDF заново, даже если слайды не менялись
+const STAMP = path.join(ROOT, 'data', 'shots.json');
+
+function stamp() {
+  try { return JSON.parse(fs.readFileSync(STAMP, 'utf8')).slides; } catch (e) { return null; }
+}
 
 function build(...args) {
   execFileSync('python3', [path.join(ROOT, 'tools', 'build.py'), ...args], { stdio: 'inherit' });
@@ -60,6 +68,12 @@ async function printDeck(browser, base) {
   await page.waitForTimeout(400);
   const fp = await page.evaluate(() =>
     new URL(document.querySelector('[data-deck-pdf]').href).searchParams.get('v'));
+  // PDF с тех же слайдов уже есть: не переписываем его, иначе в git попадёт тот же файл с новой датой
+  if (!FORCE && fp === stamp() && fs.existsSync(path.join(ASSETS, PDF))) {
+    console.log('PDF уже снят с этих слайдов');
+    await ctx.close();
+    return fp;
+  }
   await page.pdf({ path: path.join(ASSETS, PDF), preferCSSPageSize: true, printBackground: true, tagged: true });
   await ctx.close();
   return fp;
@@ -131,13 +145,14 @@ async function posters(browser, base) {
       await page.screenshot({ path: bad });
       throw new Error(`обложка ${file} не помещается в 1200 × 630 (${fit.why.join(' | ')}), снимок: ${bad}`);
     }
-    await page.screenshot({ path: path.join(ASSETS, file) });
+    // JPEG в пять раз легче PNG, а на глаз от него не отличается
+    await page.screenshot({ path: path.join(ASSETS, file), type: 'jpeg', quality: 90 });
     console.log('обложка', file);
   };
-  await shoot('og-presentation.png', 'deck');
-  await shoot('og.png', 'site');
-  await shoot('og-aerobim.png', 'aerobim');
-  await shoot('og-openrebar.png', 'openrebar');
+  await shoot('og-presentation.jpg', 'deck');
+  await shoot('og.jpg', 'site');
+  await shoot('og-aerobim.jpg', 'aerobim');
+  await shoot('og-openrebar.jpg', 'openrebar');
   await ctx.close();
 }
 
@@ -216,7 +231,7 @@ async function make({ kind, base, label }) {
   try {
     const fp = await printDeck(browser, base);
     await posters(browser, base);
-    fs.writeFileSync(path.join(ROOT, 'data', 'shots.json'), JSON.stringify({ slides: fp }, null, 2) + '\n');
+    fs.writeFileSync(STAMP, JSON.stringify({ slides: fp }, null, 2) + '\n');
     console.log(`PDF ${PDF}, отпечаток слайдов ${fp}`);
   } finally {
     await browser.close();

@@ -121,12 +121,12 @@ def img_size(path):
 
 # ---------------------------------------------------------------- каркас страницы
 # Обложки для ссылок: картинка в docs/assets и её описание.
-OG_MAIN = ('og.png', f'{BRAND}: проверяемый ИИ для стройки, банков и промышленности')
+OG_MAIN = ('og.jpg', f'{BRAND}: проверяемый ИИ для стройки, банков и промышленности')
 OG_PAGES = {
-    'aerobim': ('og-aerobim.png', 'AeroBIM: модель и чертёж КЖ-12 расходятся в защитном слое, 30 и 40 мм'),
-    'openrebar': ('og-openrebar.png', 'OpenRebar: изометрия плиты с раскладкой 26 стержней'),
+    'aerobim': ('og-aerobim.jpg', 'AeroBIM: модель и чертёж КЖ-12 расходятся в защитном слое, 30 и 40 мм'),
+    'openrebar': ('og-openrebar.jpg', 'OpenRebar: изометрия плиты с раскладкой 26 стержней'),
 }
-OG_DECK = ('og-presentation.png', f'{BRAND}: презентация для инвесторов. Проверяемый ИИ для стройки, банков и промышленности')
+OG_DECK = ('og-presentation.jpg', f'{BRAND}: презентация для инвесторов. Проверяемый ИИ для стройки, банков и промышленности')
 
 # Готовый PDF презентации и обложки ссылок снимает tools/shots.js (Node.js и Playwright).
 # В data/shots.json записан отпечаток слайдов, с которых они сняты: если слайды
@@ -537,6 +537,7 @@ def build_index():
 {sec_head('Контакты', 'Напишите *команде*', 'Расскажите, какой продукт вам интересен, — пришлём его подробную презентацию и условия пилота.')}
 <p class="contact-line"><a href="mailto:{mail}">{mail}</a></p>
 <p>{ty(CONTACT['name'])} · <a href="{CONTACT['github']}">github.com/{OWNER}</a></p>
+<p class="contact-deck">{ty('Презентация для инвесторов:')} <a href="presentation.html">{ty('смотреть на сайте')}</a> или {pdf_link('скачать PDF', size=True)}</p>
 </div></section>
 '''
     org = {
@@ -877,6 +878,17 @@ def d_head(eyebrow, title, lead='', icon=None):
     return f'<div class="s-head"><p class="s-eyebrow">{ic}<span>{ty(eyebrow)}</span></p><h2>{tya(title)}</h2>{ld}</div>'
 
 
+def pdf_link(text, size=False, cls=''):
+    """Ссылка на готовый PDF презентации. Метка ?v= — отпечаток слайдов:
+    новый PDF получает новый адрес, и браузер не покажет старый из кэша."""
+    pdf = DOCS / 'assets' / PDF_FILE
+    if size and pdf.exists():
+        text += f', {pdf.stat().st_size / 1048576:.1f}'.replace('.', ',') + NB + 'МБ'
+    c = f' class="{cls}"' if cls else ''
+    return (f'<a{c} href="assets/{PDF_FILE}?v={DECK_FP["fp"]}" download="{esc(PDF_NAME)}" '
+            f'type="application/pdf" data-deck-pdf>{text}</a>')
+
+
 def d_ui(n, rail, pdf):
     """Шапка сцены, полоса прогресса, точки слайдов и клавиши листания."""
     keys = ('<div class="deck-keys">'
@@ -1078,16 +1090,12 @@ def build_deck():
                  'aria-label="Презентация для инвесторов">\n' + '\n'.join(out) + '\n</div>')
     # отпечаток слайдов: им помечена ссылка на PDF, его же сверяет check_shots
     look = ''.join((DOCS / 'assets' / f).read_text(encoding='utf-8') for f in ('deck.css', 'fonts.css'))
-    fp = DECK_FP['fp'] = hashlib.sha256((deck_html + look).encode('utf-8')).hexdigest()[:12]
-    pdf = DOCS / 'assets' / PDF_FILE
-    size = f', {pdf.stat().st_size / 1048576:.1f}'.replace('.', ',') + NB + 'МБ' if pdf.exists() else ''
-    href = f'assets/{PDF_FILE}?v={fp}'
-    dl = f'href="{href}" download="{esc(PDF_NAME)}" type="application/pdf" data-deck-pdf'
+    DECK_FP['fp'] = hashlib.sha256((deck_html + look).encode('utf-8')).hexdigest()[:12]
     lede = f'Презентация для инвесторов: {n} слайдов о продуктах, эффекте для заказчика и условиях пилотов.'
     intro = (f'<div class="deck-intro wrap"><p class="crumbs"><a href="index.html">Портфель</a></p>'
              f'<p class="deck-lede">{ty(lede)}</p>'
-             f'<p class="deck-acts"><a class="deck-dl" {dl}>Скачать PDF{size}</a></p></div>')
-    body = (intro + '\n' + deck_html + '\n' + d_ui(n, ''.join(rail), f'<a {dl}>PDF</a>')
+             f'<p class="deck-acts">{pdf_link("Скачать PDF", size=True, cls="deck-dl")}</p></div>')
+    body = (intro + '\n' + deck_html + '\n' + d_ui(n, ''.join(rail), pdf_link('PDF'))
             + '\n<p class="vh" aria-live="polite" data-deck-live></p>\n')
     boot = ("document.documentElement.classList.add('deck-page');"
             f"try{{if(CSS.supports('width','1cqw')&&matchMedia('{STAGE_MQ}').matches)"
@@ -1227,12 +1235,13 @@ def check_repo_links(out, clones):
 # ---------------------------------------------------------------- сборка
 def write_site(out):
     (out / 'projects').mkdir(parents=True, exist_ok=True)
+    deck_page = build_deck()  # первой: главная ссылается на PDF с отпечатком слайдов
     (out / 'index.html').write_text(build_index(), encoding='utf-8')
     for i, p in enumerate(PROJECTS):
         (out / 'projects' / f'{p["slug"]}.html').write_text(build_project(i, p), encoding='utf-8')
     (out / 'projects' / 'forks.html').write_text(build_forks(), encoding='utf-8')
     (out / 'cards.html').write_text(build_cards(), encoding='utf-8')
-    (out / 'presentation.html').write_text(build_deck(), encoding='utf-8')
+    (out / 'presentation.html').write_text(deck_page, encoding='utf-8')
     (out / '404.html').write_text(build_404(), encoding='utf-8')
     (out / 'sitemap.xml').write_text(build_sitemap(), encoding='utf-8')
     (out / '.nojekyll').write_text('', encoding='utf-8')
