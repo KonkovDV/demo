@@ -136,6 +136,38 @@ PDF_NAME = f'{BRAND} — презентация для инвесторов.pdf'
 SHOTS = ROOT / 'data' / 'shots.json'
 DECK_FP = {}
 
+# Картинки-метафоры сгенерированы в Figma и подготовлены скриптом tools/art.py.
+# У главной для светлой темы свой вариант <имя>-light.avif: тёмные линии на бумаге.
+ART_DIR = DOCS / 'assets' / 'art'
+DECK_ART = {'problem': 'hourglass', 'approach': 'scales', 'banks': 'key', 'planning': 'orbit',
+            'effect': 'ripple', 'why-now': 'dawn', 'market': 'compass', 'traction': 'stars',
+            'portfolio': 'cells', 'pilots': 'sprout', 'team': 'tools', 'contact': 'bridge'}
+HOME_ART = {'effects': 'ripple', 'thesis': 'dawn', 'traction': 'stars', 'method': 'scales',
+            'portfolio': 'cells', 'pilots': 'sprout', 'team': 'tools', 'contact': 'bridge'}
+
+
+def art_size(name):
+    """Ширина и высота картинки AVIF из её заголовка (блок ispe)."""
+    b = (ART_DIR / f'{name}.avif').read_bytes()
+    i = b.find(b'ispe')
+    if i < 0:
+        raise SystemExit(f'assets/art/{name}.avif: нет размеров в заголовке, пересоздайте файл tools/art.py')
+    return int.from_bytes(b[i + 8:i + 12], 'big'), int.from_bytes(b[i + 12:i + 16], 'big')
+
+
+def art(name, cls, light=False):
+    """Картинка-украшение: пустой alt, ленивая загрузка. Из пары для двух тем
+    браузер скачивает только видимую: скрытая через display: none не грузится."""
+    w, h = art_size(name)
+
+    def img(f, c):
+        return (f'<img class="{c}" src="assets/art/{f}.avif" alt="" width="{w}" height="{h}" '
+                'loading="lazy" decoding="async">')
+    if not light:
+        return img(name, cls)
+    return img(name, f'{cls} art-d') + img(f'{name}-light', f'{cls} art-l')
+
+
 HEADER_LINKS = [('effects', 'Эффект'), ('construction', 'Стройка'), ('portfolio', 'Портфель'),
                 ('cards.html', 'Карточки'), ('pilots', 'Пилоты'), ('team', 'Команда'), ('contact', 'Контакты'),
                 ('presentation.html', 'Презентация')]
@@ -474,14 +506,18 @@ def build_index():
                    + ty('»: он сверяет документацию трёх стадий по 132 параметрам.'))
     body = f'''
 <section class="hero"><div class="aura" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap">
+<div class="hero-main"><div class="hero-text">
 <p class="eyebrow">Инвесторам и заказчикам</p>
 <h1>{tya('*Проверяемый* ИИ для стройки, банков и промышленности')}</h1>
-<p class="lead">{ty(f'Команда «{BRAND}» автоматизирует ручные проверки и планирование: сверку проекта перед экспертизой, проверку полномочий в банке, планы производства и ремонтов. Решение остаётся за человеком, а каждую цифру на сайте можно проверить по источнику.')}</p>
+<p class="lead">{ty(f'Команда «{BRAND}» автоматизирует ручные проверки и планирование: сверку проекта перед экспертизой, проверку полномочий в банке, планы производства и ремонтов. Решение остаётся за человеком, а каждую цифру на сайте можно проверить по источнику.')}</p></div>
+<div class="hero-art" aria-hidden="true">{art('tower', 'hero-img', light=True)}<i class="hero-ping"></i></div>
 <ul class="actions"><li><a href="presentation.html">Смотреть презентацию</a></li><li><a href="#construction">{ty('Стройка: AeroBIM и OpenRebar')}</a></li><li><a href="cards.html">{ty(f'Все {N_DEV} в карточках')}</a></li><li><a href="mailto:{mail}">Написать команде</a></li></ul>
+</div>
 {fig_list(hero_figs, 'figs big')}
 </div></section>
 
-<section id="effects" data-rail="Эффект"><div class="wrap">
+<section id="effects" class="has-art" data-rail="Эффект"><div class="wrap">
+{art(HOME_ART['effects'], 'hart', light=True)}
 {sec_head('Эффект', 'Что получает *заказчик*', 'Эффект в рублях, днях и находках. Под каждой цифрой указано, на чём она основана.')}
 <ul class="gains">{''.join(gains)}</ul>
 </div></section>
@@ -493,12 +529,14 @@ def build_index():
 <p class="small muted">{kontur_note}</p>
 </div></section>
 
-<section id="thesis" data-rail="Инвестору"><div class="wrap">
+<section id="thesis" class="has-art" data-rail="Инвестору"><div class="wrap">
+{art(HOME_ART['thesis'], 'hart', light=True)}
 {sec_head('Инвестору', 'Почему это *интересно* инвестору')}
 <div class="theses">{''.join(th_html)}</div>
 </div></section>
 
-<section id="traction" data-rail="Где показаны"><div class="wrap">
+<section id="traction" class="has-art" data-rail="Где показаны"><div class="wrap">
+{art(HOME_ART['traction'], 'hart', light=True)}
 {sec_head('Площадки', 'Где разработки *уже показаны*', 'Конкурсы, хакатоны и запросы заказчиков, под которые сделаны разработки.')}
 <div class="table-wrap"><table class="stack traction">
 <thead><tr><th scope="col">Площадка или заказчик</th><th scope="col">Что было</th><th scope="col">Разработки</th></tr></thead>
@@ -507,12 +545,14 @@ def build_index():
 </tbody></table></div>
 </div></section>
 
-<section id="method" data-rail="Доверие"><div class="wrap">
+<section id="method" class="has-art" data-rail="Доверие"><div class="wrap">
+{art(HOME_ART['method'], 'hart', light=True)}
 {sec_head('Доверие', 'Почему результатам *можно доверять*', 'Четыре правила, на которых построены ключевые продукты.')}
 <ul class="method">{''.join(meth_html)}</ul>
 </div></section>
 
-<section id="portfolio" data-rail="Портфель"><div class="wrap">
+<section id="portfolio" class="has-art" data-rail="Портфель"><div class="wrap">
+{art(HOME_ART['portfolio'], 'hart', light=True)}
 {sec_head('Портфель', f'Все {N_DEV} *по отраслям*', 'У каждой разработки своя страница: эффект для заказчика, как она работает, что проверено и какой следующий шаг.', cx_cta)}
 <figure class="chart">
 <div class="chart-title">Портфель на шкале времени</div>
@@ -523,17 +563,20 @@ def build_index():
 {''.join(port)}
 </div></section>
 
-<section id="pilots" data-rail="Пилоты"><div class="wrap">
+<section id="pilots" class="has-art" data-rail="Пилоты"><div class="wrap">
+{art(HOME_ART['pilots'], 'hart', light=True)}
 {sec_head('Пилоты', 'С чего *начать*', 'Условия пилотов уже описаны. Форму участия — пилот, грант или инвестиции в отдельную линейку — обсуждаем лично.')}
 <ul class="offer">{offer_html}</ul>
 </div></section>
 
-<section id="team" data-rail="Команда"><div class="wrap">
+<section id="team" class="has-art" data-rail="Команда"><div class="wrap">
+{art(HOME_ART['team'], 'hart', light=True)}
 {sec_head('Команда', f'Команда *«{BRAND}»*', 'Два инженера: один отвечает за архитектуру и правила, другой — за измерения и приёмку.')}
 <div class="team">{team_html}</div>
 </div></section>
 
-<section id="contact" data-rail="Контакты"><div class="wrap">
+<section id="contact" class="has-art" data-rail="Контакты"><div class="wrap">
+{art(HOME_ART['contact'], 'hart', light=True)}
 {sec_head('Контакты', 'Напишите *команде*', 'Расскажите, какой продукт вам интересен, — пришлём его подробную презентацию и условия пилота.')}
 <p class="contact-line"><a href="mailto:{mail}">{mail}</a></p>
 <p>{ty(CONTACT['name'])} · <a href="{CONTACT['github']}">github.com/{OWNER}</a></p>
@@ -912,7 +955,8 @@ def build_deck():
     slides = []
 
     def add(sid, title, head, body, v=None, cls='', foot=''):
-        slides.append(dict(sid=sid, title=title, head=head, body=body, v=v, cls=cls, foot=foot))
+        slides.append(dict(sid=sid, title=title, head=head, body=body, v=v, cls=cls, foot=foot,
+                           art=DECK_ART.get(sid)))
 
     # 1. обложка
     tiles = ''.join(f'<span data-v="{v}">{ill.icon("v-" + v)}</span>' for v, _, _ in VERTICALS if v != 'other')
@@ -1080,8 +1124,9 @@ def build_deck():
         cl = ('slide ' + sl['cls']).strip()
         no = '' if sl['sid'] == 'cover' else f'<p class="s-no"><b>{BRAND}</b> · {i} / {n}</p>'
         foot = sl['foot'] or '<p></p>'
+        pic = art(sl['art'], 's-hart') if sl['art'] else ''
         out.append(f'<section class="{cl}" id="{sl["sid"]}"{dv} aria-roledescription="слайд" '
-                   f'aria-label="{i} из {n}: {esc(sl["title"])}" data-title="{esc(sl["title"])}">'
+                   f'aria-label="{i} из {n}: {esc(sl["title"])}" data-title="{esc(sl["title"])}">{pic}'
                    f'<div class="slide-in">{sl["head"]}<div class="s-body">{sl["body"]}</div>'
                    f'<div class="s-foot">{foot}{no}</div></div></section>')
         rail.append(f'<button type="button" data-go="{i - 1}" aria-label="{i}. {esc(sl["title"])}">'

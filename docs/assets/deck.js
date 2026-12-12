@@ -74,7 +74,12 @@
     split = false;
     heads.forEach(function (h, k) { if (h) { h.classList.remove('kin'); h.innerHTML = plain[k]; } });
   }
-  addEventListener('beforeprint', unsplit);
+  /* рисунки слайдов грузятся лениво; на сцене соседние и все перед печатью — заранее */
+  function warm(k) {
+    var im = slides[k] && slides[k].querySelector('.s-hart');
+    if (im && im.loading === 'lazy') im.loading = 'eager';
+  }
+  addEventListener('beforeprint', function () { slides.forEach(function (s, k) { warm(k); }); unsplit(); });
   addEventListener('afterprint', function () { if (stage && !still.matches) kinetic(true); });
 
   function setOff(b, off) { if (b) b.setAttribute('aria-disabled', off ? 'true' : 'false'); }
@@ -96,6 +101,7 @@
         h.classList.add('in');
       }
     }
+    if (stage) { warm(cur); warm(cur + 1); warm(cur - 1); }  // в ленте на узком экране рисунков нет
     if (countEl) countEl.textContent = String(cur + 1);
     if (bar) bar.style.width = ((cur + 1) / n * 100) + '%';
     rail.forEach(function (b, k) {
@@ -319,6 +325,11 @@
         q = 0;
         aura.style.setProperty('--cx', px + 'px');
         aura.style.setProperty('--cy', py + 'px');
+        var im = slides[cur].querySelector('.s-hart');
+        if (im) {
+          im.style.setProperty('--ax', (px / innerWidth * 2 - 1).toFixed(3));
+          im.style.setProperty('--ay', (py / innerHeight * 2 - 1).toFixed(3));
+        }
       });
     }, { passive: true });
   }

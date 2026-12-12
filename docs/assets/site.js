@@ -302,7 +302,8 @@
     }, { passive: true });
   }
 
-  // ---------- блик под курсором ----------
+  // ---------- блик под курсором; башня в герое чуть смещается навстречу ----------
+  var heroArt = document.querySelector('.hero-art');
   var spotRaf = 0, spotEv = null;
   document.addEventListener('pointermove', function (ev) {
     if (ev.pointerType !== 'mouse') return;
@@ -310,6 +311,10 @@
     if (spotRaf) return;
     spotRaf = requestAnimationFrame(function () {
       spotRaf = 0;
+      if (heroArt && window.scrollY < window.innerHeight) {
+        heroArt.style.setProperty('--hx', ((spotEv.clientX / window.innerWidth - .5) * -16).toFixed(1) + 'px');
+        heroArt.style.setProperty('--hy', ((spotEv.clientY / window.innerHeight - .5) * -10).toFixed(1) + 'px');
+      }
       var t = spotEv.target && spotEv.target.closest ? spotEv.target.closest('.card, .prod') : null;
       if (!t) return;
       var r = t.getBoundingClientRect();

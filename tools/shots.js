@@ -26,7 +26,7 @@ const ASSETS = path.join(DOCS, 'assets');
 const PDF = 'kod-budushchego.pdf'; // то же имя, что PDF_FILE в build.py
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.xml': 'application/xml',
 };
 
@@ -65,6 +65,12 @@ async function printDeck(browser, base) {
   await page.evaluate(() => dispatchEvent(new Event('beforeprint'))); // заголовки целиком, без деления на слова
   await page.emulateMedia({ media: 'print' });
   await page.evaluate(() => document.fonts.ready);
+  // рисунки слайдов грузятся лениво: в PDF они должны попасть все, уже раскодированные
+  await page.evaluate(() => Promise.all([...document.images].map(im => {
+    im.loading = 'eager';
+    return (im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; }))
+      .then(() => im.decode()).catch(() => {});
+  })));
   await page.waitForTimeout(400);
   const fp = await page.evaluate(() =>
     new URL(document.querySelector('[data-deck-pdf]').href).searchParams.get('v'));

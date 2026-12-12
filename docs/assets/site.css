@@ -1171,12 +1171,86 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
 .top nav a.nav-cta[aria-current="page"] { text-decoration: none; box-shadow: var(--btn-shadow), 0 0 0 2px color-mix(in srgb, var(--data) 45%, transparent); }
 @media (max-width: 1239px) { .brand span { display: none; } }
 
+/* ---------- картинки-метафоры: светящиеся линии, сгенерированы в Figma ----------
+   У каждой два варианта: тёмные линии на бумаге для светлой темы (art-l)
+   и свечение для тёмной (art-d). Скрытый вариант с ленивой загрузкой браузер не скачивает. */
+.hero-img, .hart { display: block; pointer-events: none; user-select: none; }
+.art-d { display: none; }
+:root[data-theme="dark"] .art-d { display: block; }
+:root[data-theme="dark"] .art-l { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .art-d { display: block; }
+  :root:not([data-theme="light"]) .art-l { display: none; }
+}
+
+/* герой: башня под сканером, точка расхождения отмечена кольцом */
+.hero-art { display: none; }
+@media (min-width: 900px) {
+  .hero-main {
+    display: grid; align-items: center;
+    grid-template-columns: minmax(0, 1fr) clamp(12.5rem, 24vw, 21.5rem);
+    column-gap: clamp(1rem, 2.5vw, 2.5rem);
+  }
+  .hero-main .actions { grid-column: 1 / -1; }
+  .hero-art {
+    display: block; position: relative; width: 100%; aspect-ratio: 733 / 1100; pointer-events: none;
+    margin-block: -2.6rem -1.4rem;
+    translate: var(--hx, 0px) var(--hy, 0px);
+    transition: translate 1.2s var(--ease);
+    -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent);
+    mask-image: linear-gradient(180deg, #000 74%, transparent);
+  }
+  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
+.hero-ping { position: absolute; left: 71.7%; top: 62%; width: 1.5rem; height: 1.5rem; margin: -.75rem 0 0 -.75rem; }
+.hero-ping::before, .hero-ping::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--claret);
+}
+.hero-ping::before { opacity: .8; }
+.hero-ping::after { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art { animation: art-in 1.6s var(--ease) .3s both; }
+  .hero-ping::after { animation: ping 2.8s cubic-bezier(.2, .6, .35, 1) 1.9s 5; }
+}
+@keyframes art-in { from { opacity: 0; scale: .96; } }
+@keyframes ping { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
+
+/* разделы главной: метафора справа от заголовка, под неё отведено место */
+.has-art { isolation: isolate; }
+.has-art > .wrap { position: relative; --hart-h: clamp(9.5rem, 14vw, 12.5rem); }
+.hart {
+  position: absolute; z-index: -1; top: 0; right: 0;
+  width: auto; height: var(--hart-h); max-width: 34%;
+  object-fit: contain; object-position: right center; opacity: .75;
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, #000 78%, transparent);
+}
+:root[data-theme="dark"] .hart { opacity: .85; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hart { opacity: .85; } }
+@media (min-width: 761px) {
+  .has-art .section-head { min-height: var(--hart-h); align-content: center; max-width: min(72ch, 66% - 2rem); }
+}
+@media (max-width: 760px) { .hart { display: none !important; } }
+/* появляется и чуть сдвигается вместе с прокруткой; без поддержки просто стоит на месте */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hart {
+      animation: hart-in linear both, hart-drift linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 5% cover 35%, cover 0% cover 100%;
+    }
+  }
+}
+@keyframes hart-in { from { opacity: 0; scale: .94; } }
+@keyframes hart-drift { from { translate: 0 1rem; } to { translate: 0 -1rem; } }
+
 @media (forced-colors: active) {
   .acc, h1 .acc, h2 .acc, .figs.big .fig-v, .gains .fig-v, .kin .acc .w > span { background: none; -webkit-text-fill-color: currentColor; }
-  body::after, .aura, .pg, .rail { display: none; }
+  body::after, .aura, .pg, .rail, .hero-art, .hart { display: none !important; }
 }
 @media print {
-  body::after, .aura, .pg, .rail { display: none !important; }
+  body::after, .aura, .pg, .rail, .hero-art, .hart { display: none !important; }
+  .hero-main { display: block; }
   .acc, h1 .acc, h2 .acc, .figs.big .fig-v, .gains .fig-v, .kin .acc .w > span { background: none; -webkit-text-fill-color: currentColor; color: #0b6e78; }
   .js-rv .rv { opacity: 1 !important; transform: none !important; filter: none !important; }
   .kin .w > span { transform: none !important; }

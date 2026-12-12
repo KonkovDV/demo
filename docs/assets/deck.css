@@ -47,6 +47,7 @@
 }
 section.slide:first-of-type { border-top: 0; }
 .slide-in {
+  position: relative; z-index: 1;
   height: 100%;
   display: flex; flex-direction: column;
   padding: var(--pad-t) var(--pad-x) var(--pad-b);
@@ -61,6 +62,24 @@ section.slide:first-of-type { border-top: 0; }
 .slide h2 { font-size: var(--t-xl); font-weight: 700; line-height: 1.06; letter-spacing: -.035em; max-width: 23em; }
 .slide h3 { font-size: var(--t-m); font-weight: 700; line-height: 1.22; letter-spacing: -.02em; }
 .slide .ic { width: 1.35em; height: 1.35em; flex: none; }
+
+/* метафора слайда: светящийся рисунок из Figma в правом верхнем углу, рядом с заголовком.
+   Высота подобрана так, чтобы рисунок кончался над таблицами и карточками;
+   низ слегка растворяется, курсор чуть сдвигает рисунок */
+.s-hart {
+  position: absolute; z-index: 0; top: 2.4cqw; right: 3.6cqw;
+  width: auto; height: 15.5cqw; max-width: 30cqw; object-fit: contain; object-position: right top;
+  opacity: .8; pointer-events: none; user-select: none;
+  transform: translate(calc(var(--ax, 0) * -.9cqw), calc(var(--ay, 0) * -.6cqw));
+  transition: transform 1.4s var(--ease);
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent);
+  mask-image: linear-gradient(180deg, #000 62%, transparent);
+}
+.s-dark .s-hart { opacity: .9; }
+#effect .s-hart { height: 12.5cqw; }
+#planning .s-hart { height: 13.5cqw; }
+#problem .s-hart, #banks .s-hart { height: 17cqw; }
+#team .s-hart { height: 18.5cqw; }
 
 .s-head { margin-bottom: var(--g3); }
 .s-eyebrow {
@@ -424,6 +443,7 @@ section.slide:first-of-type { border-top: 0; }
     animation: deck-rise .8s var(--ease) both; animation-delay: var(--sd, 0s);
   }
   .deck-stage:not(.deck-grid) .is-current[data-dir] .s-tiles span { animation: deck-pop .9s cubic-bezier(.2, .9, .25, 1.12) both; animation-delay: calc(.3s + var(--k, 0) * 60ms); }
+  .deck-stage:not(.deck-grid) .is-current[data-dir] .s-hart { animation: deck-art 1.6s var(--ease) .1s both; }
   .slide .s-lead { --sd: .2s; }
   .slide .s-hm { --sd: .32s; }
   .slide .s-foot { --sd: .55s; }
@@ -442,6 +462,8 @@ section.slide:first-of-type { border-top: 0; }
 @keyframes deck-in { from { opacity: 0; } }
 @keyframes deck-rise { from { opacity: 0; transform: translateY(1.6cqw) scale(.985); filter: blur(.5cqw); } }
 @keyframes deck-pop { from { opacity: 0; transform: scale(.55) rotate(-10deg); } }
+@keyframes deck-art { from { opacity: 0; scale: 1.07; translate: 0 1.2cqw; } }
+@media (prefers-reduced-motion: reduce) { .s-hart { transform: none; transition: none; } }
 .slide ::selection { background: #5cc4cc; color: #0d0b09; }
 
 /* ---------- старый браузер без единиц контейнера (Safari до 16):
@@ -453,6 +475,7 @@ section.slide:first-of-type { border-top: 0; }
     --g1: .5rem; --g2: 1rem; --g3: 1.6rem; --rad: 16px;
     aspect-ratio: auto; min-height: calc(min(1180px, 100vw - 2.5rem) * 9 / 16);
   }
+  .s-hart { display: none; }
   .s-glass, .s-prod, .s-gains li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li { box-shadow: var(--glass-edge); }
   .s-prod, .s-gains li, .s-lines li, .s-core { box-shadow: var(--glass-edge), inset 0 3px 0 var(--acc); }
   .s-offers li { gap: .3rem; box-shadow: var(--glass-edge), inset 3px 0 0 var(--acc); }
@@ -488,6 +511,7 @@ section.slide:first-of-type { border-top: 0; }
     aspect-ratio: auto; border-radius: 20px;
   }
   .slide h2 { max-width: none; }
+  .s-hart { display: none; }
   .s-eyebrow::before { width: 1.4rem; }
   .s-cover .s-body, .s-cols, .s-pipe, .s-princ, .s-con, .s-duo, .s-plat, .s-gains, .s-port,
   .s-offers, .s-team, .s-lines, .s-figs3, .s-inds { grid-template-columns: minmax(0, 1fr); }
