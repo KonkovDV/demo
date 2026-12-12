@@ -64,12 +64,23 @@ ICONS = {
                  '<path d="M7.5 12.5h2.6l1.4-2.5 2 4 1.3-1.5h1.7"/>'),
     'v-science': '<path d="M17 5H7l5.5 7L7 19h10"/>',
     'v-other': '<path d="M12 4.5l2.1 4.8 5.3.5-4 3.5 1.2 5.2L12 15.8l-4.6 2.7 1.2-5.2-4-3.5 5.3-.5z"/>',
+    # Схема сути: что продукт берёт на входе и что получает заказчик
+    'in': ('<path d="M12 3.5V12M8.5 8.5 12 12l3.5-3.5"/>'
+           '<path d="M3.5 13.5h4.3l1.4 2.5h5.6l1.4-2.5h4.3V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18z"/>'),
+    'result': '<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.8-5"/>',
+    # Кнопки пошагового разбора
+    'play': '<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>',
+    'pause': '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3"/>',
+    'replay': '<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.5 4.5v4h4"/>',
+    'prev': '<path d="m14.5 6-6 6 6 6"/>',
+    'next': '<path d="m9.5 6 6 6-6 6"/>',
 }
 
 
-def icon(name):
+def icon(name, cls=''):
     """Иконка шага. Рядом всегда стоит заголовок, поэтому программы
     чтения с экрана её пропускают."""
-    return ('<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" '
+    c = f'ic {cls}' if cls else 'ic'
+    return (f'<svg class="{c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" '
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
             f'{ICONS[name]}</svg>')

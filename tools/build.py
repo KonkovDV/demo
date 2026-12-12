@@ -24,7 +24,7 @@ import deep  # noqa: E402
 import ill  # noqa: E402
 from content import (AS_OF, AS_OF_ISO, FORKS_AS_OF, BASE_PATH, BRAND, CONTACT, FORK_GROUPS,  # noqa: E402
                      FORK_NOTE, OWNER, SITE_REPO, SITE_URL, TEAM, VERTICALS, gh)
-from cards import CARD_DEEP, CARD_FIG, CARD_TEXT  # noqa: E402
+from cards import CARD_DEEP, CARD_FIG, CARD_FLOW, CARD_TEXT, FLOW_LABELS  # noqa: E402
 from projects_a import PROJECTS_A  # noqa: E402
 from projects_b import PROJECTS_B  # noqa: E402
 from typo import MONTHS_G, NB, dfmt, esc, num, plural, ty  # noqa: E402
@@ -197,10 +197,16 @@ def href_to(slug, depth):
 
 
 def card(p, depth):
+    """Плитка портфеля на главной: цвет и значок отрасли, эффект, стадия и ссылка на карточку со схемой."""
     eff = p['effect'][0][0] if p.get('effect') else ''
     eff_html = f'<p class="eff">{ty(eff)}</p>' if eff else ''
-    return (f'<article class="card"><h3><a href="{href_to(p["slug"], depth)}">{ty(p["name"])}</a></h3>'
-            f'{eff_html}<p>{ty(p["card"])}</p><p class="meta">{ty(p["stage"])}</p></article>')
+    pre = '../' * depth
+    return (f'<article class="card" data-v="{p["vertical"]}">'
+            f'<p class="card-top"><span class="cx-ico" aria-hidden="true">{ill.icon("v-" + p["vertical"])}</span>'
+            f'<span>{ty(p["stage"])}</span></p>'
+            f'<h3><a href="{href_to(p["slug"], depth)}">{ty(p["name"])}</a></h3>'
+            f'{eff_html}<p>{ty(p["card"])}</p>'
+            f'<p class="card-go"><a href="{pre}cards.html#{p["slug"]}">Суть в схеме</a></p></article>')
 
 
 def link_project(slug, depth=0):
@@ -415,7 +421,8 @@ def build_index():
         if not ps:
             continue
         cards = '\n'.join(card(p, 0) for p in ps)
-        port.append(f'<div class="vert" id="v-{vkey}"><div class="vert-head"><h3>{ty(vname)}</h3>'
+        port.append(f'<div class="vert" id="v-{vkey}" data-v="{vkey}"><div class="vert-head">'
+                    f'<span class="cx-ico" aria-hidden="true">{ill.icon("v-" + vkey)}</span><h3>{ty(vname)}</h3>'
                     f'<p>{ty(vdesc)}</p></div><div class="cards">{cards}</div></div>')
 
     offer_html = '\n'.join(f'<li><b>{link_project(s)}</b>{ty(t)}</li>' for s, t in OFFERS)
@@ -432,7 +439,7 @@ def build_index():
 <p class="eyebrow">Инвесторам и заказчикам</p>
 <h1>{ty('Проверяемый ИИ для стройки, банков и промышленности')}</h1>
 <p class="lead">{ty(f'Команда «{BRAND}» автоматизирует ручные проверки и планирование: сверку проекта перед экспертизой, проверку полномочий в банке, планы производства и ремонтов. Решение остаётся за человеком, а каждую цифру на сайте можно проверить по источнику.')}</p>
-<ul class="actions"><li><a href="#construction">{ty('Стройка: AeroBIM и OpenRebar')}</a></li><li><a href="#pilots">Условия пилотов</a></li><li><a href="mailto:{mail}">Написать команде</a></li></ul>
+<ul class="actions"><li><a href="#construction">{ty('Стройка: AeroBIM и OpenRebar')}</a></li><li><a href="cards.html">{ty(f'Все {N_DEV} в карточках')}</a></li><li><a href="#pilots">Условия пилотов</a></li><li><a href="mailto:{mail}">Написать команде</a></li></ul>
 {fig_list(hero_figs, 'figs big')}
 </div></section>
 
@@ -468,7 +475,7 @@ def build_index():
 </div></section>
 
 <section id="portfolio"><div class="wrap">
-<div class="section-head"><h2>{ty(f'Все {N_DEV} по отраслям')}</h2><p>{ty('У каждой разработки своя страница: эффект для заказчика, как она работает, что проверено и какой следующий шаг.')}</p><p class="cx-cta"><a href="cards.html">{ty('Карточки всех разработок: суть, задача и результат на одном экране')}</a></p></div>
+<div class="section-head"><h2>{ty(f'Все {N_DEV} по отраслям')}</h2><p>{ty('У каждой разработки своя страница: эффект для заказчика, как она работает, что проверено и какой следующий шаг.')}</p><p class="cx-cta"><a href="cards.html">{ty('Карточки: суть каждой разработки в схеме и шаги работы по одному')}</a></p></div>
 <figure class="chart">
 <div class="chart-title">Портфель на шкале времени</div>
 <div class="tl" id="timeline" aria-describedby="tl-cap"><noscript><p class="muted">{ty('Шкала времени рисуется скриптом. Все разработки перечислены ниже.')}</p></noscript></div>
@@ -579,10 +586,13 @@ def build_project(i, p):
     facts_html = ''.join(f'<div><dt>{k}</dt><dd>{ty(v)}</dd></div>' for k, v in facts)
     links = ''.join(f'<li><a href="{esc(u)}">{ty(t)}</a></li>' for t, u in p['links'])
     actions = f'<ul class="actions">{links}</ul>' if links else ''
+    flow = (f'<div class="p-flow" data-v="{p["vertical"]}">{cx_flow(p)}'
+            f'<p class="p-flow-go"><a href="../cards.html#{p["slug"]}">{ty("Карточка проекта: шаги работы по одному")}</a></p></div>')
     head = f'''<p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-{p['vertical']}">{ty(vname)}</a></p>
 <header class="p-head">
 <h1>{ty(p['name'])}</h1>
 <p class="lead">{ty(p['title'])}</p>
+{flow}
 <dl class="facts">{facts_html}</dl>
 {actions}
 </header>'''
@@ -670,6 +680,26 @@ def _q(*parts):
 CX_TABS = ('Суть', 'Задача и результат', 'Как работает', 'Кому и что дальше')
 
 
+def cx_flow(p):
+    """Суть в схеме: на входе → что делает → результат. Средний шаг несёт значок отрасли."""
+    icons = ('in', 'v-' + p['vertical'], 'result')
+    items = ''.join(f'<li><p class="cx-fl">{ill.icon(ic)}{ty(lab)}</p><p>{ty(t)}</p></li>'
+                    for ic, lab, t in zip(icons, FLOW_LABELS, CARD_FLOW[p['slug']]))
+    return f'<ol class="cx-flow" aria-label="Суть в схеме">{items}</ol>'
+
+
+# Кнопки пошагового разбора. Без скрипта их нет, а шаги видны списком.
+CX_WALK = ('<div class="cx-walk">'
+           '<button type="button" class="cx-play" data-state="idle">'
+           + ill.icon('play', 'ic-play') + ill.icon('pause', 'ic-pause') + ill.icon('replay', 'ic-replay')
+           + '<span>Пройти по шагам</span></button>'
+           '<button type="button" class="cx-stepbtn" data-dir="-1" aria-label="Предыдущий шаг" disabled>'
+           + ill.icon('prev') + '</button>'
+           '<button type="button" class="cx-stepbtn" data-dir="1" aria-label="Следующий шаг">'
+           + ill.icon('next') + '</button>'
+           '<span class="cx-walk-n" aria-live="polite"></span></div>')
+
+
 def cx_card(p, vname):
     slug = p['slug']
     about, buyer = CARD_TEXT[slug]
@@ -698,17 +728,22 @@ def cx_card(p, vname):
                 else f'<span class="cx-n" aria-hidden="true">{i}</span>')
         head = f'<b>{ty(h)}</b>' if h else ''
         step_li.append(f'<li>{mark}<div>{head}<p>{ty(t)}</p></div></li>')
+    result = (f'<div class="cx-res"><span class="cx-n">{ill.icon("result")}</span>'
+              f'<div><b>Результат</b><p>{ty(CARD_FLOW[slug][2])}</p></div></div>')
     buyer_label = 'Место в портфеле' if p.get('market_title') == 'Место в портфеле' else 'Для кого'
-    dl = [(buyer_label, buyer), ('Откуда задача', p['context'])] + ([('Следующий шаг', nxt)] if nxt else [])
+    dl = [(buyer_label, buyer), ('Откуда задача', p['context'])]
     dl_html = ''.join(f'<div><dt>{ty(a)}</dt><dd>{ty(b)}</dd></div>' for a, b in dl)
+    road = [('Сейчас', p['stage'])] + ([('Следующий шаг', nxt)] if nxt else [])
+    road_html = ''.join(f'<li><p class="cx-lab">{ty(a)}</p><p>{ty(b)}</p></li>' for a, b in road)
 
     panels = [
         f'<p class="cx-about">{ty(about)}</p>',
         (f'<div class="cx-ba"><div class="cx-b"><p class="cx-lab">Задача</p><p>{ty(problem)}</p></div>'
          f'<div class="cx-arrow" aria-hidden="true"></div>'
-         f'<div class="cx-a"><p class="cx-lab">Результат</p><ul class="cx-eff">{eff}</ul></div></div>'),
-        f'<ol class="cx-steps">{"".join(step_li)}</ol>',
-        f'<dl class="cx-dl">{dl_html}</dl>',
+         f'<div class="cx-a"><p class="cx-lab">Что получает заказчик</p><ul class="cx-eff">{eff}</ul></div></div>'),
+        f'{CX_WALK}<ol class="cx-steps">{"".join(step_li)}</ol>{result}',
+        (f'<dl class="cx-dl">{dl_html}</dl>'
+         f'<ol class="cx-road" aria-label="Стадия и следующий шаг">{road_html}</ol>'),
     ]
     tab_html = []
     for i, t in enumerate(CX_TABS):
@@ -723,18 +758,20 @@ def cx_card(p, vname):
         for i, (t, body) in enumerate(zip(CX_TABS, panels)))
     code = (f'<a href="{esc(gh(p["repo"]))}">Код на GitHub</a>'
             if p.get('repo') and not p.get('private') else '')
-    q = _q(p['name'], p['title'], about, buyer, vname, problem, p.get('card', ''))
+    q = _q(p['name'], p['title'], about, buyer, vname, problem, p.get('card', ''), *CARD_FLOW[slug])
     return (f'<article class="cx" id="{slug}" data-v="{p["vertical"]}" data-q="{esc(q)}" '
             f'aria-labelledby="{slug}-h">'
+            f'<div class="cx-hero">'
             f'<div class="cx-top"><span class="cx-ico" aria-hidden="true">{ill.icon("v-" + p["vertical"])}</span>'
             f'<p class="cx-stage">{ty(p["stage"])}</p></div>'
             f'<h3 id="{slug}-h"><a href="projects/{slug}.html">{ty(p["name"])}</a></h3>'
-            f'<p class="cx-what">{ty(p["title"])}</p>{fig}'
+            f'<p class="cx-what">{ty(p["title"])}</p>{fig}</div>'
+            f'<div class="cx-body">{cx_flow(p)}'
             f'<div class="cx-tabs" role="tablist" aria-label="{esc(p["name"])}: разделы карточки">{tabs}</div>'
             f'{pan}'
             f'<p class="cx-links"><a class="cx-more" href="projects/{slug}.html">Подробно о проекте</a>{code}'
             f'<button type="button" class="cx-copy" data-cx-copy="{slug}">Скопировать ссылку</button></p>'
-            f'</article>')
+            f'</div></article>')
 
 
 def build_cards():
@@ -754,8 +791,9 @@ def build_cards():
             f'<h2>{ty(vname)}</h2><p>{ty(vdesc)}</p></div>'
             f'<div class="cx-grid">{cards_html}</div></div>')
     n = len(PROJECTS)
-    lead = (f'У каждой из {n} разработок своя карточка: суть простыми словами, задача и результат, '
-            'как работает и кому нужна. Выберите отрасль или найдите проект по слову.')
+    lead = ('Схема на каждой карточке показывает суть разработки: что она берёт на входе, что делает '
+            'и что получает заказчик. Во вкладках — задача, шаги работы и следующий шаг. '
+            f'Вид «Кратко» оставляет одни схемы, чтобы быстро сравнить все {n} разработок.')
     body = f'''
 <div class="wrap">
 <p class="crumbs"><a href="index.html">Портфель</a></p>
@@ -766,15 +804,16 @@ def build_cards():
 <div class="cx-tools">
 <label class="cx-search"><span class="vh">Найти разработку</span><input type="search" data-cx-search placeholder="Поиск: банк, трамвай, протез" autocomplete="off"></label>
 <div class="cx-chips" role="group" aria-label="Отрасли">{''.join(chips)}</div>
-<p class="cx-count" aria-live="polite">Показано {n} из {n}</p>
+<div class="cx-meta"><p class="cx-count" aria-live="polite">Показано {n} из {n}</p>
+<div class="cx-view" role="group" aria-label="Вид карточек"><button type="button" data-cx-view="full" aria-pressed="true">Подробно</button><button type="button" data-cx-view="brief" aria-pressed="false">Кратко</button></div></div>
 </div>
 {''.join(groups)}
 <p class="cx-empty" hidden>{ty('Ничего не найдено. Попробуйте другое слово или выберите «Все».')}</p>
 </div>
 '''
     return page(path='cards.html', title=f'Карточки разработок — портфель «{BRAND}»',
-                desc=f'{n} разработок команды «{BRAND}»: суть простыми словами, задача и результат, '
-                     'как работает и кому нужна.',
+                desc=f'{n} разработок команды «{BRAND}» в карточках: суть в схеме, задача и результат, '
+                     'шаги работы и следующий шаг.',
                 body=body, depth=0, head_extra='\n<script src="assets/cards.js" defer></script>')
 
 
