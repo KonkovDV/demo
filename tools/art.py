@@ -53,8 +53,9 @@ PROJECT_ART = (
     'hod-mysli-2026-alphabet', 'rightrack', 'snow',
 )
 ART.update({slug: (f'p-{slug}', 640, True, True) for slug in PROJECT_ART})
-# Знаки команды вместо портретов, пока нет фотографий.
-ART.update({name: (name, 360, True, True) for name in ('team-konkov', 'team-konkova')})
+# Знаки команды вместо портретов, пока нет фотографий. Они стоят в тёмном круге
+# в обеих темах, поэтому светлый вариант им не нужен.
+ART.update({name: (name, 360, True, False) for name in ('team-konkov', 'team-konkova')})
 
 INK = np.array([0x0b, 0x6e, 0x78]) / 255      # --link светлой темы
 INK_DEEP = np.array([0x05, 0x3a, 0x40]) / 255  # самые яркие линии

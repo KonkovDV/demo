@@ -180,15 +180,16 @@ def head_art(name, pre=''):
 TEAM_DIR = DOCS / 'assets' / 'team'
 
 
-def team_ava(t, pre='', dark_only=False):
-    """Портрет участника: фото из assets/team, пока его нет — знак в стиле сайта."""
+def team_ava(t, pre=''):
+    """Портрет участника: фото из assets/team, пока его нет — знак в стиле сайта.
+    Знак стоит в тёмном круге в обеих темах, поэтому светлого варианта у него нет."""
     for ext in ('avif', 'webp'):
         f = TEAM_DIR / f'{t["key"]}.{ext}'
         if f.exists():
             w, h = avif_size(f) if ext == 'avif' else img_size(f)
             return (f'<img class="ava-photo" src="{pre}assets/team/{f.name}" alt="" width="{w}" height="{h}" '
                     'loading="lazy" decoding="async">')
-    return art(f'team-{t["key"]}', 'ava-art', light=not dark_only, pre=pre)
+    return art(f'team-{t["key"]}', 'ava-art', pre=pre)
 
 
 HEADER_LINKS = [('effects', 'Эффект'), ('construction', 'Стройка'), ('portfolio', 'Портфель'),
@@ -521,7 +522,7 @@ def build_index():
 
     offer_html = '\n'.join(f'<li><b>{link_project(s)}</b>{ty(t)}</li>' for s, t in OFFERS)
     team_html = '\n'.join(
-        f'<div class="person"><span class="ava" aria-hidden="true">{team_ava(t, dark_only=True)}</span>'
+        f'<div class="person"><span class="ava" aria-hidden="true">{team_ava(t)}</span>'
         f'<div><h3>{ty(t["name"])}</h3><p class="role">{ty(t["role"])}</p><p>{ty(t["text"])}</p></div></div>'
         for t in TEAM)
 
@@ -1136,7 +1137,7 @@ def build_deck():
 
     # 13. команда
     people = ''.join(
-        f'<li><span class="s-ava" aria-hidden="true">{team_ava(t, dark_only=True)}</span>'
+        f'<li><span class="s-ava" aria-hidden="true">{team_ava(t)}</span>'
         f'<div><h3>{ty(t["name"])}</h3><p class="s-role">{ty(t["role"])}</p><p>{ty(t["text"])}</p></div></li>'
         for t in TEAM)
     add('team', 'Команда', d_head('Команда', 'Два инженера: *архитектура и правила, измерения и приёмка*'),
