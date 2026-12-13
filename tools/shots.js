@@ -2,6 +2,7 @@
 
      node tools/shots.js           # PDF снимается, только если слайды изменились
      node tools/shots.js --force   # снять PDF заново в любом случае
+     node tools/shots.js --readme  # только картинки для README в .github/readme
 
    Нужны Node.js, Python 3 и Playwright с Chromium:
      npm install -g playwright && npx playwright install chromium
@@ -31,6 +32,7 @@ const TYPES = {
 };
 
 const FORCE = process.argv.includes('--force'); // снять PDF заново, даже если слайды не менялись
+const README = process.argv.includes('--readme');
 const STAMP = path.join(ROOT, 'data', 'shots.json');
 
 function stamp() {
@@ -256,12 +258,75 @@ async function make({ kind, base, label }) {
   }
 }
 
+/* README: баннер из первого экрана главной для светлой и тёмной темы GitHub
+   и четыре экрана сайта 1440 × 900 */
+const README_DIR = path.join(ROOT, '.github', 'readme');
+const README_SHOTS = [
+  // файл, страница, что поставить под шапку, тема
+  ['effects', 'index.html', '#effects', 'light'],
+  ['presentation', 'presentation.html#construction', null, 'dark'],
+  ['aerobim', 'projects/aerobim.html', '.p-hero', 'dark'],
+  ['cards', 'cards.html', '#aerobim', 'light'],
+];
+
+/* шрифты и картинки в кадре загружены: ленивые ниже экрана не грузятся, их не ждём */
+async function settle(page) {
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].filter(im => {
+    const r = im.getBoundingClientRect();
+    return r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+  }).map(im => im.decode().catch(() => {}))]));
+  await page.waitForTimeout(300);
+}
+
+async function readme(browser, base) {
+  fs.mkdirSync(README_DIR, { recursive: true });
+  for (const scheme of ['light', 'dark']) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2,
+                                           colorScheme: scheme, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(base + 'index.html', { waitUntil: 'networkidle' });
+    await page.addStyleTag({ content: '.skip, .top, .pg, .hero .lead, .hero .actions { display: none !important; }' });
+    await page.evaluate(() => {
+      document.querySelector('.hero .eyebrow').textContent = 'Код будущего · портфель разработок';
+    });
+    await settle(page);
+    const box = await page.evaluate(() => {
+      const rs = [...document.querySelectorAll('.hero .eyebrow, .hero h1, .hero .figs, .hero-img')]
+        .map(e => e.getBoundingClientRect()).filter(r => r.height > 0);
+      return { top: Math.min(...rs.map(r => r.top)), bottom: Math.max(...rs.map(r => r.bottom)) };
+    });
+    const y = Math.max(0, Math.floor(box.top) - 56);
+    await page.screenshot({ path: path.join(README_DIR, `banner-${scheme}.jpg`), type: 'jpeg', quality: 85,
+                            clip: { x: 0, y, width: 1280, height: Math.ceil(box.bottom) + 56 - y } });
+    await ctx.close();
+    console.log('README', `banner-${scheme}.jpg`);
+  }
+  for (const [name, url, target, scheme] of README_SHOTS) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(base + url, { waitUntil: 'networkidle' });
+    await page.addStyleTag({ content: '.pg { display: none !important; }' });
+    if (target) {
+      await page.evaluate(sel => {
+        const top = document.querySelector(sel).getBoundingClientRect().top + scrollY;
+        scrollTo(0, top - document.querySelector('.top').offsetHeight - 24);
+      }, target);
+    }
+    await settle(page);
+    await page.screenshot({ path: path.join(README_DIR, `${name}.jpg`), type: 'jpeg', quality: 85 });
+    await ctx.close();
+    console.log('README', `${name}.jpg`);
+  }
+}
+
 (async () => {
   build('--for-shots');
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}/demo/`;
   const browser = await chromium.launch();
   try {
+    if (README) return await readme(browser, base);
     const fp = await printDeck(browser, base);
     const covers = JSON.parse(execFileSync('python3', [path.join(ROOT, 'tools', 'build.py'), '--covers']));
     await posters(browser, base, covers.slugs);

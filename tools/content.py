@@ -57,7 +57,7 @@ VERTICALS = [
 ]
 
 # Портрет: фото docs/assets/team/<key>.avif или .webp, если оно есть, иначе знак team-<key>
-# из docs/assets/art (штурвал и гироскоп, сгенерированы в Figma).
+# из docs/assets/art (штурвал и гироскоп).
 TEAM = [
     {
         'key': 'konkov',

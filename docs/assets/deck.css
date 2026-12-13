@@ -2,7 +2,7 @@
    Слайд 16:9 — контейнер: размеры внутри заданы в долях его ширины (cqw),
    поэтому слайд одинаково выглядит на ноутбуке, проекторе и в PDF.
    Тёмная сцена, живой свет, зерно, бирюзовые цифры, точки слайдов справа,
-   клавиши-подсказки внизу — по мотивам презентации Right Track.
+   клавиши-подсказки внизу.
    Режимы: сцена (широкий экран со скриптом), лента (без скрипта),
    телефон (слайды в колонку), печать (слайд на страницу 16:9). */
 
@@ -63,7 +63,7 @@ section.slide:first-of-type { border-top: 0; }
 .slide h3 { font-size: var(--t-m); font-weight: 700; line-height: 1.22; letter-spacing: -.02em; }
 .slide .ic { width: 1.35em; height: 1.35em; flex: none; }
 
-/* метафора слайда: светящийся рисунок из Figma в правом верхнем углу, рядом с заголовком.
+/* метафора слайда: светящийся рисунок в правом верхнем углу, рядом с заголовком.
    Высота подобрана так, чтобы рисунок кончался над таблицами и карточками;
    низ слегка растворяется, курсор чуть сдвигает рисунок */
 .s-hart {
@@ -116,7 +116,7 @@ section.slide:first-of-type { border-top: 0; }
 .s-sub { font-size: var(--t-xs) !important; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--mute); margin-bottom: var(--g2) !important; }
 
 /* стекло: карточки слайдов */
-.s-glass, .s-prod, .s-gains li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li {
+.s-prod, .s-gains li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li {
   background: var(--glass); box-shadow: var(--glass-edge), 0 3cqw 5cqw -4cqw #000; border-radius: var(--rad);
 }
 
@@ -480,7 +480,7 @@ section.slide:first-of-type { border-top: 0; }
     aspect-ratio: auto; min-height: calc(min(1180px, 100vw - 2.5rem) * 9 / 16);
   }
   .s-hart { display: none; }
-  .s-glass, .s-prod, .s-gains li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li { box-shadow: var(--glass-edge); }
+  .s-prod, .s-gains li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li { box-shadow: var(--glass-edge); }
   .s-prod, .s-gains li, .s-lines li, .s-core { box-shadow: var(--glass-edge), inset 0 3px 0 var(--acc); }
   .s-offers li { gap: .3rem; box-shadow: var(--glass-edge), inset 3px 0 0 var(--acc); }
   .s-eyebrow::before { width: 1.6rem; }
