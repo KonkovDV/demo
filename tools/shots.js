@@ -263,7 +263,7 @@ async function make({ kind, base, label }) {
 const README_DIR = path.join(ROOT, '.github', 'readme');
 const README_SHOTS = [
   // файл, страница, что поставить под шапку, тема
-  ['effects', 'index.html', '#effects', 'light'],
+  ['evidence', 'index.html', '#evidence', 'light'],
   ['presentation', 'presentation.html#construction', null, 'dark'],
   ['aerobim', 'projects/aerobim.html', '.p-hero', 'dark'],
   ['cards', 'cards.html', '#aerobim', 'light'],

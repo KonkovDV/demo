@@ -269,7 +269,7 @@
   }
 
   // ---------- мягкое появление блоков ----------
-  var SEL = '.section-head, .gains > li, .prod, .chain, .theses > div, .method > li, .offer > li, .team > div, ' +
+  var SEL = '.section-head, .st, .line, .rung, .pledge, .faq > details, .asks > li, .prod, .chain, .theses > div, .method > li, .offer > li, .team > div, ' +
             '.vert-head, .cards > .card, .figs.big > li, .eff-list > li, .p-flow';
   var items = Array.prototype.slice.call(document.querySelectorAll(SEL));
   if (items.length) {

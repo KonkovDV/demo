@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 from datetime import date
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -28,6 +29,7 @@ from content import (AS_OF, AS_OF_ISO, FORKS_AS_OF, BASE_PATH, BRAND, CONTACT, F
                      FORK_NOTE, OWNER, SITE_REPO, SITE_URL, TEAM, VERTICALS, gh)
 from cards import CARD_DEEP, CARD_FIG, CARD_FLOW, CARD_TEXT, FLOW_LABELS  # noqa: E402
 import deck  # noqa: E402
+import evidence  # noqa: E402
 from projects_a import PROJECTS_A  # noqa: E402
 from projects_b import PROJECTS_B  # noqa: E402
 from typo import MONTHS_G, NB, dfmt, esc, num, plural, ty  # noqa: E402
@@ -140,9 +142,9 @@ DECK_FP = {}
 # тёмные линии на бумаге.
 ART_DIR = DOCS / 'assets' / 'art'
 DECK_ART = {'problem': 'hourglass', 'approach': 'scales', 'banks': 'key', 'planning': 'orbit',
-            'effect': 'ripple', 'why-now': 'dawn', 'market': 'compass', 'traction': 'stars',
-            'portfolio': 'cells', 'pilots': 'sprout', 'team': 'tools', 'contact': 'bridge'}
-HOME_ART = {'effects': 'ripple', 'thesis': 'dawn', 'traction': 'stars', 'method': 'scales',
+            'evidence': 'ripple', 'status': 'compass', 'why-now': 'dawn', 'market': 'tower',
+            'origins': 'stars', 'portfolio': 'cells', 'pilots': 'sprout', 'team': 'tools', 'contact': 'bridge'}
+HOME_ART = {'status': 'compass', 'evidence': 'ripple', 'thesis': 'dawn', 'origins': 'stars', 'method': 'scales',
             'portfolio': 'cells', 'pilots': 'sprout', 'team': 'tools', 'contact': 'bridge'}
 
 
@@ -192,8 +194,8 @@ def team_ava(t, pre=''):
     return art(f'team-{t["key"]}', 'ava-art', pre=pre)
 
 
-HEADER_LINKS = [('effects', 'Эффект'), ('construction', 'Стройка'), ('portfolio', 'Портфель'),
-                ('cards.html', 'Карточки'), ('pilots', 'Пилоты'), ('team', 'Команда'), ('contact', 'Контакты'),
+HEADER_LINKS = [('construction', 'Стройка'), ('evidence', 'Доказательства'), ('portfolio', 'Портфель'),
+                ('cards.html', 'Карточки'), ('pilots', 'Пилоты'), ('contact', 'Контакты'),
                 ('presentation.html', 'Презентация')]
 
 
@@ -210,8 +212,8 @@ def page(*, path, title, desc, body, depth, head_extra='', og=None):
             return f'<a href="{pre}{a}"{cta}{cur}>{t}</a>'
         return f'<a href="{home}#{a}">{t}</a>'
     nav = ' '.join(nav_link(a, t) for a, t in HEADER_LINKS)
-    foot = ty(f'Данные на {AS_OF} года. Коммиты, строки кода и автотесты посчитаны по репозиториям, '
-              'цифры о продуктах взяты из их документации, рядом с каждой стоит ссылка на источник.')
+    foot = ty(f'Данные на {AS_OF} года. Цифры о продуктах взяты из их документации: рядом с каждой стоит источник '
+              'и метка, чем она подтверждена. Коммиты, строки кода и автотесты посчитаны по репозиториям.')
     # Шрифты первого экрана грузятся сразу, без мигания запасного шрифта.
     # Курсив Playfair нужен только страницам с акцентами в заголовках.
     fonts = ['manrope-cyr', 'manrope-lat'] + (['playfair-i-cyr'] if 'class="acc"' in body else [])
@@ -282,10 +284,59 @@ def href_to(slug, depth):
     return f'projects/{slug}.html' if depth == 0 else f'{slug}.html'
 
 
+# ---------------------------------------------------------------- зрелость и вид доказательства
+# Данные лежат в evidence.py: группа зрелости каждой разработки и метка у каждого пункта эффекта.
+TIER_OF = {s: k for k, slugs in evidence.TIER.items() for s in slugs}
+TIER_FACT = {'works': 'Рабочий стенд или программа', 'proto': 'Прототип',
+             'study': 'Исследование или разовая работа'}
+TIER_TAG = {'works': 'стенд', 'proto': 'прототип', 'study': 'исследование'}
+
+
+def check_evidence():
+    """Каждая разработка стоит в одной группе зрелости, у каждого пункта эффекта есть метка."""
+    slugs = [s for ss in evidence.TIER.values() for s in ss]
+    if sorted(slugs) != sorted(BY_SLUG):
+        raise SystemExit('evidence.TIER: группы зрелости не совпадают со списком разработок')
+    for p in PROJECTS:
+        kinds = evidence.KIND.get(p['slug'], [])
+        if len(kinds) != len(p.get('effect', [])) or set(kinds) - set(evidence.KINDS):
+            raise SystemExit(f'evidence.KIND: у {p["slug"]} должна быть одна метка на каждый пункт эффекта')
+    for slug in evidence.BASIS:
+        if slug not in BY_SLUG:
+            raise SystemExit(f'evidence.BASIS: нет разработки {slug}')
+
+
+check_evidence()
+
+
+def badge(kind):
+    """Метка вида доказательства: чем подтверждена цифра или утверждение."""
+    label, meaning = evidence.KINDS[kind]
+    return f'<span class="ev ev-{kind}" title="{esc(meaning)}">{ty(label)}</span>'
+
+
+_MD_LINK = re.compile(r'\[([^\]]+)\]\(([^)]+)\)')
+
+
+def md(s, pre=''):
+    """Текст из evidence.py со ссылками вида [текст](адрес). Адрес внутри сайта получает приставку."""
+    out, pos = [], 0
+    for m in _MD_LINK.finditer(s):
+        href = m.group(2)
+        if not href.startswith(('http', '#')):
+            href = pre + href
+        out.append(ty(s[pos:m.start()]) + f'<a href="{esc(href)}">{ty(m.group(1))}</a>')
+        pos = m.end()
+    return ''.join(out) + ty(s[pos:])
+
+
 def card(p, depth):
-    """Плитка портфеля на главной: цвет и значок отрасли, эффект, стадия и ссылка на карточку со схемой."""
-    eff = p['effect'][0][0] if p.get('effect') else ''
-    eff_html = f'<p class="eff">{ty(eff)}</p>' if eff else ''
+    """Плитка портфеля: цвет и значок отрасли, первый пункт эффекта с меткой доказательства,
+    стадия и ссылка на карточку со схемой."""
+    eff_html = ''
+    if p.get('effect'):
+        eff_html = (f'<p class="eff">{ty(p["effect"][0][0])}</p>'
+                    f'<p class="card-ev">{badge(evidence.KIND[p["slug"]][0])}</p>')
     pre = '../' * depth
     return (f'<article class="card" data-v="{p["vertical"]}">'
             f'<p class="card-top"><span class="cx-ico" aria-hidden="true">{ill.icon("v-" + p["vertical"])}</span>'
@@ -300,11 +351,14 @@ def link_project(slug, depth=0):
 
 
 def effect_band(p):
+    """Что получает заказчик. У каждого пункта — метка, чем он подтверждён, и основание."""
     title = p.get('effect_title', 'Что получает заказчик')
-    items = ''.join(f'<li><h3>{ty(h)}</h3><p>{ty(t)}</p><p class="eff-b">{ty(b)}</p></li>'
-                    for h, t, b in p['effect'])
+    items = ''.join(f'<li><h3>{ty(h)}</h3><p>{ty(t)}</p><p class="eff-b">{badge(k)}<span>{ty(b)}</span></p></li>'
+                    for (h, t, b), k in zip(p['effect'], evidence.KIND[p['slug']]))
+    note = (f'<p class="eff-note">{ty("Метка показывает, чем подтверждён пункт.")} '
+            f'<a href="../index.html#evidence">{ty("Что значат метки")}</a></p>')
     return (f'<section class="effect" id="effect" aria-labelledby="effect-h"><div class="wrap">'
-            f'<h2 id="effect-h">{ty(title)}</h2><ul class="eff-list">{items}</ul></div></section>')
+            f'<h2 id="effect-h">{ty(title)}</h2><ul class="eff-list">{items}</ul>{note}</div></section>')
 
 
 # ---------------------------------------------------------------- главная
@@ -324,47 +378,11 @@ def timeline_data():
     return {'start': '2026-04-01', 'end': AS_OF_ISO, 'groups': groups}
 
 
-# Эффект для заказчика: число, что оно значит, как продукт его даёт, на чём основано.
-GAINS = [
-    ('aerobim', '5,8–11,5 млн ₽',
-     'проценты по кредиту за две недели задержки ввода жилого комплекса на 50 000 м²',
-     'AeroBIM находит расхождения в проекте до экспертизы, чтобы комплект не ушёл на лишний круг.',
-     'иллюстративный расчёт по открытым данным'),
-    ('openrebar', 'Один прогон',
-     'от карты армирования до раскладки, ведомости и раскроя',
-     'Нехватка арматуры видна до выпуска чертежей, а снабжение заранее знает закупку.',
-     'показано на плите из репозитория'),
-    ('mandat', '149 ₽ вместо 540 ₽',
-     'за проверку полномочий представителя компании',
-     '«Мандат» сводит доверенность, ЕГРЮЛ и устав в одно решение. Около 45 млн ₽ эффекта в год для банка.',
-     'финансовая модель проекта'),
-    ('provable-credit', '+18,3 %',
-     'прибыли от того же лимита Банка России на кредиты с высокой долговой нагрузкой',
-     'Программа подбирает сумму каждого кредита и соблюдает лимит в каждом прогоне.',
-     'замер на открытых данных, условная экономика'),
-    ('svod', '151 тыс. ₽ в месяц',
-     'эффекта от ответов по регламентам',
-     'Сотрудники находят ответ сами, а служба качества не отвечает дважды на один вопрос.',
-     'расчёт экономики проекта'),
-    ('synaps-programplan', 'На 28–54 %',
-     'меньше просрочка программы опытно-конструкторских работ',
-     'Планы нескольких работ с общими стендами и специалистами сводятся в один проверенный план.',
-     'замер на учебных программах'),
-    ('invaradar', '×2,33 и ×3,25',
-     'больше находок борщевика и золотарника на тот же обход',
-     'Инспектор начинает с самых вероятных мест и выходит на участок с готовым нарядом.',
-     'проверка на участках вне обучения'),
-    ('kontur', '132 параметра',
-     'сверки проектной, рабочей и исполнительной документации',
-     'Инспектор надзора проверяет готовые находки с доказательствами, а не тома.',
-     'работает на стенде'),
-]
-
 SPOTLIGHT = [
     ('aerobim', [
         'Каждая находка показывает оба значения и место в модели и на чертеже.',
-        'Неполные данные никогда не дают «прошёл».',
-        'Решение эксперта записывается, замечания выгружаются для среды общих данных.',
+        'Статус «прошёл» получает только полный комплект данных.',
+        'Решение эксперта записывается, замечания выгружаются в открытом формате.',
         'Работает на сервере застройщика, код открыт.',
     ], 'Где прячется ошибка, пилот за восемь недель, рынок'),
     ('openrebar', [
@@ -375,34 +393,12 @@ SPOTLIGHT = [
     ], 'Прогон на плите, раскрой, дорожная карта'),
 ]
 
-# Где разработки уже показаны: площадка или заказчик, что было, разработки.
-TRACTION = [
-    ('Московский инновационный кластер, «Техлаб Москва»', 'задачи кластера и компании A101, демо-показ',
-     ['aerobim', 'openrebar']),
-    ('Мосгосстройнадзор', 'задача № 10 конкурса «Лидеры цифровой трансформации 2026»', ['kontur']),
-    ('Объединённая двигателестроительная корпорация', 'запрос о сводных планах программ разработок',
-     ['synaps-programplan']),
-    ('Московский инновационный кластер и группа «Россети»', 'заявка в «Марафон инноваций. Энергия будущего»',
-     ['synaps-gridplan']),
-    ('Softline', 'задача хакатона «ИИкузница»', ['svod']),
-    ('Точка Банк', 'заявка на конференцию «НИИ ИИ»', ['provable-credit']),
-    ('Экологическая премия Москвы', 'конкурс 2026 года', ['invaradar']),
-    ('INDUSTRIX 2026', 'конкурс, четыре решения для нефтегаза',
-     ['wellguard-os', 'drillguard-os', 'brinevalue-os', 'open-integrity-twin']),
-    ('Московский транспорт', 'хакатон, резервная навигация трамвая', ['railbreak']),
-    ('ROS Humanoid Hack', 'хакатон, направление «Манипуляция»', ['deftsort']),
-    ('«Моторика»', 'геймджем «Код движения»', ['synergy']),
-    ('«Экспедиция. Data Science»', 'конкурс, задание «Комплексирование»', ['expds-koz3']),
-    ('НИЯУ МИФИ', 'конкурс «Ход мысли» 2026', ['hod-mysli-2026-alphabet']),
-    ('Школа Right Track', 'консалтинг: план роста дохода, проект сдан', ['rightrack']),
-]
-
 OFFERS = [
-    ('aerobim', 'Оплачиваемый пилот на 2 млн ₽: один корпус, одна ревизия, восемь недель. Заказчик получает '
-                'замер полноты, точности и времени на своём комплекте.'),
+    ('aerobim', 'Оплачиваемый пилот по программе «Техлаб Москва», 2 млн ₽: один корпус, одна ревизия, '
+                'восемь недель. Заказчик получает замер полноты, точности и времени на своём комплекте.'),
     ('openrebar', 'Пилот с проектным бюро: раскладка, ведомость и раскрой на реальных плитах заказчика.'),
-    ('mandat', 'Теневой пилот на одной операции: шесть недель «Мандат» проверяет те же документы, '
-               'что и сотрудники, не влияя на решения.'),
+    ('mandat', 'Теневой пилот на одной операции: шесть недель «Мандат» проверяет те же документы '
+               'параллельно с сотрудниками, решения остаются за ними.'),
     ('synaps-programplan', 'Пилот на обезличенной программе разработок по заранее согласованным критериям.'),
     ('synaps-gridplan', 'Пилот на данных одного района электросетей, перечень выгрузок готов.'),
     ('provable-credit', 'Пилот на обезличенной истории заявок банка без подключения к его системам.'),
@@ -411,6 +407,43 @@ OFFERS = [
                   'очереди осмотров.'),
     ('kontur', 'Приёмка на комплектах надзорного органа, стенд работает без интернета.'),
 ]
+
+# Числа, которые сборка подставляет в тексты evidence.py.
+FILL = {'works': len(evidence.TIER['works']), 'proto': len(evidence.TIER['proto']),
+        'study': len(evidence.TIER['study']), 'n': AGG['repos'], 'public': AGG['public'],
+        'pilots': len(OFFERS), 'open': len(evidence.LADDER[0][3])}
+# Четыре правила главных продуктов: заголовок, текст, где посмотреть.
+METHOD = [
+    ('Решение остаётся за человеком',
+     'Программа готовит находки и доказательства, а решает эксперт, инспектор или сотрудник банка. '
+     'Спорный случай приходит к нему с готовым досье.',
+     ['kontur', 'aerobim', 'mandat']),
+    ('Результат можно проверить',
+     'Графики SynAPS принимает независимый контролёр. Повторный прогон OpenRebar и «Эталона» '
+     'даёт те же файлы до байта.',
+     ['synaps', 'openrebar', 'etalon']),
+    ('Данные остаются у заказчика',
+     'Продукты рассчитаны на работу на сервере заказчика без интернета, поэтому документы остаются внутри компании.',
+     ['kontur', 'svod', 'aerobim']),
+    ('Метрики пилота известны заранее',
+     'Пороги полноты, точности и времени стороны подписывают до первого прогона, '
+     'поэтому результат пилота читается однозначно.',
+     ['aerobim', 'mandat', 'synaps-programplan']),
+]
+
+
+def fill(s):
+    """Подставляет числа портфеля в текст из evidence.py: {works}, {proto}, {study}, {n}, {public}, {pilots}, {open}."""
+    for k, v in FILL.items():
+        s = s.replace('{' + k + '}', str(v))
+    return s
+
+
+def volume_note():
+    """Объём работы одной строкой: коммиты, строки кода и автотесты открытых репозиториев."""
+    c = AGG['commits']
+    return (f'В открытых репозиториях — {num(c)} {plural(c, "коммит", "коммита", "коммитов")}, '
+            f'{" ".join(approx_mln(AGG["loc"]))} строк кода и {" ".join(approx_k(AGG["tests"]))} автотестов.')
 
 
 def team_speed():
@@ -425,21 +458,39 @@ def team_speed():
     return w_mandat, d_fsp, start
 
 
+def ladder_html():
+    """Лестница доказательств: пройденные ступени и следующая — данные заказчика."""
+    rungs = []
+    for i, (kind, title, meaning, items) in enumerate(evidence.LADDER, 1):
+        lis = ''.join(
+            f'<li data-v="{BY_SLUG[s]["vertical"]}"><span class="fig-v">{ty(v)}</span>'
+            f'<span class="fig-l">{ty(t)}</span><span class="ev-by">{link_project(s)} · '
+            f'<a class="fig-s" href="{esc(u)}">источник</a></span></li>'
+            for s, v, t, u in items)
+        rungs.append(f'<li class="rung rung-{kind}"><div class="rung-h">'
+                     f'<span class="gn" aria-hidden="true">{i:02d}</span><h3>{ty(title)}</h3>'
+                     f'<p>{ty(meaning)}</p></div><ul class="rung-items">{lis}</ul></li>')
+    title, meaning, invite = evidence.NEXT_RUNG
+    rungs.append(f'<li class="rung rung-next"><div class="rung-h">'
+                 f'<p class="rung-tag">{ty("Следующая ступень")}</p><h3>{ty(title)}</h3>'
+                 f'<p>{ty(meaning)}</p></div><p class="rung-invite">{ty(fill(invite))} '
+                 f'<a href="#pilots">{ty("Условия пилотов")}</a></p></li>')
+    return f'<ol class="ladder">{"".join(rungs)}</ol>'
+
+
 def build_index():
+    n_all = AGG['repos']
     hero_figs = [
-        (str(AGG['repos']), f'{plural(AGG["repos"], "разработка", "разработки", "разработок")}, '
-                            f'{AGG["public"]} в открытых репозиториях', None),
-        (str(AGG['verticals']), 'отраслей, от стройки до геномики', None),
-        (approx_mln(AGG['loc']), 'строк кода', None),
-        (approx_k(AGG['tests']), 'автотестов', None),
+        (f'{FILL["works"]} из {n_all}', 'разработок доведены до рабочего стенда, программы или приложения', None),
+        (str(len(deck.LINES)), 'линейки: стройка, банки, планирование и корпоративный ИИ', None),
+        (str(FILL['open']), 'результатов на открытых данных и независимых эталонах: повторит любой', None),
+        (str(len(OFFERS)), 'продуктов с условиями первого пилота', None),
     ]
 
-    gains = []
-    for slug, value, what, how, basis in GAINS:
-        p = BY_SLUG[slug]
-        gains.append(f'<li><span class="fig-v">{ty(value)}</span><span class="fig-l">{ty(what)}</span>'
-                     f'<p>{ty(how)}</p><p class="gain-f"><a href="projects/{slug}.html">{ty(p["name"])}</a>'
-                     f' · {ty(basis)}</p></li>')
+    status = []
+    for key, title, items in evidence.STATUS:
+        lis = ''.join(f'<li>{md(fill(t))}</li>' for t in items)
+        status.append(f'<div class="st st-{key}"><h3>{ty(title)}</h3><ul>{lis}</ul></div>')
 
     prods = []
     for slug, points, more in SPOTLIGHT:
@@ -452,7 +503,19 @@ def build_index():
             f'<p class="prod-f"><b>{ty(f[0])}</b> {ty(f[1])}</p>'
             f'<p class="prod-more"><a href="projects/{slug}.html">{ty("Подробно: " + more.lower())}</a></p></article>')
 
-    w_mandat, d_fsp, start = team_speed()
+    lines = []
+    for vkey, name, text, items in evidence.LINES:
+        rows = ''.join(
+            f'<li><span class="fig-v">{ty(v)}</span><span class="fig-l">{ty(t)}</span>'
+            f'<span class="ev-by">{link_project(s)} {badge(k)}</span></li>'
+            for s, v, t, k in items)
+        lines.append(f'<article class="line" data-v="{vkey}"><p class="line-top"><span class="cx-ico" '
+                     f'aria-hidden="true">{ill.icon("v-" + vkey)}</span><b>{ty(name)}</b></p>'
+                     f'<p>{ty(text)}</p><ul>{rows}</ul></article>')
+
+    legend = ''.join(f'<li>{badge(k)}<span>{ty(m)}</span></li>' for k, (_l, m) in evidence.KINDS.items())
+
+    w_mandat, d_fsp, _start = team_speed()
     theses = [
         ('Спрос создают новые обязанности',
          'Застройщики, которые строят дома на деньги дольщиков, обязаны вести информационную модель. Банки работают '
@@ -460,15 +523,16 @@ def build_index():
          'С марта 2026 года владельцы земли обязаны бороться с борщевиком. За каждой обязанностью стоит '
          'ручная проверка, и продукт берёт её на себя.',
          ['aerobim', 'provable-credit', 'mandat', 'invaradar']),
-        ('Платформы, а не разовые решения',
-         'На ядре SynAPS уже работают пять отраслевых продуктов. OpenRebar, AeroBIM и «Контур» складываются '
-         'в линейку для стройки. «Мандат» и Provable Credit — в банковскую, «Свод» и Vesta — в корпоративный ИИ.',
+        ('Линейки продуктов на общей основе',
+         'На ядре SynAPS построены пять отраслевых продуктов: два доведены до стенда, три — прототипы. '
+         'OpenRebar, AeroBIM и «Контур» складываются в линейку для стройки. «Мандат» и Provable Credit — '
+         'в банковскую, «Свод» и Vesta — в корпоративный ИИ.',
          ['synaps', 'aerobim', 'svod']),
-        ('Команда быстро доводит идею до стенда',
+        ('Компактная команда проверяет идею за недели',
          f'«Мандат» прошёл путь от версии 0.1 до 0.5 за {w_mandat} '
          f'{plural(w_mandat, "неделю", "недели", "недель")}, «ФСП Талант» до рабочего стенда — за {d_fsp} '
-         f'{plural(d_fsp, "день", "дня", "дней")}. С {MONTHS_G[start.month - 1]} {start.year} года '
-         f'команда собрала {N_DEV}.',
+         f'{plural(d_fsp, "день", "дня", "дней")}. Команда пишет код вместе с ИИ-агентами, поэтому проверка '
+         'новой идеи занимает недели. Качество подтверждают замеры: они собраны на лестнице доказательств.',
          ['mandat', 'fsp-talent', 'synaps']),
     ]
     th_html = []
@@ -476,80 +540,87 @@ def build_index():
         ls = ', '.join(link_project(s) for s in links)
         th_html.append(f'<div><h3>{ty(h)}</h3><p>{ty(t)}</p><p class="small muted">Примеры: {ls}</p></div>')
 
-    tr_rows = []
-    for where, what, slugs in TRACTION:
+    or_rows = []
+    for who, kind, what, slugs in evidence.ORIGINS:
         ls = ', '.join(link_project(s) for s in slugs)
-        tr_rows.append(f'<tr><th scope="row">{ty(where)}</th><td data-label="Что было">{ty(what)}</td>'
-                       f'<td data-label="Разработки">{ls}</td></tr>')
+        or_rows.append(f'<tr><th scope="row">{ty(who)}</th><td data-label="Тип"><span class="or-k">{ty(kind)}</span></td>'
+                       f'<td data-label="Что это было">{ty(what)}</td><td data-label="Разработки">{ls}</td></tr>')
 
-    method = [
-        ('Решение остаётся за человеком',
-         'Программа готовит находки и доказательства, а решает эксперт, инспектор или сотрудник банка. '
-         'Спорный случай приходит к нему с готовым досье.',
-         ['kontur', 'aerobim', 'mandat']),
-        ('Результат можно проверить',
-         'Графики SynAPS принимает независимый контролёр. Повторный прогон OpenRebar и «Эталона» '
-         'даёт те же файлы до байта.',
-         ['synaps', 'openrebar', 'etalon']),
-        ('Данные остаются у заказчика',
-         'Продукты работают на сервере заказчика без интернета, поэтому документы не уходят из компании.',
-         ['kontur', 'svod', 'aerobim']),
-        ('Метрики пилота известны заранее',
-         'Пороги полноты, точности и времени стороны подписывают до первого прогона, '
-         'поэтому результат пилота читается однозначно.',
-         ['aerobim', 'mandat', 'synaps-programplan']),
-    ]
     meth_html = []
-    for i, (h, t, links) in enumerate(method, 1):
+    for i, (h, t, links) in enumerate(METHOD, 1):
         ls = ', '.join(link_project(s) for s in links)
         meth_html.append(f'<li><span class="gn" aria-hidden="true">{i:02d}</span><h3>{ty(h)}</h3><p>{ty(t)}</p>'
                          f'<p class="small muted">Где посмотреть: {ls}</p></li>')
+    pledge_src = ' · '.join(f'<a href="{esc(u)}">{ty(t)}</a>' for t, u in evidence.PLEDGE_SRC)
+    pledge = (f'<div class="pledge"><h3>{ty("Точность формулировок")}</h3><p>{ty(evidence.PLEDGE)}</p>'
+              f'<p class="small muted">{pledge_src}</p></div>')
 
     port = []
-    for vkey, vname, vdesc in VERTICALS:
-        ps = [p for p in PROJECTS if p['vertical'] == vkey]
-        if not ps:
-            continue
+    for key, name, desc in evidence.TIERS:
+        ps = [BY_SLUG[s] for s in evidence.TIER[key]]
         cards = '\n'.join(card(p, 0) for p in ps)
-        port.append(f'<div class="vert" id="v-{vkey}" data-v="{vkey}"><div class="vert-head">'
-                    f'<span class="cx-ico" aria-hidden="true">{ill.icon("v-" + vkey)}</span><h3>{ty(vname)}</h3>'
-                    f'<p>{ty(vdesc)}</p></div><div class="cards">{cards}</div></div>')
+        port.append(f'<div class="vert tier" id="t-{key}"><div class="vert-head">'
+                    f'<span class="tier-n" aria-hidden="true">{len(ps)}</span><h3>{ty(name)}</h3>'
+                    f'<p>{ty(desc)}</p></div><div class="cards">{cards}</div></div>')
 
     offer_html = '\n'.join(f'<li><b>{link_project(s)}</b>{ty(t)}</li>' for s, t in OFFERS)
     team_html = '\n'.join(
         f'<div class="person"><span class="ava" aria-hidden="true">{team_ava(t)}</span>'
         f'<div><h3>{ty(t["name"])}</h3><p class="role">{ty(t["role"])}</p><p>{ty(t["text"])}</p></div></div>'
         for t in TEAM)
+    faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{ty(q)}</summary><p>{md(fill(a))}</p></details>'
+                  for i, (q, _s, a) in enumerate(evidence.QUESTIONS))
+    asks = ''.join(f'<li><b>{ty(h)}</b><span>{ty(t)}</span></li>' for h, t in evidence.ASKS)
 
     tl = json.dumps(timeline_data(), ensure_ascii=False, separators=(',', ':'))
     mail = CONTACT['email']
     cx_cta = (f'<p class="cx-cta"><a href="cards.html">'
               f'{ty("Карточки: суть каждой разработки в схеме и шаги работы по одному")}</a></p>')
     kontur_note = (ty('Для надзорных органов есть «') + link_project('kontur')
-                   + ty('»: он сверяет документацию трёх стадий по 132 параметрам.'))
+                   + ty('»: он сверяет документацию трёх стадий. В матрице сверки 132 параметра, '
+                        'правила уже работают для 55.'))
     body = f'''
 <section class="hero"><div class="aura" aria-hidden="true"><i></i><i></i><i></i></div><div class="wrap">
 <div class="hero-main"><div class="hero-text">
 <p class="eyebrow">Инвесторам и заказчикам</p>
 <h1>{tya('*Проверяемый* ИИ для стройки, банков и промышленности')}</h1>
-<p class="lead">{ty(f'Команда «{BRAND}» автоматизирует ручные проверки и планирование: сверку проекта перед экспертизой, проверку полномочий в банке, планы производства и ремонтов. Решение остаётся за человеком, а каждую цифру на сайте можно проверить по источнику.')}</p></div>
+<p class="lead">{ty(f'Команда «{BRAND}» создаёт ИИ для ответственных решений: сверки проекта перед экспертизой, проверки полномочий в банке, планов производства и ремонтов. ИИ читает и подсказывает, вердикт выносят правила, решение принимает человек. Каждый результат можно повторить, каждую цифру — проверить по источнику.')}</p></div>
 <div class="hero-art" aria-hidden="true">{art('tower', 'hero-img', light=True)}<i class="hero-ping"></i></div>
-<ul class="actions"><li><a href="presentation.html">Смотреть презентацию</a></li><li><a href="#construction">{ty('Стройка: AeroBIM и OpenRebar')}</a></li><li><a href="cards.html">{ty(f'Все {N_DEV} в карточках')}</a></li><li><a href="mailto:{mail}">Написать команде</a></li></ul>
+<ul class="actions"><li><a href="presentation.html">Смотреть презентацию</a></li><li><a href="#evidence">{ty('Чем подтверждены цифры')}</a></li><li><a href="cards.html">{ty(f'Все {N_DEV} в карточках')}</a></li><li><a href="mailto:{mail}">Написать команде</a></li></ul>
 </div>
 {fig_list(hero_figs, 'figs big')}
 </div></section>
 
-<section id="effects" class="has-art" data-rail="Эффект"><div class="wrap">
-{art(HOME_ART['effects'], 'hart', light=True)}
-{sec_head('Эффект', 'Что получает *заказчик*', 'Эффект в рублях, днях и находках. Под каждой цифрой указано, на чём она основана.')}
-<ul class="gains">{''.join(gains)}</ul>
+<section id="status" class="has-art" data-rail="Где мы"><div class="wrap">
+{art(HOME_ART['status'], 'hart', light=True)}
+{sec_head('Где мы сейчас', 'Стенды работают, *следующий рубеж — пилоты*', f'За восемь месяцев команда довела {FILL["works"]} разработок до рабочего стенда и готовит первые пилоты на данных заказчиков.')}
+<div class="status">{''.join(status)}</div>
 </div></section>
 
 <section id="construction" data-rail="Стройка"><div class="wrap">
-{sec_head('Флагман', 'Стройка: от расчёта *до экспертизы*', 'Два продукта закрывают путь, на котором теряются недели. OpenRebar превращает расчёт в раскладку плиты, AeroBIM сверяет весь комплект перед экспертизой.')}
+{sec_head('Главная линейка', 'Стройка: от расчёта *до экспертизы*', 'Два продукта закрывают путь, на котором теряются недели. OpenRebar превращает расчёт в раскладку плиты, AeroBIM сверяет весь комплект перед экспертизой. Оба работают на учебных комплектах и готовы к пилоту на комплекте заказчика.')}
 {deep.chain(None, 'projects/')}
 <div class="prods">{''.join(prods)}</div>
 <p class="small muted">{kontur_note}</p>
+</div></section>
+
+<section id="lines" data-rail="Линейки"><div class="wrap">
+{sec_head('Линейки', 'Ещё три линейки *рядом со стройкой*', 'У каждой есть рабочие продукты и цифра с меткой: чем она подтверждена.')}
+<div class="lines">{''.join(lines)}</div>
+</div></section>
+
+<section id="evidence" class="has-art" data-rail="Доказательства"><div class="wrap">
+{art(HOME_ART['evidence'], 'hart', light=True)}
+{sec_head('Лестница доказательств', 'Чем подтверждены *цифры*', 'Три ступени пройдены: независимые эталоны, свои стенды и расчёты. Следующая — данные заказчика. Каждая цифра лестницы стоит и на странице продукта: это сверяет сборка сайта.')}
+{ladder_html()}
+<div class="legend"><p class="legend-t">{ty('Метки на страницах продуктов')}</p><ul>{legend}</ul></div>
+</div></section>
+
+<section id="method" class="has-art" data-rail="Правила"><div class="wrap">
+{art(HOME_ART['method'], 'hart', light=True)}
+{sec_head('Правила', 'ИИ читает, правила решают, *человек утверждает*', 'Четыре правила, общие для главных продуктов.')}
+<ul class="method">{''.join(meth_html)}</ul>
+{pledge}
 </div></section>
 
 <section id="thesis" class="has-art" data-rail="Инвестору"><div class="wrap">
@@ -558,25 +629,19 @@ def build_index():
 <div class="theses">{''.join(th_html)}</div>
 </div></section>
 
-<section id="traction" class="has-art" data-rail="Где показаны"><div class="wrap">
-{art(HOME_ART['traction'], 'hart', light=True)}
-{sec_head('Площадки', 'Где разработки *уже показаны*', 'Конкурсы, хакатоны и запросы заказчиков, под которые сделаны разработки.')}
-<div class="table-wrap"><table class="stack traction">
-<thead><tr><th scope="col">Площадка или заказчик</th><th scope="col">Что было</th><th scope="col">Разработки</th></tr></thead>
+<section id="origins" class="has-art" data-rail="Задачи"><div class="wrap">
+{art(HOME_ART['origins'], 'hart', light=True)}
+{sec_head('Откуда задачи', 'Кто *поставил задачи*', 'Задачи сформулировала отрасль: конкурсы, хакатоны, программы и запрос корпорации. Каждая разработка отвечает на одну из них.')}
+<div class="table-wrap"><table class="stack traction origins">
+<thead><tr><th scope="col">Кто поставил задачу</th><th scope="col">Тип</th><th scope="col">Что это было</th><th scope="col">Разработки</th></tr></thead>
 <tbody>
-{chr(10).join(tr_rows)}
+{chr(10).join(or_rows)}
 </tbody></table></div>
-</div></section>
-
-<section id="method" class="has-art" data-rail="Доверие"><div class="wrap">
-{art(HOME_ART['method'], 'hart', light=True)}
-{sec_head('Доверие', 'Почему результатам *можно доверять*', 'Четыре правила, общие для главных продуктов.')}
-<ul class="method">{''.join(meth_html)}</ul>
 </div></section>
 
 <section id="portfolio" class="has-art" data-rail="Портфель"><div class="wrap">
 {art(HOME_ART['portfolio'], 'hart', light=True)}
-{sec_head('Портфель', f'Все {N_DEV} *по отраслям*', 'У каждой разработки своя страница: эффект для заказчика, как она работает, что проверено и какой следующий шаг.', cx_cta)}
+{sec_head('Портфель', f'Все {N_DEV} *по зрелости*', 'Сначала то, что можно запустить и проверить, затем прототипы и исследования. У каждой разработки своя страница: что получает заказчик, чем это подтверждено и какой шаг следующий.', cx_cta)}
 <figure class="chart">
 <div class="chart-title">Портфель на шкале времени</div>
 <div class="tl" id="timeline" aria-describedby="tl-cap"><noscript><p class="muted">{ty('Шкала времени рисуется скриптом. Все разработки перечислены ниже.')}</p></noscript></div>
@@ -584,23 +649,30 @@ def build_index():
 </figure>
 <script type="application/json" id="timeline-data">{tl}</script>
 {''.join(port)}
+<p class="totals">{ty(volume_note())}</p>
 </div></section>
 
 <section id="pilots" class="has-art" data-rail="Пилоты"><div class="wrap">
 {art(HOME_ART['pilots'], 'hart', light=True)}
-{sec_head('Пилоты', 'С чего *начать*', 'Условия пилотов уже описаны. Форму участия обсуждаем лично: пилот, грант или инвестиции в отдельную линейку.')}
+{sec_head('Пилоты', 'С чего *начать*', 'Пилот переносит замер со своих данных на данные заказчика. Условия первых пилотов описаны, форму участия обсуждаем лично: пилот, грант или инвестиции в отдельную линейку.')}
 <ul class="offer">{offer_html}</ul>
+</div></section>
+
+<section id="questions" data-rail="Вопросы"><div class="wrap">
+{sec_head('Вопросы и ответы', 'Ответы на *главные вопросы*', 'Коротко и по существу.')}
+<div class="faq">{faq}</div>
 </div></section>
 
 <section id="team" class="has-art" data-rail="Команда"><div class="wrap">
 {art(HOME_ART['team'], 'hart', light=True)}
-{sec_head('Команда', f'Команда *«{BRAND}»*', 'Два инженера: один отвечает за архитектуру и правила, другой — за измерения и приёмку.')}
+{sec_head('Команда', f'Команда *«{BRAND}»*', 'Два инженера: один отвечает за архитектуру и правила, другой — за измерения и приёмку. Код пишем вместе с ИИ-агентами: агент предлагает, автоматические проверки и человек решают.')}
 <div class="team">{team_html}</div>
 </div></section>
 
 <section id="contact" class="has-art" data-rail="Контакты"><div class="wrap">
 {art(HOME_ART['contact'], 'hart', light=True)}
-{sec_head('Контакты', 'Напишите *команде*', 'Расскажите, какой продукт вам интересен, — пришлём его подробную презентацию и условия пилота.')}
+{sec_head('Контакты', 'Приглашаем *первых партнёров пилота*', 'Напишите, кто вы и какой продукт вам интересен.')}
+<ul class="asks">{asks}</ul>
 <p class="contact-line"><a href="mailto:{mail}">{mail}</a></p>
 <p>{ty(CONTACT['name'])} · <a href="{CONTACT['github']}">github.com/{OWNER}</a></p>
 <p class="contact-deck">{ty('Презентация для инвесторов:')} <a href="presentation.html">{ty('смотреть на сайте')}</a> или {pdf_link('скачать PDF', size=True)}</p>
@@ -613,8 +685,9 @@ def build_index():
     }
     ld = f'\n<script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>'
     return page(path='', title=f'{BRAND} — проверяемый ИИ для стройки, банков и промышленности',
-                desc=f'Команда «{BRAND}»: {N_DEV} для стройки, банков, планирования, корпоративного ИИ, '
-                     'гео и нефтегаза. У каждого продукта — эффект для заказчика и источник каждой цифры.',
+                desc=f'Команда «{BRAND}»: проверяемый ИИ для стройки, банков, планирования и корпоративного ИИ. '
+                     f'{FILL["works"]} из {n_all} разработок доведены до рабочего стенда. У каждой цифры указаны '
+                     'источник и вид доказательства.',
                 body=body, depth=0, head_extra=ld)
 
 
@@ -691,10 +764,22 @@ def project_og(p):
     return None
 
 
+def basis_html(p):
+    """Как получены цифры: условия замеров и следующая проверка из evidence.BASIS. Пусто, если записи о проекте там нет."""
+    rec = evidence.BASIS.get(p['slug'])
+    if not rec:
+        return ''
+    items, srcs = rec
+    lis = ''.join(f'<li>{ty(x)}</li>' for x in items)
+    src = ' · '.join(f'<a href="{esc(u)}">{ty(t)}</a>' for t, u in srcs)
+    return f'<ul class="basis">{lis}</ul><p class="small muted">{ty("По документам репозитория:")} {src}</p>'
+
+
 def build_project(i, p):
-    """Страница проекта: эффект, задача, как работает, что проверено, кто покупает, следующий шаг."""
+    """Страница проекта: эффект, задача, как работает, что проверено, как получены цифры,
+    кто покупает, следующий шаг."""
     vname = VERT[p['vertical']][1]
-    facts = [('Стадия', p['stage']), ('Откуда задача', p['context'])]
+    facts = [('Стадия', p['stage']), ('Зрелость', TIER_FACT[TIER_OF[p['slug']]]), ('Откуда задача', p['context'])]
     facts_html = ''.join(f'<div><dt>{k}</dt><dd>{ty(v)}</dd></div>' for k, v in facts)
     links = ''.join(f'<li><a href="{esc(u)}">{ty(t)}</a></li>' for t, u in p['links'])
     actions = f'<ul class="actions">{links}</ul>' if links else ''
@@ -703,7 +788,7 @@ def build_project(i, p):
     pa = '' if p.get('deep') else f'p-{p["slug"]}'
     if pa and not (ART_DIR / f'{pa}.avif').exists():
         raise SystemExit(f'Нет рисунка assets/art/{pa}.avif для страницы проекта: tools/art.py')
-    head = f'''<p class="crumbs"><a href="../index.html">Портфель</a> / <a href="../index.html#v-{p['vertical']}">{ty(vname)}</a></p>
+    head = f'''<p class="crumbs"><a href="../index.html#portfolio">Портфель</a> / <a href="../cards.html#v-{p['vertical']}">{ty(vname)}</a></p>
 <header class="p-head{' has-pa' if pa else ''}">
 <h1>{ty(p['name'])}</h1>
 {head_art(pa, '../') if pa else ''}
@@ -726,9 +811,15 @@ def build_project(i, p):
     pn += (f'<a class="nx" href="{next_p["slug"]}.html"><span>Следующий →</span><b>{ty(next_p["name"])}</b></a>'
            if next_p else '<span></span>')
     pn += '</nav>'
+    basis = basis_html(p)
 
     if p.get('deep'):
         items, chapters = deep.RENDER[p['deep']](p)
+        basis_ch = ''
+        if basis:
+            basis_ch = deep.chapter('basis', 'Как получены цифры и что дальше',
+                                    'Условия замеров и следующая проверка — по документам самого продукта.', basis)
+            items = items + [('basis', 'Как получены цифры')]
         parts = repo_parts(p)
         repo_ch = ''
         if parts:
@@ -743,6 +834,7 @@ def build_project(i, p):
 </div>
 {effect_band(p)}
 {chapters}
+{basis_ch}
 {repo_ch}
 {rel_html}
 {pn}
@@ -759,14 +851,17 @@ def build_project(i, p):
         chart = synaps_chart() if p.get('chart') == 'synaps' else ''
         figs = fig_list(p['figures']) if p['figures'] else ''
         sections = [
-            (p.get('problem_title', 'Задача заказчика'), f'<p>{ty(p["problem"])}</p>'),
-            ('Как работает', ul(p['solution']) + img_how),
-            ('Что уже проверено', figs + ul(p['proof']) + img_proof + chart),
-            (p.get('market_title', 'Кто покупает'), ul(p['market'])),
+            ('', p.get('problem_title', 'Задача заказчика'), f'<p>{ty(p["problem"])}</p>'),
+            ('', 'Как работает', ul(p['solution']) + img_how),
+            ('', 'Что уже проверено', figs + ul(p['proof']) + img_proof + chart),
         ]
+        if basis:
+            sections.append(('basis', 'Как получены цифры и что дальше', basis))
+        sections.append(('', p.get('market_title', 'Кто покупает'), ul(p['market'])))
         if p['next'] and p['next'] != '—':
-            sections.append(('Следующий шаг', f'<p class="next-step">{ty(p["next"])}</p>'))
-        main = '\n'.join(f'<section><h2>{ty(h)}</h2>{b}</section>' for h, b in sections)
+            sections.append(('', 'Следующий шаг', f'<p class="next-step">{ty(p["next"])}</p>'))
+        main = '\n'.join(f'<section{" id=" + chr(34) + sid + chr(34) if sid else ""}><h2>{ty(h)}</h2>{b}</section>'
+                         for sid, h, b in sections)
         body = f'''
 <div class="wrap">
 {head}
@@ -837,7 +932,8 @@ def cx_card(p, vname):
         s_ = f' <a class="fig-s" href="{esc(src)}">источник</a>' if src else ''
         fig = f'<p class="cx-fig"><b>{val}</b><span>{ty(label)}{s_}</span></p>'
 
-    eff = ''.join(f'<li><b>{ty(h)}</b><span>{ty(b)}</span></li>' for h, _t, b in p['effect'])
+    eff = ''.join(f'<li><b>{ty(h)}</b><span>{badge(k)} {ty(b)}</span></li>'
+                  for (h, _t, b), k in zip(p['effect'], evidence.KIND[slug]))
     step_li = []
     for i, (ic, h, t) in enumerate(steps, 1):
         mark = (f'<span class="cx-n cx-n-ic">{ill.icon(ic)}</span>' if ic
@@ -925,7 +1021,7 @@ def build_cards():
 <div class="cx-view" role="group" aria-label="Вид карточек"><button type="button" data-cx-view="full" aria-pressed="true">Подробно</button><button type="button" data-cx-view="brief" aria-pressed="false">Кратко</button></div></div>
 </div>
 {''.join(groups)}
-<p class="cx-empty" hidden>{ty('Ничего не найдено. Попробуйте другое слово или выберите «Все».')}</p>
+<p class="cx-empty" hidden>{ty('Попробуйте другое слово или выберите «Все»: там весь портфель.')}</p>
 </div>
 '''
     return page(path='cards.html', title=f'Карточки разработок — портфель «{BRAND}»',
@@ -986,6 +1082,10 @@ def d_ui(n, rail, pdf):
             f'<nav class="deck-rail" aria-label="Слайды">{rail}</nav>{keys}</div>')
 
 
+# Сколько цифр ступени показывает слайд: остальные — на главной.
+DECK_RUNG = 5
+
+
 def build_deck():
     slides = []
 
@@ -993,15 +1093,17 @@ def build_deck():
         slides.append(dict(sid=sid, title=title, head=head, body=body, v=v, cls=cls, foot=foot,
                            art=DECK_ART.get(sid)))
 
+    n_all = AGG['repos']
+
     # 1. обложка
     tiles = ''.join(f'<span data-v="{v}">{ill.icon("v-" + v)}</span>' for v, _, _ in VERTICALS if v != 'other')
-    hm = [(str(AGG['repos']), plural(AGG['repos'], 'разработка', 'разработки', 'разработок')),
-          (str(AGG['verticals']), 'отраслей'),
-          (NB.join(approx_mln(AGG['loc'])), 'строк кода'),
-          (NB.join(approx_k(AGG['tests'])), 'автотестов')]
+    hm = [(f'{FILL["works"]} из {n_all}', 'доведены до стенда'),
+          (str(len(deck.LINES)), plural(len(deck.LINES), 'линейка', 'линейки', 'линеек')),
+          (str(FILL['open']), 'результатов на открытых данных'),
+          (str(len(OFFERS)), 'пилотов описано')]
     hm_html = ''.join(f'<li><b>{ty(v)}</b><span>{ty(t)}</span></li>' for v, t in hm)
-    lead1 = ('Программы берут на себя ручные проверки и планирование. Решение остаётся за человеком, '
-             'а каждую цифру можно проверить по источнику.')
+    lead1 = ('ИИ читает и подсказывает, вердикт выносят правила, решение принимает человек. '
+             'У каждой цифры указано, чем она подтверждена.')
     add('cover', 'Обложка', f'<p class="s-mark">{BRAND}</p>',
         f'<div class="s-cover-text"><p class="s-eyebrow"><span>{ty("Презентация для инвесторов и заказчиков")}</span></p>'
         f'<h1>{tya("*Проверяемый* ИИ для стройки, банков и промышленности")}</h1>'
@@ -1016,7 +1118,7 @@ def build_deck():
         items.append(f'<li data-v="{v}"><p class="s-tag">{ill.icon("v-" + v)}<span>{ty(lab)}</span></p>'
                      f'<p class="s-num">{ty(num_)}</p><p class="s-what">{ty(what)}</p>'
                      f'<p class="s-how">{ty(how)}</p><p class="s-basis">{ty(basis)}</p></li>')
-    add('problem', 'Проблема', d_head('Проблема', 'Ручные проверки стоят заказчику *недель и денег*'),
+    add('problem', 'Задача', d_head('Задача', 'Ручные проверки стоят заказчику *недель и денег*'),
         f'<ul class="s-cols s-stagger">{"".join(items)}</ul>', foot=d_src(deck.PROBLEM_SRC))
 
     # 3. подход
@@ -1024,7 +1126,7 @@ def build_deck():
     princ = ''.join(f'<li><span class="s-gn" aria-hidden="true">{i:02d}</span><h3>{ty(h)}</h3><p>{ty(t)}</p>'
                     f'<p class="s-where">Где посмотреть: {d_links(ls)}</p></li>'
                     for i, (h, t, ls) in enumerate(deck.APPROACH, 1))
-    add('approach', 'Подход', d_head('Подход', 'Программа готовит решение с доказательствами, *человек его принимает*'),
+    add('approach', 'Подход', d_head('Подход', 'ИИ читает, правила решают, *человек утверждает*'),
         f'<ol class="s-pipe s-stagger" aria-label="Путь от данных к решению">{pipe}</ol>'
         f'<ul class="s-princ s-stagger">{princ}</ul>')
 
@@ -1036,7 +1138,7 @@ def build_deck():
         cl = ' class="is-prod"' if slug else ''
         steps.append(f'<li{cl}><span class="s-node">{ill.icon(ic)}</span><div><h3>{nm}</h3><p>{ty(text)}</p>{chip}</div></li>')
     kontur = (ty('Для надзора есть «') + link_project('kontur')
-              + ty('»: он сверяет документацию трёх стадий по 132 параметрам.'))
+              + ty('»: в матрице сверки 132 параметра, правила уже работают для 55.'))
     add('construction', 'Стройка', d_head('Стройка и надзор', 'Расхождения в проекте находятся *до экспертизы*',
                                          icon='v-construction'),
         f'<div class="s-con"><div class="s-con-main"><ol class="s-chain s-stagger">{"".join(steps)}</ol>'
@@ -1052,11 +1154,12 @@ def build_deck():
         fl = ''.join(f'<li><span class="s-num">{ty(v)}</span><span>{ty(t)}</span></li>' for v, t in figs)
         cols.append(f'<article class="s-prod"><h3><a href="projects/{slug}.html">{ty(BY_SLUG[slug]["name"])}</a></h3>'
                     f'<p>{ty(text)}</p><ul class="s-figs">{fl}</ul><p class="s-basis">{ty(basis)}</p></article>')
-    add('banks', 'Банки', d_head('Банки', 'Проверка полномочий дешевле, *прибыль от лимита выше*', icon='v-finance'),
+    add('banks', 'Банки', d_head('Банки', 'Полномочия и лимит: *каждое решение с доказательством*', icon='v-finance'),
         f'<div class="s-duo s-stagger">{"".join(cols)}</div>', v='finance', foot=d_src(deck.BANKS_SRC))
 
     # 6. планирование
-    rows = ''.join(f'<li><a href="projects/{sl}.html">{ty(BY_SLUG[sl]["name"])}</a><span class="s-dom">{ty(dom)}</span>'
+    rows = ''.join(f'<li><a href="projects/{sl}.html">{ty(BY_SLUG[sl]["name"])}</a>'
+                   f'<span class="s-dom">{ty(dom)}</span><span class="s-tier">{ty(TIER_TAG[TIER_OF[sl]])}</span>'
                    f'<span class="s-eff">{ty(BY_SLUG[sl]["effect"][0][0])}</span></li>' for sl, dom in deck.PLATFORM)
     core_txt = ty('Каждый график проверяет независимый контролёр, повторный запуск даёт тот же график.')
     add('planning', 'Планирование', d_head('Планирование производства и сетей',
@@ -1067,85 +1170,99 @@ def build_deck():
         f'<ul class="s-prods s-stagger">{rows}</ul></div><p class="s-note">{ty(deck.PLATFORM_NOTE)}</p>',
         v='planning', foot=d_src(deck.PLATFORM_SRC))
 
-    # 7. эффект
-    tiles7 = []
-    for slug, value, what, how, basis in GAINS:
-        pp = BY_SLUG[slug]
-        tiles7.append(f'<li data-v="{pp["vertical"]}"><span class="s-num">{ty(value)}</span>'
-                      f'<span class="s-what">{ty(what)}</span>'
-                      f'<span class="s-by"><a href="projects/{slug}.html">{ty(pp["name"])}</a> · {ty(basis)}</span></li>')
-    note7 = ty('Под каждой цифрой — на чём она основана. Ссылка на источник — на странице продукта.')
-    add('effect', 'Эффект', d_head('Что получает заказчик', 'Эффект в рублях, *днях и находках*'),
-        f'<ul class="s-gains s-stagger">{"".join(tiles7)}</ul>', foot=f'<p class="s-src">{note7}</p>')
+    # 7. лестница доказательств
+    rungs = []
+    for i, (kind, title, _meaning, items7) in enumerate(evidence.LADDER, 1):
+        chips = ''.join(f'<li data-v="{BY_SLUG[s]["vertical"]}"><b>{ty(v)}</b>'
+                        f'<a href="projects/{s}.html">{ty(BY_SLUG[s]["name"])}</a></li>'
+                        for s, v, _t, _u in items7[:DECK_RUNG])
+        rungs.append(f'<li class="s-rung"><div class="s-rung-h"><span class="s-gn" aria-hidden="true">{i:02d}</span>'
+                     f'<div><h3>{ty(title)}</h3><p>{ty(evidence.KINDS[kind][1])}</p></div></div>'
+                     f'<ul class="s-rung-items">{chips}</ul></li>')
+    nx_title, nx_meaning, nx_invite = evidence.NEXT_RUNG
+    rungs.append(f'<li class="s-rung s-rung-next"><div class="s-rung-h"><span class="s-gn" aria-hidden="true">→</span>'
+                 f'<div><h3>{ty("Следующая ступень: " + nx_title.lower())}</h3><p>{ty(nx_meaning)}</p></div></div>'
+                 f'<p class="s-rung-invite">{ty(fill(nx_invite))}</p></li>')
+    note7 = (ty('Что значит каждая цифра и где её источник —') + ' <a href="index.html#evidence">'
+             + ty('в разделе «Лестница доказательств» на сайте') + '</a>')
+    add('evidence', 'Доказательства', d_head('Лестница доказательств', 'Чем подтверждены цифры: *три ступени пройдены*'),
+        f'<ol class="s-ladder s-stagger">{"".join(rungs)}</ol>', foot=f'<p class="s-src">{note7}</p>')
 
-    # 8. почему сейчас
-    rows8 = ''.join(f'<li><span class="s-date">{ty(d)}</span><span class="s-text">{ty(t)}</span>'
+    # 8. где мы сейчас
+    cols8 = ''.join(f'<li class="s-st-{k}"><h3>{ty(t)}</h3><ul>'
+                    + ''.join(f'<li>{md(fill(x))}</li>' for x in xs) + '</ul></li>'
+                    for k, t, xs in evidence.STATUS)
+    add('status', 'Где мы сейчас', d_head('Где мы сейчас', 'Стенды работают, *следующий рубеж — пилоты*'),
+        f'<ul class="s-status s-stagger">{cols8}</ul>')
+
+    # 9. почему сейчас
+    rows9 = ''.join(f'<li><span class="s-date">{ty(d)}</span><span class="s-text">{ty(t)}</span>'
                     f'<span class="s-for">{d_links(ls)}</span></li>' for d, t, ls in deck.WHY_NOW)
     add('why-now', 'Почему сейчас', d_head('Почему сейчас', 'Спрос создают *новые обязанности*',
                                            'За каждой обязанностью стоит ручная проверка, и продукт берёт её на себя.'),
-        f'<ol class="s-when s-stagger">{rows8}</ol>', foot=d_src(deck.WHY_NOW_SRC))
+        f'<ol class="s-when s-stagger">{rows9}</ol>', foot=d_src(deck.WHY_NOW_SRC))
 
-    # 9. рынок
-    rows9 = ''.join(f'<tr data-v="{BY_SLUG[sl]["vertical"]}"><th scope="row"><a href="projects/{sl}.html">'
-                    f'{ty(BY_SLUG[sl]["name"])}</a></th><td>{ty(b)}</td><td>{ty(a)}</td><td>{ty(c)}</td></tr>'
-                    for sl, b, a, c in deck.MARKET)
-    figs9 = ''.join(f'<li><span class="s-num">{ty(v)}</span><span>{ty(t)}</span></li>' for v, t in deck.MARKET_FIGS)
-    add('market', 'Рынок', d_head('Рынок и модель дохода', 'Покупатель понятен, *цены пилотов названы*'),
+    # 10. рынок
+    rows10 = ''.join(f'<tr data-v="{BY_SLUG[sl]["vertical"]}"><th scope="row"><a href="projects/{sl}.html">'
+                     f'{ty(BY_SLUG[sl]["name"])}</a></th><td>{ty(b)}</td><td>{ty(a)}</td><td>{ty(c)}</td></tr>'
+                     for sl, b, a, c in deck.MARKET)
+    figs10 = ''.join(f'<li><span class="s-num">{ty(v)}</span><span>{ty(t)}</span></li>' for v, t in deck.MARKET_FIGS)
+    add('market', 'Рынок', d_head('Рынок и модель дохода', 'Кто покупает и *сколько стоит первый шаг*',
+                                  'Суммы — условия программ и гипотезы команды до первых договоров.'),
         f'<table class="s-table"><thead><tr><th scope="col">Продукт</th><th scope="col">Покупатель</th>'
-        f'<th scope="col">Вход</th><th scope="col">Дальше</th></tr></thead><tbody>{rows9}</tbody></table>'
-        f'<div class="s-mkt"><p class="s-sub">{ty("Рынок для AeroBIM")}</p><ul class="s-figs s-figs3">{figs9}</ul></div>'
+        f'<th scope="col">Вход</th><th scope="col">Дальше</th></tr></thead><tbody>{rows10}</tbody></table>'
+        f'<div class="s-mkt"><p class="s-sub">{ty("Рынок для AeroBIM")}</p><ul class="s-figs s-figs3">{figs10}</ul></div>'
         f'<p class="s-note">{ty(deck.MARKET_NOTE)}</p>', foot=d_src(deck.MARKET_SRC))
 
-    # 10. где показаны
-    items10 = ''.join(f'<li><b>{ty(w)}</b><span>{ty(t)} · <span class="s-for">{d_links(ss)}</span></span></li>'
-                      for w, t, ss in TRACTION)
-    add('traction', 'Где показаны', d_head('Площадки', 'Где разработки *уже показаны*',
-                                          'Задачи заказчиков, конкурсы и хакатоны, под которые сделаны разработки.'),
-        f'<ul class="s-trac">{items10}</ul>')
+    # 11. откуда задачи
+    items11 = ''.join(f'<li><b>{ty(w)}</b><span>{ty(t)} · <span class="s-for">{d_links(ss)}</span></span></li>'
+                      for w, _k, t, ss in evidence.ORIGINS)
+    add('origins', 'Откуда задачи', d_head('Откуда задачи', 'Задачи ставили *конкурсы, хакатоны и запросы*',
+                                           'Каждая разработка отвечает на задачу, которую сформулировала отрасль.'),
+        f'<ul class="s-trac">{items11}</ul>')
 
-    # 11. портфель и темп
-    w_mandat, d_fsp, start = team_speed()
-    speed = [(f'{w_mandat}{NB}{plural(w_mandat, "неделя", "недели", "недель")}', '«Мандат» от версии 0.1 до 0.5'),
-             (f'{d_fsp}{NB}{plural(d_fsp, "день", "дня", "дней")}', '«ФСП Талант» от первого коммита до рабочего стенда'),
-             (f'{AGG["public"]} из {AGG["repos"]}', 'разработок в открытых репозиториях')]
-    sp = ''.join(f'<li><span class="s-num">{ty(v)}</span><span>{ty(t)}</span></li>' for v, t in speed)
-    inds = []
-    for vkey, vname, _ in VERTICALS:
-        cnt = len([pp for pp in PROJECTS if pp['vertical'] == vkey])
-        if cnt:
-            inds.append(f'<li data-v="{vkey}"><i aria-hidden="true"></i><span>{ty(vname)}</span><b>{cnt}</b></li>')
-    title11 = (f'{AGG["repos"]} {plural(AGG["repos"], "разработка", "разработки", "разработок")} '
-               f'*с {MONTHS_G[start.month - 1]} {start.year} года*')
-    note11 = ty(f'Посчитано по репозиториям на {AS_OF} года. Даты версий «Мандата» — по журналу изменений.')
-    add('portfolio', 'Портфель', d_head('Портфель и темп', title11),
-        f'<div class="s-port"><div><p class="s-sub">Темп</p><ul class="s-speed s-stagger">{sp}</ul></div>'
-        f'<div><p class="s-sub">{ty("Разработки по отраслям")}</p><ul class="s-inds">{"".join(inds)}</ul></div></div>',
-        foot=f'<p class="s-src">{note11}</p>')
+    # 12. портфель по зрелости
+    tiers12 = []
+    for key, name, desc in evidence.TIERS:
+        names = ', '.join(f'<a href="projects/{s}.html">{ty(BY_SLUG[s]["name"])}</a>' for s in evidence.TIER[key])
+        tiers12.append(f'<li><p class="s-num">{len(evidence.TIER[key])}</p><h3>{ty(name)}</h3>'
+                       f'<p class="s-how">{ty(desc)}</p><p class="s-names">{names}</p></li>')
+    title12 = f'{n_all} {plural(n_all, "разработка", "разработки", "разработок")} *по зрелости*'
+    add('portfolio', 'Портфель', d_head('Портфель', title12),
+        f'<ul class="s-tiers s-stagger">{"".join(tiers12)}</ul>',
+        foot=f'<p class="s-src">{ty(volume_note())} {ty(f"Посчитано по репозиториям на {AS_OF} года.")}</p>')
 
-    # 12. пилоты
+    # 13. пилоты
     offers = ''.join(f'<li data-v="{BY_SLUG[sl]["vertical"]}"><h3><a href="projects/{sl}.html">'
                      f'{ty(BY_SLUG[sl]["name"])}</a></h3><p>{ty(t)}</p></li>' for sl, t in OFFERS)
     add('pilots', 'Пилоты', d_head('С чего начать', 'Пилот на данных заказчика, *метрики подписаны заранее*'),
         f'<ul class="s-offers s-stagger">{offers}</ul>')
 
-    # 13. команда
+    # 14. вопросы и ответы
+    faq14 = ''.join(f'<li><h3>{ty(q)}</h3><p>{ty(fill(s))}</p></li>' for q, s, _a in evidence.QUESTIONS if s)
+    note14 = ('<a href="index.html#questions">' + ty('Ещё вопросы и полные ответы — на сайте') + '</a>')
+    add('questions', 'Вопросы и ответы', d_head('Вопросы и ответы', 'Ответы на *главные вопросы*'),
+        f'<ul class="s-faq s-stagger">{faq14}</ul>', foot=f'<p class="s-src">{note14}</p>')
+
+    # 15. команда
     people = ''.join(
         f'<li><span class="s-ava" aria-hidden="true">{team_ava(t)}</span>'
         f'<div><h3>{ty(t["name"])}</h3><p class="s-role">{ty(t["role"])}</p><p>{ty(t["text"])}</p></div></li>'
         for t in TEAM)
+    note15 = ty('Код пишем вместе с ИИ-агентами: агент предлагает, автоматические проверки и человек решают.')
     add('team', 'Команда', d_head('Команда', 'Два инженера: *архитектура и правила, измерения и приёмка*'),
-        f'<ul class="s-team s-stagger">{people}</ul>')
+        f'<ul class="s-team s-stagger">{people}</ul><p class="s-note">{note15}</p>')
 
-    # 14. предложение
+    # 16. предложение
     lines = []
     for vkey, lab, slugs in deck.LINES:
         names = d_links(slugs[:1]) + ty(' и пять продуктов на ядре') if vkey == 'planning' else d_links(slugs)
         lines.append(f'<li data-v="{vkey}"><p class="s-tag">{ill.icon("v-" + vkey)}<span>{ty(lab)}</span></p>'
                      f'<p>{names}</p></li>')
     mail = CONTACT['email']
-    add('contact', 'Предложение', d_head('Предложение', 'Обсудим пилот, грант или *инвестиции в отдельную линейку*',
-                                         'Напишите, какой продукт вам интересен, — пришлём его подробную презентацию '
-                                         'и условия пилота.'),
+    add('contact', 'Предложение', d_head('Предложение', 'Приглашаем *первых партнёров пилота*',
+                                         'Заказчику пришлём условия пилота и перечень нужных данных. Инвестору '
+                                         'покажем стенды вживую и разберём доказательства.'),
         f'<ul class="s-lines s-stagger">{"".join(lines)}</ul>'
         f'<div class="s-contact"><a class="s-mail" href="mailto:{mail}">{mail}</a>'
         f'<p>{ty(CONTACT["name"])} · <a href="index.html">konkovdv.github.io/demo</a> · '
@@ -1171,7 +1288,8 @@ def build_deck():
     # отпечаток слайдов: им помечена ссылка на PDF, его же сверяет check_shots
     look = ''.join((DOCS / 'assets' / f).read_text(encoding='utf-8') for f in ('deck.css', 'fonts.css'))
     DECK_FP['fp'] = hashlib.sha256((deck_html + look).encode('utf-8')).hexdigest()[:12]
-    lede = f'Презентация для инвесторов: {n} слайдов о продуктах, эффекте для заказчика и условиях пилотов.'
+    lede = (f'Презентация для инвесторов и заказчиков: {n} слайдов о продуктах, доказательствах, '
+            'условиях пилотов и следующих шагах.')
     intro = (f'<div class="deck-intro wrap"><p class="crumbs"><a href="index.html">Портфель</a></p>'
              f'<p class="deck-lede">{ty(lede)}</p>'
              f'<p class="deck-acts">{pdf_link("Скачать PDF", size=True, cls="deck-dl")}</p></div>')
@@ -1185,8 +1303,8 @@ def build_deck():
     head = (f'\n<link rel="stylesheet" href="assets/deck.css">\n<script>{boot}</script>'
             '\n<script src="assets/deck.js" defer></script>')
     return page(path='presentation.html', title=f'Презентация для инвесторов — {BRAND}',
-                desc=f'Команда «{BRAND}»: проблема, продукты, эффект для заказчика, рынок, пилоты и команда '
-                     f'на {n} слайдах. Каждая цифра со ссылкой на источник.',
+                desc=f'Команда «{BRAND}»: проблема, продукты, доказательства, рынок, пилоты и трудные вопросы '
+                     f'на {n} слайдах. У каждой цифры указано, чем она подтверждена.',
                 body=body, depth=0, head_extra=head, og=OG_DECK)
 
 
@@ -1204,8 +1322,8 @@ def build_forks():
 <header class="p-head has-pa">
 <h1>Форки</h1>
 {head_art('stars', '../')}
-<p class="lead">{ty(f'{n} копий чужих открытых проектов, большинство связано с Ethereum. Команда держит их для изучения кода, в портфель разработок они не входят.')}</p>
-<p class="muted">{ty(f'Проверка на {FORKS_AS_OF} года: в последних 300 коммитах каждого форка нет коммитов {OWNER}, кроме одного служебного в hive.')}</p>
+<p class="lead">{ty(f'{n} копий чужих открытых проектов, большинство связано с Ethereum. Команда держит их для изучения кода, отдельно от портфеля разработок.')}</p>
+<p class="muted">{ty(f'Проверка на {FORKS_AS_OF} года: последние 300 коммитов каждого форка принадлежат авторам исходных проектов, кроме одного служебного коммита {OWNER} в hive.')}</p>
 </header>
 <div class="forks">{''.join(groups)}</div>
 </div>
@@ -1218,11 +1336,11 @@ def build_forks():
 def build_404():
     body = f'''
 <div class="wrap"><header class="p-head has-pa">
-<h1>Страница не найдена</h1>
+<h1>Давайте вернёмся к портфелю</h1>
 {head_art('compass')}
-<p class="lead">Такого адреса на сайте нет. Все разработки — на <a href="{BASE_PATH}">главной</a>.</p>
+<p class="lead">По этому адресу страница пока пуста. Все разработки — на <a href="{BASE_PATH}">главной</a>.</p>
 </header></div>'''
-    s = page(path='404.html', title=f'Страница не найдена — {BRAND}', desc='Страница не найдена.',
+    s = page(path='404.html', title=f'Вернуться к портфелю — {BRAND}', desc='По этому адресу страница пока пуста: все разработки — на главной.',
              body=body, depth=0, head_extra='\n<meta name="robots" content="noindex">')
     # 404 открывается на любом адресе, поэтому пути к ресурсам абсолютные
     s = s.replace('href="assets/', f'href="{BASE_PATH}assets/').replace('src="assets/', f'src="{BASE_PATH}assets/')
@@ -1366,6 +1484,31 @@ def check_shots():
     return 1
 
 
+def _plain(s):
+    """Текст без разметки, группы разрядов слиты: «500 000» читается как 500000."""
+    s = unescape(re.sub(r'<[^>]+>', ' ', s)).replace('⁠', '')
+    return re.sub(r'(?<=\d)\s(?=\d{3}(?!\d))', '', s)
+
+
+def check_numbers(out):
+    """Цифра на лестнице, в линейках и на слайдах обязана стоять и на странице продукта."""
+    claims = [(s, v) for _k, _t, _m, items in evidence.LADDER for s, v, _w, _u in items]
+    claims += [(s, v) for _v, _n, _t, items in evidence.LINES for s, v, _w, _k in items]
+    claims += [(s, v) for s, _t, figs, _b in deck.BANKS for v, _w in figs]
+    claims += [(s, fig[0]) for _i, s, _n, _t, fig in deck.CHAIN if s and fig]
+    pages, bad = {}, 0
+    for slug, value in claims:
+        if slug not in pages:
+            pages[slug] = _plain((out / 'projects' / f'{slug}.html').read_text(encoding='utf-8'))
+        for tok in re.findall(r'\d+(?:[.,]\d+)?', _plain(value)):
+            if not re.search(rf'(?<![\d.,]){re.escape(tok)}(?![\d])', pages[slug]):
+                bad += 1
+                print(f'ЦИФРЫ НЕТ НА СТРАНИЦЕ ПРОДУКТА: {slug}: {value}')
+                break
+    print(f'цифры сверены со страницами продуктов: {len(claims)}, ошибок: {bad}')
+    return bad
+
+
 def main():
     args = sys.argv[1:]
     if '--covers' in args:
@@ -1377,7 +1520,7 @@ def main():
     print(f'страниц проектов: {len(PROJECTS)} | вывод: {out}')
     if '--for-shots' in args:
         return  # tools/shots.js снимет PDF и обложки, а проверки сделает сборка после них
-    bad = check_site(out) + check_shots()
+    bad = check_site(out) + check_numbers(out) + check_shots()
     if '--check' in args:
         bad += check_repo_links(out, args[args.index('--check') + 1])
     if bad:

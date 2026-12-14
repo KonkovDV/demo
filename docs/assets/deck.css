@@ -76,7 +76,9 @@ section.slide:first-of-type { border-top: 0; }
   mask-image: linear-gradient(180deg, #000 62%, transparent);
 }
 .s-dark .s-hart { opacity: .9; }
-#effect .s-hart { height: 12.5cqw; }
+#evidence .s-hart { height: 11cqw; }
+#status .s-hart { height: 13.5cqw; }
+#portfolio .s-hart, #market .s-hart { height: 11cqw; }
 #planning .s-hart { height: 13.5cqw; }
 #problem .s-hart, #banks .s-hart { height: 17cqw; }
 #team .s-hart { height: 18.5cqw; }
@@ -116,7 +118,7 @@ section.slide:first-of-type { border-top: 0; }
 .s-sub { font-size: var(--t-xs) !important; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--mute); margin-bottom: var(--g2) !important; }
 
 /* стекло: карточки слайдов */
-.s-prod, .s-gains li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li {
+.s-prod, .s-status > li, .s-tiers li, .s-faq li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li {
   background: var(--glass); box-shadow: var(--glass-edge), 0 3cqw 5cqw -4cqw #000; border-radius: var(--rad);
 }
 
@@ -233,21 +235,43 @@ section.slide:first-of-type { border-top: 0; }
 .s-core p:not(.s-tag):not(.s-num) { font-size: var(--t-s); color: var(--ink-2); }
 .s-core .s-how { margin-top: auto; padding-top: var(--g2); }
 .s-prods { display: grid; align-content: center; }
-.s-prods li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .3cqw var(--g2); padding: calc(var(--g2) * .78) 0; border-bottom: 1px solid var(--rule); }
+.s-prods li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .3cqw var(--g2); padding: calc(var(--g2) * .62) 0; border-bottom: 1px solid var(--rule); }
 .s-prods li:first-child { border-top: 1px solid var(--rule); }
-.s-prods a { grid-row: span 2; align-self: center; font-weight: 700; color: var(--ink); }
+.s-prods a { align-self: end; width: fit-content; font-weight: 700; color: var(--ink); }
+.s-tier { align-self: start; font-size: var(--t-xs); color: var(--mute); }
 .s-dom { font-size: var(--t-xs); color: var(--mute); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
 .s-eff { font-size: var(--t-s); font-weight: 600; }
 
-/* ---------- 7. эффект ---------- */
-.s-gains { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--g2); }
-.s-gains li { display: flex; flex-direction: column; gap: var(--g1); padding: var(--g2) var(--g2) calc(var(--g2) * .9); box-shadow: var(--glass-edge), inset 0 .25cqw 0 var(--acc); }
-.s-gains .s-num { font-size: calc(var(--t-num) * .9); }
-.s-gains .s-what { font-size: var(--t-s); font-weight: 500; line-height: 1.3; color: var(--ink); }
-.s-by { margin-top: auto; font-size: var(--t-xs); color: var(--mute); line-height: 1.3; }
-.s-by a { font-weight: 700; color: var(--acc); text-decoration: none; }
+/* ---------- 7. лестница доказательств ---------- */
+.s-ladder { display: grid; }
+.s-rung { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); gap: var(--g3); align-items: center; padding: calc(var(--g2) * .8) 0; border-top: 1px solid var(--rule); }
+.s-rung:first-child { border-top-color: var(--rule-strong); }
+.s-rung:last-child { border-bottom: 1px solid var(--rule); }
+.s-rung-h { display: flex; align-items: center; gap: var(--g2); }
+.s-rung-h .s-gn { flex: none; margin: 0; font-size: 3.5cqw; }
+.s-rung-h h3 { font-size: var(--t-m); }
+.s-rung-h p { margin-top: .3cqw !important; font-size: var(--t-xs); line-height: 1.3; color: var(--mute); }
+.s-rung-items { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--g2); }
+.s-rung-items li { display: grid; align-content: start; gap: .3cqw; padding-left: var(--g1); border-left: .16cqw solid var(--acc); }
+.s-rung-items b { font-size: var(--t-l); font-weight: 700; line-height: 1.12; letter-spacing: -.03em; }
+.s-rung-items a { font-size: var(--t-xs); color: var(--ink-2); text-decoration: none; }
+.s-rung-next .s-gn { color: #5cc4cc; -webkit-text-stroke: 0; }
+.s-rung-next h3 { color: #5cc4cc; }
+.s-rung-invite { padding: calc(var(--g2) * .8) var(--g2); border-radius: var(--rad); background: rgba(92, 196, 204, .13); box-shadow: inset 0 0 0 .1cqw rgba(92, 196, 204, .5); font-size: var(--t-s); line-height: 1.36; color: var(--ink); }
 
-/* ---------- 8. почему сейчас ---------- */
+/* ---------- 8. где мы сейчас ---------- */
+.s-status { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--g3); align-items: stretch; }
+.s-status > li { display: flex; flex-direction: column; gap: var(--g2); padding: var(--g3); box-shadow: var(--glass-edge), inset 0 .3cqw 0 var(--st), 0 3cqw 5cqw -4cqw #000; }
+.s-status h3 { font-size: var(--t-l); }
+.s-status ul { display: grid; gap: var(--g1); }
+.s-status ul li { position: relative; padding-left: 1.15em; font-size: var(--t-s); line-height: 1.36; color: var(--ink-2); }
+.s-status ul li::before { content: ''; position: absolute; left: 0; top: .5em; width: .44em; height: .44em; border-radius: 50%; background: var(--st); }
+.s-st-has { --st: #5cc4cc; }
+.s-st-next { --st: #fcd34d; }
+.s-st-seek { --st: #f5f1e7; }
+.s-st-next ul li::before { background: none; box-shadow: inset 0 0 0 .13em var(--st); }
+
+/* ---------- 9. почему сейчас ---------- */
 .s-when { display: grid; }
 .s-when li { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 3.4fr) minmax(0, 1.2fr); gap: var(--g3); align-items: baseline; padding: calc(var(--g2) * .95) 0; border-bottom: 1px solid var(--rule); }
 .s-when li:first-child { border-top: 1px solid var(--rule-strong); }
@@ -256,7 +280,7 @@ section.slide:first-of-type { border-top: 0; }
 .s-for { font-size: var(--t-s); font-weight: 600; }
 .s-for a { color: var(--link); text-decoration: none; }
 
-/* ---------- 9. рынок ---------- */
+/* ---------- 10. рынок ---------- */
 .s-table { width: 100%; border-collapse: collapse; font-size: var(--t-s); line-height: 1.3; }
 .s-table th, .s-table td { padding: var(--g1) var(--g2) var(--g1) 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
 .s-table thead th { font-size: var(--t-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--mute); border-bottom-color: var(--rule-strong); }
@@ -268,31 +292,35 @@ section.slide:first-of-type { border-top: 0; }
 .s-figs3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g3); }
 .s-figs3 .s-num { font-size: calc(var(--t-num) * .9); }
 
-/* ---------- 10. где показаны ---------- */
+/* ---------- 11. откуда задачи ---------- */
 .s-trac { columns: 2; column-gap: var(--g3); }
 .s-trac li { break-inside: avoid; display: grid; gap: .15cqw; padding: calc(var(--g1) * 1.05) 0; border-bottom: 1px solid var(--rule); font-size: var(--t-s); line-height: 1.28; }
 .s-trac b { font-weight: 700; }
 .s-trac li > span { color: var(--ink-2); font-size: var(--t-xs); }
 .s-trac .s-for { font-size: var(--t-xs); }
 
-/* ---------- 11. портфель ---------- */
-.s-port { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: calc(var(--g3) * 1.4); }
-.s-speed { display: grid; gap: var(--g3); }
-.s-speed li { display: grid; gap: .4cqw; font-size: var(--t-s); color: var(--ink-2); }
-.s-speed .s-num { font-size: calc(var(--t-num) * 1.5); }
-.s-speed li { font-size: var(--t-m); }
-.s-inds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--g3); align-content: start; }
-.s-inds li { display: flex; align-items: center; gap: .7em; padding: 1.05cqw 0; border-bottom: 1px solid var(--rule); font-size: var(--t-m); }
-.s-inds i { flex: none; width: .75em; height: .75em; border-radius: 50%; background: var(--acc); box-shadow: 0 0 .8cqw var(--acc); }
-.s-inds b { margin-left: auto; font-size: var(--t-l); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* ---------- 12. портфель по зрелости ---------- */
+.s-tiers { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--g3); align-items: stretch; }
+.s-tiers li { display: flex; flex-direction: column; gap: var(--g1); padding: var(--g3); }
+.s-tiers .s-num { font-size: calc(var(--t-num) * 1.5); }
+.s-tiers h3 { font-size: var(--t-l); }
+.s-tiers .s-how { font-size: var(--t-s); }
+.s-names { margin-top: auto !important; padding-top: var(--g2); border-top: 1px solid var(--rule); font-size: var(--t-s); line-height: 1.5; color: var(--ink-2); }
+.s-names a { font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; }
 
-/* ---------- 12. пилоты ---------- */
+/* ---------- 14. трудные вопросы ---------- */
+.s-faq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--g2); }
+.s-faq li { display: flex; flex-direction: column; gap: var(--g1); padding: var(--g2) var(--g2) calc(var(--g2) * 1.05); box-shadow: var(--glass-edge), inset 0 .25cqw 0 var(--data); }
+.s-faq h3 { font-size: var(--t-m); line-height: 1.22; }
+.s-faq p { font-size: var(--t-s); line-height: 1.38; color: var(--ink-2); }
+
+/* ---------- 13. пилоты ---------- */
 .s-offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--g2); }
 .s-offers li { display: flex; flex-direction: column; gap: .5cqw; padding: var(--g2); box-shadow: var(--glass-edge), inset .25cqw 0 0 var(--acc); font-size: var(--t-xs); line-height: 1.34; color: var(--ink-2); }
 .s-offers h3 { font-size: var(--t-s); }
 .s-offers h3 a { color: var(--acc); text-decoration: none; }
 
-/* ---------- 13. команда ---------- */
+/* ---------- 15. команда ---------- */
 .s-team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g3); }
 .s-team li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--g3); padding: calc(var(--g3) * 1.2); }
 .s-ava {
@@ -309,7 +337,7 @@ section.slide:first-of-type { border-top: 0; }
 .s-role { margin: .3cqw 0 var(--g2) !important; font-size: var(--t-m); font-weight: 700; color: var(--link); }
 .s-team p:not(.s-role) { font-size: var(--t-m); line-height: 1.45; color: var(--ink-2); }
 
-/* ---------- 14. предложение ---------- */
+/* ---------- 16. предложение ---------- */
 .s-lines { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g2); }
 .s-lines li { display: flex; flex-direction: column; gap: var(--g1); padding: var(--g2); box-shadow: var(--glass-edge), inset 0 .25cqw 0 var(--acc); font-size: var(--t-s); }
 .s-lines a { color: var(--ink); }
@@ -480,8 +508,13 @@ section.slide:first-of-type { border-top: 0; }
     aspect-ratio: auto; min-height: calc(min(1180px, 100vw - 2.5rem) * 9 / 16);
   }
   .s-hart { display: none; }
-  .s-prod, .s-gains li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li { box-shadow: var(--glass-edge); }
-  .s-prod, .s-gains li, .s-lines li, .s-core { box-shadow: var(--glass-edge), inset 0 3px 0 var(--acc); }
+  .s-prod, .s-status > li, .s-tiers li, .s-faq li, .s-offers li, .s-team li, .s-lines li, .s-art, .s-pipe li { box-shadow: var(--glass-edge); }
+  .s-prod, .s-lines li, .s-core { box-shadow: var(--glass-edge), inset 0 3px 0 var(--acc); }
+  .s-faq li { box-shadow: var(--glass-edge), inset 0 3px 0 var(--data); }
+  .s-status > li { box-shadow: var(--glass-edge), inset 0 3px 0 var(--st); }
+  .s-rung-h .s-gn { font-size: 2.2rem; }
+  .s-rung-items li { gap: .15rem; border-left: 2px solid var(--acc); }
+  .s-rung-invite { box-shadow: inset 0 0 0 1px rgba(92, 196, 204, .5); }
   .s-offers li { gap: .3rem; box-shadow: var(--glass-edge), inset 3px 0 0 var(--acc); }
   .s-eyebrow::before { width: 1.6rem; }
   .s-hm li { gap: .2rem; }
@@ -499,8 +532,6 @@ section.slide:first-of-type { border-top: 0; }
   .s-figs li { gap: .3rem; }
   .s-prods li { gap: .2rem var(--g2); }
   .s-trac li { gap: .1rem; }
-  .s-speed li { gap: .25rem; }
-  .s-inds li { padding: .6rem 0; }
   .s-ava { width: 4.8rem; height: 4.8rem; }
   .s-role { margin: .2rem 0 var(--g2) !important; }
 }
@@ -517,9 +548,9 @@ section.slide:first-of-type { border-top: 0; }
   .slide h2 { max-width: none; }
   .s-hart { display: none; }
   .s-eyebrow::before { width: 1.4rem; }
-  .s-cover .s-body, .s-cols, .s-pipe, .s-princ, .s-con, .s-duo, .s-plat, .s-gains, .s-port,
-  .s-offers, .s-team, .s-lines, .s-figs3, .s-inds { grid-template-columns: minmax(0, 1fr); }
-  .s-gains, .s-offers { grid-auto-rows: auto; }
+  .s-cover .s-body, .s-cols, .s-pipe, .s-princ, .s-con, .s-duo, .s-plat, .s-rung, .s-status, .s-tiers, .s-faq,
+  .s-offers, .s-team, .s-lines, .s-figs3 { grid-template-columns: minmax(0, 1fr); }
+  .s-faq, .s-offers { grid-auto-rows: auto; }
   .s-hm { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1.2rem; }
   .s-tiles { width: 100%; grid-template-columns: repeat(9, 1fr); gap: .3rem; transform: none; justify-self: stretch; }
   .s-tiles span:nth-child(even) { translate: none; }
@@ -536,15 +567,20 @@ section.slide:first-of-type { border-top: 0; }
   .s-figs.s-figs3 { grid-template-columns: minmax(0, 1fr); }
   .s-art .ill svg { max-height: none; }
   .s-prods li { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
-  .s-prods a { grid-row: auto; }
-  .s-gains li { box-shadow: var(--glass-edge), inset 0 3px 0 var(--acc); }
+  .s-prods a { align-self: auto; }
+  .s-prods .s-tier { order: 3; }
+  .s-rung { gap: .7rem; }
+  .s-rung-h .s-gn { font-size: 2rem; }
+  .s-rung-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .s-rung-items li { gap: .1rem; padding-left: .6rem; border-left-width: 2px; }
+  .s-status > li { box-shadow: var(--glass-edge), inset 0 3px 0 var(--st); }
+  .s-faq li { box-shadow: var(--glass-edge), inset 0 3px 0 var(--data); }
   .s-when li { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
   .s-table thead { display: none; }
   .s-table, .s-table tbody, .s-table tr, .s-table th, .s-table td { display: block; width: 100%; }
   .s-table tr { padding: .6rem 0; border-bottom: 1px solid var(--rule); }
   .s-table th, .s-table td { padding: .1rem 0; border: 0; }
   .s-trac { columns: 1; }
-  .s-inds li { padding: .45rem 0; }
   .s-offers li { box-shadow: var(--glass-edge), inset 3px 0 0 var(--acc); }
   .s-team li { grid-template-columns: minmax(0, 1fr); }
   .s-ava { width: 3.6rem; height: 3.6rem; }
@@ -556,9 +592,10 @@ section.slide:first-of-type { border-top: 0; }
 
 /* планшет: две колонки там, где одна слишком широка */
 @media screen and (min-width: 640px) and (max-width: 1023px) {
-  .s-cols, .s-pipe, .s-princ, .s-duo, .s-gains, .s-offers, .s-team, .s-lines, .s-inds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s-cols, .s-pipe, .s-princ, .s-duo, .s-faq, .s-offers, .s-team, .s-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s-rung-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .s-figs.s-figs3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .s-gains, .s-offers { grid-auto-rows: 1fr; }
+  .s-faq, .s-offers { grid-auto-rows: 1fr; }
   .s-trac { columns: 2; }
   .s-cover .s-body { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .s-tiles { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
